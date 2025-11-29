@@ -24,7 +24,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="bg-[#020617]">
+      <body className="bg-dark">
         {children}
       </body>
     </html>

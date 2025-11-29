@@ -4,10 +4,13 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 // In a real implementation, you would interact with a persistent storage
 // and potentially the Google GenAI SDK to manage context caching.
 
-const API_KEY = process.env.GOOGLE_API_KEY || '';
+// Accept either legacy `GOOGLE_API_KEY` or `GOOGLE_GENERATIVE_AI_API_KEY` from .env
+const API_KEY = process.env.GOOGLE_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY || '';
 
 if (!API_KEY) {
-  throw new Error('GOOGLE_API_KEY is not set');
+  // Keep the throw to prevent accidental usage without credentials, but include
+  // a clearer message that mentions both expected env var names.
+  throw new Error('Google API key is not set. Set GOOGLE_API_KEY or GOOGLE_GENERATIVE_AI_API_KEY in your environment.');
 }
 
 const genAI = new GoogleGenerativeAI(API_KEY);

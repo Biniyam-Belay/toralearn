@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { createProject } from '../actions';
 
 const NewPathPage: React.FC = () => {
   const [northStar, setNorthStar] = useState('');
@@ -10,14 +11,14 @@ const NewPathPage: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // In a real application, this would call an API to generate the path
-    // For now, we'll simulate a redirect
-    console.log('North Star:', northStar);
-    console.log('Rigour:', rigour);
-
-    // Simulate API call and redirect to a project ID
-    const projectId = '123'; // Placeholder project ID
-    router.push(`/project/${projectId}`);
+    
+    try {
+      const projectId = await createProject(northStar, rigour);
+      router.push(`/project/${projectId}`);
+    } catch (error) {
+      console.error("Failed to create project:", error);
+      // Optionally handle error UI here
+    }
   };
 
   return (
