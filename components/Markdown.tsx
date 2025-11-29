@@ -85,7 +85,7 @@ export const Markdown: React.FC<MarkdownProps> = ({ content, className }) => {
             }
 
             return (
-              <div className="my-6 rounded-xl overflow-hidden border border-white/10 bg-[#020617] shadow-lg">
+              <div className="my-6 rounded-xl overflow-hidden border border-white/10 bg-dark shadow-lg">
                 <div className="bg-white/5 px-4 py-2 border-b border-white/5 flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
                     <div className="w-3 h-3 rounded-full bg-red-500/20 border border-red-500/50"></div>
