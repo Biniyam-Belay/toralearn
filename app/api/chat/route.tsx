@@ -1,6 +1,7 @@
 import { streamText } from 'ai';
 import { google } from '@ai-sdk/google';
 import { type ModelMessage } from 'ai';
+import { generate } from '@/app/actions'; // Import the generate server action
 
 export const dynamic = 'force-dynamic';
 
@@ -15,6 +16,8 @@ export async function POST(req: Request) {
     console.error('[API /api/chat] Failed to parse JSON body:', err);
     return new Response(JSON.stringify({ error: 'Invalid JSON body' }), { status: 400 });
   }
+
+  const { projectId, fileContents } = rawBody; // Extract projectId and fileContents
 
   // Prefer an explicit messages array if present; otherwise we'll try to normalize other shapes.
   const rawMessages: any[] = rawBody?.messages ?? [];
@@ -151,37 +154,20 @@ export async function POST(req: Request) {
     return new Response(JSON.stringify({ error: 'No valid messages provided' }), { status: 400 });
   }
 
+  // Extract the latest user message from the normalized messages
+  const userMessage = modelMessages.length > 0 ? modelMessages[modelMessages.length - 1].content : '';
+
   try {
     console.log('[API /api/chat] Env keys present:', {
       GOOGLE_GENERATIVE_AI_API_KEY: !!process.env.GOOGLE_GENERATIVE_AI_API_KEY,
       GOOGLE_API_KEY: !!process.env.GOOGLE_API_KEY,
     });
 
-    const result = await streamText({
-      model: google('gemini-2.0-flash'),
-      messages: modelMessages,
-    });
+    // Call the server action with projectId, fileContents, and userMessage
+    const result = await generate(projectId, fileContents, userMessage);
 
-    // Log some info about the returned stream result to help debugging
-    try {
-      const info: any = {};
-      if (result && typeof result === 'object') {
-        info.keys = Object.keys(result as any);
-        // include whether the helper exposes helper methods we expect
-        info.hasToTextStreamResponse = typeof (result as any).toTextStreamResponse === 'function';
-      }
-      console.log('[API /api/chat] streamText returned info:', info);
-    } catch (e) {
-      console.log('[API /api/chat] Could not inspect streamText result:', String(e));
-    }
-
-    if (debugMode) {
-      // In debug mode return a JSON marker instead of the streaming response so the UI/dev can inspect behaviour
-      return new Response(JSON.stringify({ ok: true, note: 'stream invoked (debugMode)', debugMessages: modelMessages }), { status: 200, headers: { 'Content-Type': 'application/json' } });
-    }
-
-    // Return a streaming text response compatible with the client
-    return result.toTextStreamResponse();
+    // Return the streamable UI response
+    return result.ui.toAIStreamResponse();
   } catch (error) {
     console.error('[API /api/chat] Error during AI stream:', error);
     // Include stack in development to help debugging (don't leak in production)
@@ -189,3 +175,4 @@ export async function POST(req: Request) {
     return new Response(JSON.stringify({ error: 'Failed to process chat.', detail: devDetail }), { status: 500 });
   }
 }
+

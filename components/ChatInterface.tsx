@@ -1,17 +1,21 @@
 "use client";
 
-import { useChat } from '@ai-sdk/react';
-import { ArrowRight, Loader2 } from 'lucide-react';
+import { readStreamableValue } from '@ai-sdk/rsc';
+import { ArrowUp, Loader2, Sparkles, User } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Markdown } from './Markdown';
+import { useEditorContent } from '@/contexts/EditorContentContext';
+import { generate, getChatHistory } from '@/app/actions';
+import { Markdown } from '@/components/Markdown';
 
 interface ChatInterfaceProps {
   lessonTitle: string;
   lessonType: string;
   lessonDescription: string;
+  projectId: number;
+  previousLessons?: { title: string; description: string }[];
 }
 
-const ChatInterface: React.FC<ChatInterfaceProps> = ({ lessonTitle, lessonType, lessonDescription }) => {
+const ChatInterface: React.FC<ChatInterfaceProps> = ({ lessonTitle, lessonType, lessonDescription, projectId, previousLessons }) => {
   const systemMessage = {
     id: 'system-message',
     role: 'system',
@@ -22,144 +26,155 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ lessonTitle, lessonType, 
       When the user asks a question, assume it's about the current lesson context unless they specify otherwise.`
   };
 
-  // call SDK hook defensively — some SDK versions expose different shapes
-  let sdkChat: any = null;
-  try {
-    // keep this invocation as a hook call; if the SDK is incompatible it may throw and we'll fallback
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    sdkChat = useChat?.() as any;
-  } catch (_) {
-    sdkChat = null;
-  }
-
-  const messages: any[] = sdkChat?.messages ?? [];
-  const isLoading = sdkChat?.isLoading ?? false;
-  const error = sdkChat?.error ?? null;
-
-  // Local input state so the textbox remains editable regardless of SDK shape
-  const [localInput, setLocalInput] = useState('');
-  // Local messages so we can update UI when streaming/fallback is used
-  const [localMessages, setLocalMessages] = useState<any[]>(sdkChat?.messages ?? [systemMessage]);
-  const [loading, setLoading] = useState(false);
-  const [localError, setLocalError] = useState<any>(null);
-
+  const { getCurrentFileContents } = useEditorContent();
+  const [input, setInput] = useState('');
+  const [messages, setMessages] = useState<any[]>([systemMessage]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<any>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [localMessages]);
+    const loadHistory = async () => {
+      if (!projectId) return;
+      try {
+        const history = await getChatHistory(projectId);
+        if (history && history.length > 0) {
+          const formattedHistory = history.map((msg: any) => ({
+            id: String(msg.id),
+            role: msg.role,
+            content: <Markdown content={msg.content} variant="chat" />,
+            textContent: msg.content
+          }));
+          setMessages([systemMessage, ...formattedHistory]);
+        }
+      } catch (err) {
+        console.error("Failed to load chat history:", err);
+      }
+    };
+    loadHistory();
+  }, [projectId]);
 
-  // keep SDK messages in sync when they change
   useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages]);
+
+  const submitHandler = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!input.trim()) return;
+
+    const userText = input.trim();
+    setInput('');
+    setIsLoading(true);
+    setError(null);
+
+    const userMsg = {
+      id: String(Date.now()),
+      role: 'user',
+      content: <Markdown content={userText} variant="chat" />,
+      textContent: userText
+    };
+    const newMessages = [...messages, userMsg];
+    setMessages(newMessages);
+
     try {
-      if (Array.isArray(sdkChat?.messages)) setLocalMessages([...sdkChat.messages]);
-    } catch (_) {}
-  }, [sdkChat?.messages]);
+      const fileContents = getCurrentFileContents() || '';
+      const history = newMessages
+        .filter(m => m.role !== 'system')
+        .map(m => {
+          if (m.textContent) return { role: m.role, content: m.textContent };
+          if (typeof m.content === 'string') return { role: m.role, content: m.content };
+          return null;
+        })
+        .filter(Boolean);
 
-  const onSubmit = async (e?: React.FormEvent) => {
-    e?.preventDefault();
-    const text = (localInput || '').trim();
-    if (!text) return;
+      const response = await generate(
+        projectId,
+        fileContents,
+        history,
+        { title: lessonTitle, description: lessonDescription, type: lessonType },
+        userText,
+        previousLessons
+      );
 
-    setLocalError(null);
-    setLoading(true);
+      const assistantId = String(response.id);
+      setMessages((cur) => [...cur, {
+        id: assistantId,
+        role: 'assistant',
+        content: response.ui,
+        textContent: ''
+      }]);
 
-    const userMsg = { id: String(Date.now()), role: 'user', content: text };
-    setLocalMessages((cur) => [...cur, userMsg]);
-
-    try {
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: [{ role: 'user', content: text }] }),
-      });
-
-      const reader = (res.body as any)?.getReader?.();
-      if (reader) {
-        const decoder = new TextDecoder();
-        let done = false;
-        const assistantId = String(Date.now() + 1);
-        // insert assistant placeholder
-        setLocalMessages((cur) => {
-          const out = [...cur];
-          out.push({ id: assistantId, role: 'assistant', content: '' });
-          return out;
-        });
-
-        while (!done) {
-          const { value, done: d } = await reader.read();
-          if (value) {
-            const chunk = decoder.decode(value, { stream: true });
-            setLocalMessages((cur) => {
-              const c = [...cur];
-              const idx = c.findIndex((m) => m.id === assistantId);
-              if (idx >= 0) {
-                c[idx] = { ...c[idx], content: (c[idx].content || '') + chunk };
-              } else {
-                c.push({ id: assistantId, role: 'assistant', content: chunk });
-              }
-              return c;
-            });
+      if (response.text) {
+        (async () => {
+          try {
+            for await (const delta of readStreamableValue(response.text)) {
+              setMessages((cur) => cur.map(m =>
+                m.id === assistantId
+                  ? { ...m, textContent: (m.textContent || '') + delta }
+                  : m
+              ));
+            }
+          } catch (err) {
+            console.error("Error reading text stream:", err);
           }
-          done = !!d;
-        }
-      } else {
-        const body = await res.text();
-        let assistantText: string | null = null;
-        try {
-          const j = JSON.parse(body);
-          if (typeof j.result === 'string') assistantText = j.result;
-          else if (typeof j.text === 'string') assistantText = j.text;
-          else if (typeof j === 'string') assistantText = j;
-        } catch (_) {
-          if (body && body.trim()) assistantText = body;
-        }
-
-        if (assistantText) {
-          setLocalMessages((cur) => [...cur, { id: String(Date.now() + 2), role: 'assistant', content: assistantText }]);
-        }
+        })();
       }
 
-      setLoading(false);
-      setLocalInput('');
-    } catch (err) {
-      console.error('submit failed', err);
-      setLocalError(err);
-      setLoading(false);
+    } catch (err: any) {
+      console.error('Chat submission failed', err);
+      setError(err);
+      setMessages((cur) => [...cur, {
+        id: String(Date.now()),
+        role: 'assistant',
+        content: <div className="text-red-500 bg-red-50 p-2 rounded">Error: {err.message || 'Something went wrong.'}</div>
+      }]);
+    } finally {
+      setIsLoading(false);
     }
   };
 
   return (
-    <div className="w-full flex flex-col bg-[#0f172a]/40 backdrop-blur-md h-full">
-      {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-6 no-scrollbar">
-  {localMessages.filter((m) => m.role !== 'system').map((m) => (
-          <div key={m.id} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-            {m.role === 'assistant' && (
-              <div className="w-7 h-7 rounded-full bg-linear-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-[10px] font-bold mr-2 mt-1 shadow-lg shadow-purple-500/20 shrink-0">
-                AI
+    <div className="flex flex-col h-full relative bg-white">
+      {/* Messages Area */}
+      <div className="flex-1 overflow-y-auto p-6 space-y-8 no-scrollbar pb-40">
+        {messages.filter((m) => m.role !== 'system').map((m) => (
+          <div key={m.id} className={`flex gap-4 ${m.role === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
+            {/* Avatar */}
+            <div className={`
+              w-8 h-8 rounded-full flex items-center justify-center shrink-0 border
+              ${m.role === 'assistant'
+                ? 'bg-indigo-50 border-indigo-100 text-indigo-600'
+                : 'bg-slate-100 border-slate-200 text-slate-500'
+              }
+            `}>
+              {m.role === 'assistant' ? <Sparkles size={14} /> : <User size={14} />}
+            </div>
+
+            {/* Message Bubble */}
+            <div className={`flex flex-col max-w-[90%] min-w-0 ${m.role === 'user' ? 'items-end' : 'items-start'}`}>
+              <div className={`
+                text-sm leading-relaxed break-words overflow-hidden
+                ${m.role === 'user'
+                  ? 'bg-slate-100 text-slate-900 px-4 py-2.5 rounded-2xl rounded-tr-sm'
+                  : 'text-slate-800 w-full'
+                }
+              `}>
+                {m.content}
               </div>
-            )}
-            <div className={`max-w-[85%] rounded-2xl p-3 text-sm ${m.role === 'user' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/10' : 'bg-white/5 text-slate-200'}`}>
-              {m.role === 'assistant' ? (
-                <Markdown content={String(m.content ?? '')} />
-              ) : (
-                <div>{String(m.content ?? '')}</div>
-              )}
             </div>
           </div>
         ))}
 
-        {(loading || isLoading) && (
-          <div className="flex items-center gap-2 ml-8">
-            <Loader2 className="w-4 h-4 text-indigo-400 animate-spin" />
-            <span className="text-sm text-slate-400">AI is thinking...</span>
-          </div>
-        )}
-
-        {(localError || error) && (
-          <div className="text-red-400 text-sm p-3 border border-red-500/50 rounded-lg">
-            Error: {String((localError ?? error)?.message ?? (localError ?? error))}
+        {isLoading && (
+          <div className="flex gap-4">
+            <div className="w-8 h-8 rounded-full bg-indigo-50 border border-indigo-100 flex items-center justify-center shrink-0 text-indigo-600">
+              <Sparkles size={14} />
+            </div>
+            <div className="flex items-center gap-1 h-8">
+              <div className="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
+              <div className="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-bounce [animation-delay:-0.15s]" />
+              <div className="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-bounce" />
+            </div>
           </div>
         )}
 
@@ -167,28 +182,28 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ lessonTitle, lessonType, 
       </div>
 
       {/* Input Area */}
-  <form onSubmit={onSubmit} className="p-4 border-t border-white/5 bg-black/80 backdrop-blur shrink-0">
-        <div className="relative group">
-          <div className="absolute -inset-0.5 bg-linear-to-r from-indigo-500 to-purple-600 rounded-xl opacity-0 group-hover:opacity-40 transition duration-500 blur-sm" />
-
+      <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-white via-white/90 to-transparent z-20">
+        <form onSubmit={submitHandler} className="relative shadow-xl shadow-slate-200/50 rounded-2xl bg-white border border-slate-200 focus-within:border-indigo-300 transition-all">
           <input
             type="text"
-            value={localInput}
-            onChange={(e) => setLocalInput(e.target.value)}
-            placeholder="Ask your AI tutor..."
-            className="relative w-full bg-[#0f172a] border border-white/10 rounded-xl py-3 pl-4 pr-12 text-sm text-white focus:outline-none placeholder:text-slate-500"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Ask anything..."
+            className="w-full bg-transparent border-none py-4 pl-5 pr-14 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-0 focus:outline-none"
             disabled={isLoading}
           />
-
           <button
             type="submit"
-            disabled={isLoading || !(localInput || '').trim()}
-            className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled={isLoading || !input.trim()}
+            className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-slate-900 hover:bg-indigo-600 text-white rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed active:scale-95"
           >
-            <ArrowRight size={16} />
+            <ArrowUp size={18} />
           </button>
+        </form>
+        <div className="text-center mt-3">
+          <p className="text-[10px] text-slate-400">AI can make mistakes. Verify important info.</p>
         </div>
-      </form>
+      </div>
     </div>
   );
 };

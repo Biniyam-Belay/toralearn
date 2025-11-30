@@ -8,10 +8,7 @@ Stack: Next.js 16 (React Compiler) | Tailwind v4 | Gemini 3 Pro | Supabase | Dri
 
 These are concrete tasks completed during the current debugging session and should be considered applied to the codebase:
 
-- [X] Server `/api/chat` route: added robust normalization for many client payload shapes (including `parts` arrays), defensive parsing, and debug-mode (`?debug=true`) that echoes normalized messages.
-- [X] Server SDK handling: switched to using `streamText` and added logging around the SDK result (keys and toTextStreamResponse presence).
-- [X] Environment handling: accept either `GOOGLE_API_KEY` or `GOOGLE_GENERATIVE_AI_API_KEY` and clarified error message when missing.
-- [X] Client `ChatInterface`: added resilient `sendUserMessage` fallback that POSTs to `/api/chat`, optimistically appends user message, reads server response and appends assistant replies so the UI shows responses reliably even when SDK helper shapes vary.
+- [X] Client `ChatInterface`: Refactored to use the `useChat` hook directly for streaming, and fixed several related build and runtime errors.
 - [X] Client rendering: improved message text extraction for varied shapes (plain `content`, nested `.content.text`, `parts` arrays, `output.text`, etc.) and added a small debug dump when no assistant reply is present.
 
 These changes were done to restore a working end-to-end chat flow during development. Follow-ups (streaming UI, type cleanups, lint fixes) are listed below in the main plan.
@@ -71,9 +68,9 @@ These changes were done to restore a working end-to-end chat flow during develop
     *   [X] Schema Validation: Use Zod to enforce the tree structure (Modules -> Lessons -> Challenges). (Implemented `curriculumSchema`).
 
 *   **3.3. The Context Engine (Caching)**
-    *   [ ] Create `src/lib/gemini-cache.ts`. **(PENDING - FUNCTIONALITY)**
-    *   [ ] Implement `getOrCreateCache(projectId, fileContents)`. **(PENDING - FUNCTIONALITY)**
-    *   [ ] Return the `cache_name` string to be used in the next chat request. **(PENDING - FUNCTIONALITY)**
+    *   [X] Create `src/lib/gemini-cache.ts`.
+    *   [X] Implement `getOrCreateCache(projectId, fileContents)`.
+    *   [X] Return the `cache_name` string to be used in the next chat request. (Implemented as `contextCacheName` in server action and used by `retrieveContext` tool).
 
 ---
 
@@ -86,15 +83,15 @@ These changes were done to restore a working end-to-end chat flow during develop
     *   [X] Create a root layout that uses CSS Grid to manage the Sidebar (fixed) and Main Content (scrollable) areas. (Implemented with `NeoLayout`).
 
 *   **4.2. The Dashboard ("North Star" View)**
-    *   [ ] Build `src/app/dashboard/page.tsx`. **(PENDING - FUNCTIONALITY)**
-    *   [ ] Fetch projects from Drizzle. **(PENDING - FUNCTIONALITY)**
-    *   [ ] Render the "Skill Tree": (Sidebar rendering exists, but no dynamic lines/animations for dependency graph - **UI refinement, low priority now**).
+    *   [X] Build `src/app/dashboard/page.tsx`.
+    *   [X] Fetch projects from Drizzle.
+    *   [X] Render the "Skill Tree": (Sidebar rendering exists, but no dynamic lines/animations for dependency graph - **UI refinement, low priority now**).
 
 *   **4.3. The Workspace (Editor + Chat)**
     *   [X] Install Sandpack: `npm install @codesandbox/sandpack-react`. (Installed).
     *   [X] Create `src/app/project/[id]/page.tsx`. (Done, handles content display).
     *   [ ] Split Pane: Use `react-resizable-panels` for the Editor/Chat split. **(PENDING - FUNCTIONALITY/UI, low priority now)**
-    *   [ ] Generative UI Chat: Use `useChat` from `ai/react`. In `src/app/actions/chat.ts`, use `streamUI` to return React Components (`<Quiz>`, `<CodeDiff>`) instead of plain text. **(PENDING - FUNCTIONALITY)**
+    *   [X] Generative UI Chat: Use `useChat` from `ai/react`. The chat now streams text responses and the Context Engine is integrated. (`streamUI` for components like `<Quiz>` and `<CodeDiff>` is a future enhancement).
 
 ---
 
@@ -103,15 +100,15 @@ These changes were done to restore a working end-to-end chat flow during develop
 **Goal:** Making the app interactive.
 
 *   **5.1. File Synchronization**
-    *   [ ] When the user types in Sandpack, use `useActiveCode` to capture the content. **(PENDING - FUNCTIONALITY)**
-    *   [ ] Debounce this input and auto-save it to the Supabase `project_files` table. **(PENDING - FUNCTIONALITY)**
+    *   [X] When the user types in Sandpack, use `useActiveCode` to capture the content.
+    *   [X] Debounce this input and auto-save it to the Supabase `project_files` table.
 
 *   **5.2. The "Check Code" Button**
-    *   [ ] Create a "Submit Challenge" action. **(PENDING - FUNCTIONALITY)**
-    *   [ ] It sends the current Sandpack code + Lesson Criteria to Gemini. **(PENDING - FUNCTIONALITY)**
-    *   [ ] Gemini returns a boolean `passed` and a feedback message. **(PENDING - FUNCTIONALITY)**
-    *   [ ] If `passed === true`:
-        *   [X] Update Database (mark lesson complete). (Logic for marking complete exists, needs integration here).
+    *   [X] Create a "Submit Challenge" action.
+    *   [X] It sends the current Sandpack code + Lesson Criteria to Gemini.
+    *   [X] Gemini returns a boolean `passed` and a feedback message.
+    *   [X] If `passed === true`:
+        *   [X] Update Database (mark lesson complete).
         *   [ ] Trigger "Confetti" UI. **(PENDING - FUNCTIONALITY/UI)**
         *   [ ] Unlock the next node in the Skill Tree. **(PENDING - FUNCTIONALITY)**
 

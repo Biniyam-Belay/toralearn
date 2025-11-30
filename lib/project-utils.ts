@@ -4,7 +4,7 @@ import { eq } from 'drizzle-orm';
 
 export interface Lesson {
   title: string;
-  type: 'reading' | 'quiz' | 'coding';
+  type: 'reading' | 'quiz' | 'coding' | 'capstone';
   description: string;
   content?: string; // For reading
   files?: { [key: string]: string }; // For coding
@@ -25,4 +25,8 @@ export interface Curriculum {
 export const getProject = async (id: number) => {
   const [project] = await db.select().from(projects).where(eq(projects.id, id));
   return project;
+};
+
+export const getProjects = async () => {
+  return await db.select().from(projects);
 };

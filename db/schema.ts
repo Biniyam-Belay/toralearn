@@ -1,4 +1,4 @@
-import { pgTable, serial, text, timestamp, jsonb, boolean, integer, foreignKey } from 'drizzle-orm/pg-core';
+import { pgTable, serial, text, timestamp, jsonb, boolean, integer, foreignKey, unique } from 'drizzle-orm/pg-core';
 
 export const users = pgTable('users', {
   id: serial('id').primaryKey(),
@@ -38,5 +38,46 @@ export const chatHistory = pgTable('chat_history', {
   projectId: integer('project_id').references(() => projects.id).notNull(),
   role: text('role').notNull(), // 'user' or 'assistant'
   content: text('content').notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+export const geminiCache = pgTable('gemini_cache', {
+  id: serial('id').primaryKey(),
+  projectId: integer('project_id').references(() => projects.id).notNull(),
+  cacheKey: text('cache_key').unique().notNull(),
+  cacheName: text('cache_name').notNull(),
+  fileContents: text('file_contents').notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+export const projectFiles = pgTable('project_files', {
+  id: serial('id').primaryKey(),
+  projectId: integer('project_id').references(() => projects.id).notNull(),
+  fileName: text('file_name').notNull(),
+  fileContent: text('file_content').notNull(),
+  lastModifiedAt: timestamp('last_modified_at').defaultNow().notNull(),
+}, (table) => {
+  return {
+    unq: unique('project_file_unq').on(table.projectId, table.fileName),
+  };
+});
+
+export const spacedRepetitionItems = pgTable('spaced_repetition_items', {
+  id: serial('id').primaryKey(),
+  userId: text('user_id').notNull(),
+  projectId: integer('project_id').references(() => projects.id),
+  question: text('question').notNull(),
+  answer: text('answer').notNull(),
+  nextReviewAt: timestamp('next_review_at').notNull(),
+  interval: integer('interval').default(1).notNull(), // In days
+  easeFactor: integer('ease_factor').default(250).notNull(), // Multiplied by 100 (2.5 = 250)
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+export const activityLog = pgTable('activity_log', {
+  id: serial('id').primaryKey(),
+  userId: text('user_id').notNull(),
+  actionType: text('action_type').notNull(), // 'lesson_complete', 'flashcard_review', 'project_create'
+  metadata: jsonb('metadata'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
