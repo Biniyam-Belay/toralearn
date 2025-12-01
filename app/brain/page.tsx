@@ -9,7 +9,8 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ReactMarkdown from 'react-markdown';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
-import { prism } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import { prism, vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import { useTheme } from 'next-themes';
 
 interface Flashcard {
     id: number;
@@ -78,7 +79,7 @@ export default function BrainPage() {
         if (loading) {
             return (
                 <div className="flex-1 flex items-center justify-center">
-                    <Loader2 className="animate-spin text-black" size={24} />
+                    <Loader2 className="animate-spin text-primary" size={24} />
                 </div>
             );
         }
@@ -90,31 +91,31 @@ export default function BrainPage() {
                         {isGeneratingCustom && (
                             <motion.div
                                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                                className="absolute inset-0 bg-white/90 backdrop-blur-md z-50 flex items-center justify-center p-6"
+                                className="absolute inset-0 bg-background/90 backdrop-blur-md z-50 flex items-center justify-center p-6"
                             >
                                 <motion.div
                                     initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }}
                                     className="w-full max-w-lg"
                                 >
                                     <div className="flex justify-between items-center mb-8">
-                                        <h2 className="text-2xl font-medium tracking-tight text-black">Generate Cards</h2>
-                                        <button onClick={() => setIsGeneratingCustom(false)} className="text-slate-400 hover:text-black transition-colors">
+                                        <h2 className="text-2xl font-medium tracking-tight text-foreground">Generate Cards</h2>
+                                        <button onClick={() => setIsGeneratingCustom(false)} className="text-muted-foreground hover:text-foreground transition-colors">
                                             <X size={24} />
                                         </button>
                                     </div>
-                                    <p className="text-slate-500 mb-6 font-light">
+                                    <p className="text-muted-foreground mb-6 font-light">
                                         Enter a topic or paste code. AI will generate 5 flashcards.
                                     </p>
                                     <textarea
                                         value={customTopic}
                                         onChange={(e) => setCustomTopic(e.target.value)}
                                         placeholder="e.g. React useEffect dependency array..."
-                                        className="w-full h-40 p-6 rounded-2xl bg-slate-50 border-0 focus:ring-2 focus:ring-black outline-none resize-none mb-8 text-lg font-medium placeholder:text-slate-300"
+                                        className="w-full h-40 p-6 rounded-2xl bg-muted border-0 focus:ring-2 focus:ring-primary outline-none resize-none mb-8 text-lg font-medium placeholder:text-muted-foreground/50 text-foreground"
                                     />
                                     <button
                                         onClick={handleGenerateCustom}
                                         disabled={isGenerating || !customTopic.trim()}
-                                        className="w-full py-4 bg-black text-white rounded-full font-bold hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                                        className="w-full py-4 bg-primary text-primary-foreground rounded-full font-bold hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                                     >
                                         {isGenerating ? <Loader2 className="animate-spin" size={20} /> : <Sparkles size={20} />}
                                         {isGenerating ? 'Generating...' : 'Generate'}
@@ -124,16 +125,16 @@ export default function BrainPage() {
                         )}
                     </AnimatePresence>
 
-                    <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mb-6 text-black">
+                    <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-6 text-foreground">
                         <Brain size={32} />
                     </div>
-                    <h1 className="text-2xl font-medium text-black mb-2">All Caught Up</h1>
-                    <p className="text-slate-500 mb-8 text-center max-w-md font-light">
+                    <h1 className="text-2xl font-medium text-foreground mb-2">All Caught Up</h1>
+                    <p className="text-muted-foreground mb-8 text-center max-w-md font-light">
                         No cards due for review. Keep your memory sharp.
                     </p>
                     <button
                         onClick={() => setIsGeneratingCustom(true)}
-                        className="px-8 py-3 bg-black text-white rounded-full font-medium hover:bg-slate-800 transition-colors flex items-center gap-2"
+                        className="px-8 py-3 bg-primary text-primary-foreground rounded-full font-medium hover:bg-primary/90 transition-colors flex items-center gap-2"
                     >
                         <Plus size={18} />
                         Generate Custom Cards
@@ -148,24 +149,24 @@ export default function BrainPage() {
                     <motion.div
                         initial={{ scale: 0.8, opacity: 0 }}
                         animate={{ scale: 1, opacity: 1 }}
-                        className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mb-6 text-emerald-600"
+                        className="w-16 h-16 bg-emerald-500/20 rounded-full flex items-center justify-center mb-6 text-emerald-600 dark:text-emerald-400"
                     >
                         <Check size={32} />
                     </motion.div>
-                    <h1 className="text-3xl font-medium text-black mb-2">Session Complete</h1>
-                    <p className="text-slate-500 mb-10 font-light">
+                    <h1 className="text-3xl font-medium text-foreground mb-2">Session Complete</h1>
+                    <p className="text-muted-foreground mb-10 font-light">
                         You reviewed {cards.length} cards.
                     </p>
                     <div className="flex gap-4">
                         <button
                             onClick={() => window.location.reload()}
-                            className="px-8 py-3 bg-slate-100 text-black rounded-full font-medium hover:bg-slate-200 transition-colors"
+                            className="px-8 py-3 bg-muted text-foreground rounded-full font-medium hover:bg-muted/80 transition-colors"
                         >
                             Review More
                         </button>
                         <Link
                             href="/dashboard"
-                            className="px-8 py-3 bg-black text-white rounded-full font-medium hover:bg-slate-800 transition-colors"
+                            className="px-8 py-3 bg-primary text-primary-foreground rounded-full font-medium hover:bg-primary/90 transition-colors"
                         >
                             Dashboard
                         </Link>
@@ -181,7 +182,7 @@ export default function BrainPage() {
 
                 {/* Progress */}
                 <div className="w-full flex justify-between items-center mb-8 px-4">
-                    <div className="text-sm font-medium text-slate-400 uppercase tracking-widest">
+                    <div className="text-sm font-medium text-muted-foreground uppercase tracking-widest">
                         Card {currentIndex + 1} / {cards.length}
                     </div>
                 </div>
@@ -198,7 +199,7 @@ export default function BrainPage() {
                             className="w-full h-full"
                         >
                             <div
-                                className="w-full h-full min-h-[500px] bg-white rounded-[32px] border border-slate-100 shadow-xl shadow-slate-200/50 p-8 md:p-16 flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:shadow-2xl hover:shadow-slate-200/60 relative overflow-hidden group"
+                                className="w-full h-full min-h-[500px] bg-card rounded-[32px] border border-border shadow-xl shadow-muted/50 p-8 md:p-16 flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:shadow-2xl hover:shadow-muted/60 relative overflow-hidden group"
                                 onClick={() => !isFlipped && setIsFlipped(true)}
                             >
                                 {/* Subtle Grid Background */}
@@ -206,15 +207,15 @@ export default function BrainPage() {
 
                                 {!isFlipped ? (
                                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="relative z-10 max-w-2xl w-full">
-                                        <div className="w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center mx-auto mb-8 text-slate-400">
+                                        <div className="w-12 h-12 bg-muted rounded-2xl flex items-center justify-center mx-auto mb-8 text-muted-foreground">
                                             <Brain size={24} />
                                         </div>
 
-                                        <div className="text-2xl md:text-4xl font-medium text-black leading-tight mb-8">
+                                        <div className="text-2xl md:text-4xl font-medium text-card-foreground leading-tight mb-8">
                                             <MarkdownContent content={currentCard.question} />
                                         </div>
 
-                                        <div className="text-sm font-medium text-slate-400 flex items-center justify-center gap-2 group-hover:text-indigo-500 transition-colors">
+                                        <div className="text-sm font-medium text-muted-foreground flex items-center justify-center gap-2 group-hover:text-primary transition-colors">
                                             <span>Tap to reveal</span>
                                             <ArrowRight size={14} />
                                         </div>
@@ -251,7 +252,7 @@ export default function BrainPage() {
     };
 
     return (
-        <div className="min-h-screen bg-[#FAFAFA] flex flex-col font-sans text-slate-900 selection:bg-black selection:text-white">
+        <div className="min-h-screen bg-background flex flex-col font-sans text-foreground selection:bg-primary selection:text-primary-foreground">
             <Navbar />
             <main className="flex-1 flex flex-col relative">
                 {renderContent()}
@@ -263,16 +264,16 @@ export default function BrainPage() {
 
 function RatingButton({ label, color, onClick }: { label: string, color: string, onClick: () => void }) {
     const colors: any = {
-        rose: "hover:bg-rose-50 hover:text-rose-600 border-rose-100",
-        orange: "hover:bg-orange-50 hover:text-orange-600 border-orange-100",
-        blue: "hover:bg-blue-50 hover:text-blue-600 border-blue-100",
-        emerald: "hover:bg-emerald-50 hover:text-emerald-600 border-emerald-100",
+        rose: "hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400 border-rose-100 dark:border-rose-900/20",
+        orange: "hover:bg-orange-500/10 hover:text-orange-600 dark:hover:text-orange-400 border-orange-100 dark:border-orange-900/20",
+        blue: "hover:bg-blue-500/10 hover:text-blue-600 dark:hover:text-blue-400 border-blue-100 dark:border-blue-900/20",
+        emerald: "hover:bg-emerald-500/10 hover:text-emerald-600 dark:hover:text-emerald-400 border-emerald-100 dark:border-emerald-900/20",
     };
 
     return (
         <button
             onClick={onClick}
-            className={`flex flex-col items-center justify-center py-4 rounded-2xl bg-white border border-slate-100 shadow-sm transition-all hover:scale-105 hover:shadow-md ${colors[color]}`}
+            className={`flex flex-col items-center justify-center py-4 rounded-2xl bg-card border border-border shadow-sm transition-all hover:scale-105 hover:shadow-md ${colors[color]}`}
         >
             <span className="text-sm font-bold">{label}</span>
         </button>
@@ -280,8 +281,14 @@ function RatingButton({ label, color, onClick }: { label: string, color: string,
 }
 
 function MarkdownContent({ content }: { content: string }) {
+    const { theme } = useTheme();
+    const [mounted, setMounted] = useState(false);
+
+    useEffect(() => setMounted(true), []);
+    const syntaxTheme = mounted && theme === 'dark' ? vscDarkPlus : prism;
+
     return (
-        <div className="prose prose-lg max-w-none prose-headings:font-medium prose-p:text-slate-600 prose-code:text-indigo-600 prose-pre:bg-white prose-pre:border prose-pre:border-slate-200 prose-pre:shadow-sm prose-pre:rounded-2xl prose-pre:p-0">
+        <div className="prose prose-lg max-w-none dark:prose-invert prose-headings:font-medium prose-p:text-muted-foreground prose-code:text-primary prose-pre:bg-muted prose-pre:border prose-pre:border-border prose-pre:shadow-sm prose-pre:rounded-2xl prose-pre:p-0">
             <ReactMarkdown
                 components={{
                     code({ node, inline, className, children, ...props }: any) {
@@ -289,12 +296,12 @@ function MarkdownContent({ content }: { content: string }) {
                         return !inline && match ? (
                             <div className="relative group">
                                 <div className="absolute top-3 right-3 flex gap-1.5 z-10">
-                                    <div className="w-2.5 h-2.5 rounded-full bg-slate-200" />
-                                    <div className="w-2.5 h-2.5 rounded-full bg-slate-200" />
-                                    <div className="w-2.5 h-2.5 rounded-full bg-slate-200" />
+                                    <div className="w-2.5 h-2.5 rounded-full bg-muted-foreground/20" />
+                                    <div className="w-2.5 h-2.5 rounded-full bg-muted-foreground/20" />
+                                    <div className="w-2.5 h-2.5 rounded-full bg-muted-foreground/20" />
                                 </div>
                                 <SyntaxHighlighter
-                                    style={prism}
+                                    style={syntaxTheme}
                                     language={match[1]}
                                     PreTag="div"
                                     customStyle={{
@@ -311,7 +318,7 @@ function MarkdownContent({ content }: { content: string }) {
                                 </SyntaxHighlighter>
                             </div>
                         ) : (
-                            <code className={`${className} bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded-md font-mono text-[0.9em]`} {...props}>
+                            <code className={`${className} bg-muted text-muted-foreground px-1.5 py-0.5 rounded-md font-mono text-[0.9em]`} {...props}>
                                 {children}
                             </code>
                         )

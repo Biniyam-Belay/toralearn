@@ -5,6 +5,7 @@ import { SandpackProvider, SandpackLayout, SandpackCodeEditor, SandpackPreview, 
 import { saveProjectFile } from '@/app/actions';
 import { RefreshCw, Play, Terminal, Sidebar, PanelBottom, Maximize2, Minimize2, FilePlus } from 'lucide-react';
 import { useEditorContent } from '@/contexts/EditorContentContext';
+import { useTheme } from 'next-themes';
 
 interface CodeEditorProps {
   files?: { [key: string]: string };
@@ -27,27 +28,91 @@ function useDebounce<T>(value: T, delay: number): T {
   return debouncedValue;
 }
 
+const lightTheme = {
+  colors: {
+    surface1: '#ffffff',
+    surface2: '#f8fafc',
+    surface3: '#f1f5f9',
+    clickable: '#64748b',
+    base: '#334155',
+    disabled: '#94a3b8',
+    hover: '#e2e8f0',
+    accent: '#0f172a', // changed to primary
+    error: '#ef4444',
+    errorSurface: '#fef2f2',
+  },
+  syntax: {
+    plain: '#334155',
+    comment: { color: '#94a3b8', fontStyle: 'italic' },
+    keyword: '#db2777',
+    tag: '#4f46e5',
+    punctuation: '#64748b',
+    definition: '#0f172a',
+    property: '#4f46e5',
+    static: '#0f172a',
+    string: '#16a34a',
+  },
+  font: {
+    body: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+    mono: '"JetBrains Mono", "Fira Code", monospace',
+    size: '14px',
+    lineHeight: '1.5',
+  },
+};
+
+const darkTheme = {
+  colors: {
+    surface1: '#020617', // slate-950
+    surface2: '#0f172a', // slate-900
+    surface3: '#1e293b', // slate-800
+    clickable: '#94a3b8', // slate-400
+    base: '#f8fafc',     // slate-50
+    disabled: '#475569', // slate-600
+    hover: '#334155',    // slate-700
+    accent: '#f8fafc',   // slate-50 (primary-foreground equivalent or close)
+    error: '#ef4444',
+    errorSurface: '#450a0a',
+  },
+  syntax: {
+    plain: '#f8fafc',
+    comment: { color: '#64748b', fontStyle: 'italic' },
+    keyword: '#f472b6',
+    tag: '#818cf8',
+    punctuation: '#94a3b8',
+    definition: '#f8fafc',
+    property: '#818cf8',
+    static: '#f8fafc',
+    string: '#4ade80',
+  },
+  font: {
+    body: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+    mono: '"JetBrains Mono", "Fira Code", monospace',
+    size: '14px',
+    lineHeight: '1.5',
+  },
+};
+
 const PreviewHeader = () => {
   const { dispatch } = useSandpack();
 
   return (
-    <div className="h-10 px-4 border-b border-slate-200 bg-slate-50/50 backdrop-blur-sm flex items-center justify-between shrink-0">
-      <div className="flex items-center gap-2 text-[11px] font-bold text-slate-400 uppercase tracking-widest select-none">
+    <div className="h-10 px-4 border-b border-border bg-muted/50 backdrop-blur-sm flex items-center justify-between shrink-0">
+      <div className="flex items-center gap-2 text-[11px] font-bold text-muted-foreground uppercase tracking-widest select-none">
         <Terminal size={14} />
         <span>Console / Preview</span>
       </div>
       <div className="flex items-center gap-1">
         <button
           onClick={() => dispatch({ type: 'refresh' })}
-          className="flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-md transition-colors border border-indigo-100"
+          className="flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold text-primary bg-primary/10 hover:bg-primary/20 rounded-md transition-colors border border-primary/10"
         >
           <Play size={10} className="fill-current" />
           RUN
         </button>
-        <div className="w-px h-3 bg-slate-200 mx-2" />
+        <div className="w-px h-3 bg-border mx-2" />
         <button
           onClick={() => dispatch({ type: 'refresh' })}
-          className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-md transition-colors"
+          className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors"
           title="Refresh"
         >
           <RefreshCw size={12} />
@@ -64,7 +129,7 @@ const PYTHON_HIDDEN_FILES = {
 <html>
 <head>
   <style>
-    body { font-family: sans-serif; padding: 20px; color: #334155; }
+    body { font-family: sans-serif; padding: 20px; color: #334155; background: #fff; }
     h1 { font-size: 1.2rem; color: #475569; }
     p { font-size: 0.9rem; }
   </style>
@@ -114,13 +179,13 @@ const FileExplorerToolbar = () => {
   };
 
   return (
-    <div className="flex flex-col border-b border-slate-200 bg-slate-50">
+    <div className="flex flex-col border-b border-border bg-muted/30">
       <div className="p-3 flex items-center justify-between group">
-        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest select-none">Explorer</span>
+        <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest select-none">Explorer</span>
         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
           <button
             onClick={() => setIsCreating(true)}
-            className="p-1 hover:bg-slate-200 rounded text-slate-500 hover:text-slate-700 transition-colors"
+            className="p-1 hover:bg-muted rounded text-muted-foreground hover:text-foreground transition-colors"
             title="New File"
           >
             <FilePlus size={14} />
@@ -130,8 +195,8 @@ const FileExplorerToolbar = () => {
 
       {isCreating && (
         <div className="px-3 pb-2 animate-in slide-in-from-top-1 duration-200">
-          <div className="flex items-center gap-1 bg-white border border-indigo-500 rounded px-2 py-1 shadow-sm">
-            <FilePlus size={12} className="text-slate-400" />
+          <div className="flex items-center gap-1 bg-background border border-primary rounded px-2 py-1 shadow-sm">
+            <FilePlus size={12} className="text-muted-foreground" />
             <input
               autoFocus
               type="text"
@@ -146,7 +211,7 @@ const FileExplorerToolbar = () => {
                 setIsCreating(false);
               }}
               placeholder="filename.js"
-              className="w-full text-xs bg-transparent outline-none text-slate-700 placeholder:text-slate-300"
+              className="w-full text-xs bg-transparent outline-none text-foreground placeholder:text-muted-foreground"
             />
           </div>
         </div>
@@ -200,6 +265,10 @@ const TEMPLATES = [
 const CodeEditor: React.FC<CodeEditorProps> = ({ files, projectId }) => {
   const { lessonFiles } = useEditorContent() as any;
   const effectiveFiles = files || lessonFiles || {};
+  const { theme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => setMounted(true), []);
 
   // Initial detection
   const detectTemplate = () => {
@@ -303,54 +372,26 @@ export class AppComponent {}`,
   // Toggle Full Screen
   const toggleFullScreen = () => setIsFullScreen(!isFullScreen);
 
+  const currentTheme = mounted && theme === 'dark' ? darkTheme : lightTheme;
+
   return (
     <SandpackProvider
       key={activeTemplate}
       template={activeTemplate}
       files={mergedFiles}
-      theme={{
-        colors: {
-          surface1: '#ffffff',
-          surface2: '#f8fafc',
-          surface3: '#f1f5f9',
-          clickable: '#64748b',
-          base: '#334155',
-          disabled: '#94a3b8',
-          hover: '#e2e8f0',
-          accent: '#4f46e5',
-          error: '#ef4444',
-          errorSurface: '#fef2f2',
-        },
-        syntax: {
-          plain: '#334155',
-          comment: { color: '#94a3b8', fontStyle: 'italic' },
-          keyword: '#db2777',
-          tag: '#4f46e5',
-          punctuation: '#64748b',
-          definition: '#0f172a',
-          property: '#4f46e5',
-          static: '#0f172a',
-          string: '#16a34a',
-        },
-        font: {
-          body: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
-          mono: '"JetBrains Mono", "Fira Code", monospace',
-          size: '14px',
-          lineHeight: '1.5',
-        },
-      }}
+      theme={currentTheme}
     >
-      <div className={isFullScreen ? "fixed inset-0 z-[100] bg-white flex flex-col" : "h-full flex flex-col relative"}>
-        <SandpackLayout className="!flex !flex-col !w-full !h-full !rounded-none !border-0 bg-white">
+      <div className={isFullScreen ? "fixed inset-0 z-[100] bg-background flex flex-col" : "h-full flex flex-col relative"}>
+        <SandpackLayout className="!flex !flex-col !w-full !h-full !rounded-none !border-0 bg-background">
           {/* Toolbar */}
-          <div className="h-10 border-b border-slate-100 flex items-center justify-between px-4 bg-white shrink-0">
+          <div className="h-10 border-b border-border flex items-center justify-between px-4 bg-background shrink-0">
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Env:</span>
+                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Env:</span>
                 <select
                   value={activeTemplate}
                   onChange={(e) => setActiveTemplate(e.target.value)}
-                  className="text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-md px-2 py-1 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 cursor-pointer"
+                  className="text-xs font-medium text-foreground bg-muted/30 border border-border rounded-md px-2 py-1 outline-none focus:border-primary focus:ring-1 focus:ring-primary cursor-pointer"
                 >
                   {TEMPLATES.map(t => (
                     <option key={t.id} value={t.id}>{t.icon} {t.name}</option>
@@ -358,11 +399,11 @@ export class AppComponent {}`,
                 </select>
               </div>
 
-              <div className="w-px h-4 bg-slate-200" />
+              <div className="w-px h-4 bg-border" />
 
               <button
                 onClick={() => setShowFileExplorer(!showFileExplorer)}
-                className={`p-1.5 rounded-md transition-colors ${showFileExplorer ? 'bg-indigo-50 text-indigo-600' : 'text-slate-400 hover:text-slate-600 hover:bg-slate-50'}`}
+                className={`p-1.5 rounded-md transition-colors ${showFileExplorer ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'}`}
                 title="Toggle File Explorer"
               >
                 <Sidebar size={14} />
@@ -372,15 +413,15 @@ export class AppComponent {}`,
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setShowPreview(!showPreview)}
-                className={`p-1.5 rounded-md transition-colors ${showPreview ? 'bg-indigo-50 text-indigo-600' : 'text-slate-400 hover:text-slate-600 hover:bg-slate-50'}`}
+                className={`p-1.5 rounded-md transition-colors ${showPreview ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'}`}
                 title="Toggle Preview/Console"
               >
                 <PanelBottom size={14} />
               </button>
-              <div className="w-px h-4 bg-slate-200" />
+              <div className="w-px h-4 bg-border" />
               <button
                 onClick={toggleFullScreen}
-                className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-md transition-colors"
+                className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-md transition-colors"
                 title={isFullScreen ? "Exit Full Screen" : "Full Screen"}
               >
                 {isFullScreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
@@ -390,7 +431,7 @@ export class AppComponent {}`,
 
           <div className="relative flex-1 flex overflow-hidden">
             {showFileExplorer && (
-              <div className="w-[220px] border-r border-slate-200 bg-slate-50 flex flex-col shrink-0 transition-all duration-300">
+              <div className="w-[220px] border-r border-border bg-muted/10 flex flex-col shrink-0 transition-all duration-300">
                 <FileExplorerToolbar />
                 <div className="flex-1 overflow-y-auto">
                   <SandpackFileExplorer autoHiddenFiles={true} />
@@ -405,10 +446,10 @@ export class AppComponent {}`,
           {projectId && <AutoSave projectId={projectId} />}
 
           {showPreview && (
-            <div className="h-[300px] bg-white border-t border-slate-200 flex flex-col shrink-0 z-10 shadow-[0_-4px_20px_rgba(0,0,0,0.02)] transition-all duration-300">
+            <div className="h-[300px] bg-background border-t border-border flex flex-col shrink-0 z-10 shadow-[0_-4px_20px_rgba(0,0,0,0.02)] transition-all duration-300">
               <PreviewHeader />
               <div className="flex-1 relative flex">
-                <div className="flex-1 border-r border-slate-100 relative">
+                <div className="flex-1 border-r border-border relative">
                   <SandpackPreview
                     style={{ height: '100%' }}
                     showOpenInCodeSandbox={false}
@@ -416,7 +457,7 @@ export class AppComponent {}`,
                     showNavigator={true}
                   />
                 </div>
-                <div className="flex-1 relative bg-slate-50">
+                <div className="flex-1 relative bg-muted/10">
                   <SandpackConsole style={{ height: '100%' }} />
                 </div>
               </div>

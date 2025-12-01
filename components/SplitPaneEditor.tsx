@@ -16,22 +16,22 @@ const SplitPaneEditor: React.FC<SplitPaneEditorProps> = ({ projectId, lesson, in
     return (
         <div className="h-full w-full">
             <PanelGroup direction="horizontal" autoSaveId="split-pane-layout">
-                <Panel defaultSize={30} minSize={20} className="bg-white border-r border-slate-200">
+                <Panel defaultSize={30} minSize={20} className="bg-background border-r border-border">
                     <div className="h-full overflow-y-auto p-6 no-scrollbar">
-                        <div className="prose prose-slate prose-sm max-w-none 
-              prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-slate-900 
-              prose-p:text-slate-600 prose-p:leading-relaxed 
-              prose-code:text-indigo-600 prose-code:bg-indigo-50 prose-code:px-1 prose-code:rounded
-              prose-pre:bg-[#1e1e1e] prose-pre:shadow-sm
+                        <div className="prose dark:prose-invert prose-sm max-w-none 
+              prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-foreground 
+              prose-p:text-muted-foreground prose-p:leading-relaxed 
+              prose-code:text-primary prose-code:bg-primary/10 prose-code:px-1 prose-code:rounded
+              prose-pre:bg-muted prose-pre:shadow-sm
             ">
-                            <h1 className="text-2xl font-bold text-slate-900 mb-4">{lesson.title}</h1>
+                            <h1 className="text-2xl font-bold text-foreground mb-4">{lesson.title}</h1>
                             <Markdown content={lesson.content || lesson.description} variant="lesson" />
                         </div>
                     </div>
                 </Panel>
 
-                <PanelResizeHandle className="w-1 bg-slate-100 hover:bg-indigo-500/50 transition-colors flex items-center justify-center group cursor-col-resize">
-                    <div className="h-8 w-1 rounded-full bg-slate-300 group-hover:bg-white/50 transition-colors" />
+                <PanelResizeHandle className="w-1 bg-muted hover:bg-primary/50 transition-colors flex items-center justify-center group cursor-col-resize">
+                    <div className="h-8 w-1 rounded-full bg-border group-hover:bg-primary-foreground/50 transition-colors" />
                 </PanelResizeHandle>
 
                 <Panel minSize={30}>

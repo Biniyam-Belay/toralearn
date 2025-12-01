@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useEffect, useState } from 'react';
 import ReactFlow, {
     Controls,
     Background,
@@ -16,6 +16,7 @@ import ReactFlow, {
 import 'reactflow/dist/style.css';
 import { Lock, CheckCircle, PlayCircle, Star } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { useTheme } from 'next-themes';
 
 // --- Types ---
 interface Lesson {
@@ -52,20 +53,20 @@ const SkillNode = ({ data }: NodeProps) => {
         <div className={`
       relative w-64 p-4 rounded-xl border-2 transition-all duration-300
       ${isLocked
-                ? 'bg-slate-100 border-slate-200 text-slate-400 grayscale'
+                ? 'bg-muted border-border text-muted-foreground grayscale'
                 : isCompleted
-                    ? 'bg-emerald-50 border-emerald-500 shadow-[0_0_20px_rgba(16,185,129,0.2)]'
-                    : 'bg-white border-indigo-500 shadow-[0_0_30px_rgba(99,102,241,0.3)] scale-105'
+                    ? 'bg-green-500/10 border-green-500 shadow-[0_0_20px_rgba(16,185,129,0.2)]'
+                    : 'bg-card border-primary shadow-[0_0_30px_rgba(var(--primary),0.3)] scale-105'
             }
     `}>
             {/* Handles for connections */}
-            <Handle type="target" position={Position.Top} className="!bg-slate-300 !w-3 !h-3" />
-            <Handle type="source" position={Position.Bottom} className="!bg-slate-300 !w-3 !h-3" />
+            <Handle type="target" position={Position.Top} className="!bg-border !w-3 !h-3" />
+            <Handle type="source" position={Position.Bottom} className="!bg-border !w-3 !h-3" />
 
             <div className="flex items-start justify-between mb-2">
                 <div className={`
           p-2 rounded-lg 
-          ${isLocked ? 'bg-slate-200' : isCompleted ? 'bg-emerald-100 text-emerald-600' : 'bg-indigo-100 text-indigo-600'}
+          ${isLocked ? 'bg-muted-foreground/20' : isCompleted ? 'bg-green-500/20 text-green-600 dark:text-green-400' : 'bg-primary/20 text-primary'}
         `}>
                     {isLocked && <Lock size={18} />}
                     {isCompleted && <CheckCircle size={18} />}
@@ -81,14 +82,14 @@ const SkillNode = ({ data }: NodeProps) => {
                 )}
             </div>
 
-            <h3 className={`font-bold text-sm mb-1 ${isLocked ? 'text-slate-500' : 'text-slate-800'}`}>
+            <h3 className={`font-bold text-sm mb-1 ${isLocked ? 'text-muted-foreground' : 'text-card-foreground'}`}>
                 {title}
             </h3>
-            <p className="text-xs text-slate-500 line-clamp-2 mb-3">
+            <p className="text-xs text-muted-foreground line-clamp-2 mb-3">
                 {description}
             </p>
 
-            <div className="flex items-center gap-2 text-[10px] font-medium text-slate-400 bg-slate-50 px-2 py-1 rounded-full w-fit">
+            <div className="flex items-center gap-2 text-[10px] font-medium text-muted-foreground bg-muted/30 px-2 py-1 rounded-full w-fit">
                 <span>{lessonCount} Lessons</span>
             </div>
         </div>
@@ -106,6 +107,10 @@ const SkillTree: React.FC<SkillTreeProps> = ({
     currentModuleIndex = 0,
     onModuleClick
 }) => {
+    const { theme } = useTheme();
+    const [mounted, setMounted] = useState(false);
+
+    useEffect(() => setMounted(true), []);
 
     // Calculate Nodes and Edges based on Curriculum
     const { nodes, edges } = useMemo(() => {
@@ -137,28 +142,41 @@ const SkillTree: React.FC<SkillTreeProps> = ({
             });
 
             if (index > 0) {
+                const isPathActive = completedModules.includes(index - 1);
+                // Colors need to be hex for React Flow styles usually, or we can use vars if supported. 
+                // Let's use generic colors that work on both or specifically targeted ones.
+                // #10b981 is emerald-500. #cbd5e1 is slate-300.
+                // Dark mode slate-300 might be too bright for inactive? No, it's fine.
+                // Ideally we check theme here too, but useMemo dependency on theme might cause re-renders.
+                
                 newEdges.push({
                     id: `e-${index - 1}-${index}`,
                     source: `module-${index - 1}`,
                     target: `module-${index}`,
-                    animated: completedModules.includes(index - 1),
-                    style: { stroke: completedModules.includes(index - 1) ? '#10b981' : '#cbd5e1', strokeWidth: 2 },
+                    animated: isPathActive,
+                    style: { 
+                        stroke: isPathActive ? '#10b981' : (mounted && theme === 'dark' ? '#334155' : '#cbd5e1'), 
+                        strokeWidth: 2 
+                    },
                     markerEnd: {
                         type: MarkerType.ArrowClosed,
-                        color: completedModules.includes(index - 1) ? '#10b981' : '#cbd5e1',
+                        color: isPathActive ? '#10b981' : (mounted && theme === 'dark' ? '#334155' : '#cbd5e1'),
                     },
                 });
             }
         });
 
         return { nodes: newNodes, edges: newEdges };
-    }, [curriculum, completedModules, currentModuleIndex]);
+    }, [curriculum, completedModules, currentModuleIndex, theme, mounted]);
 
     const [nodesState, , onNodesChange] = useNodesState(nodes);
     const [edgesState, , onEdgesChange] = useEdgesState(edges);
 
+    const bgColor = mounted && theme === 'dark' ? '#020617' : '#f8fafc'; // slate-950 vs slate-50
+    const dotColor = mounted && theme === 'dark' ? '#1e293b' : '#e2e8f0'; // slate-800 vs slate-200
+
     return (
-        <div className="w-full h-[600px] bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+        <div className="w-full h-[600px] bg-background rounded-xl border border-border overflow-hidden">
             <ReactFlow
                 nodes={nodes}
                 edges={edges}
@@ -170,8 +188,8 @@ const SkillTree: React.FC<SkillTreeProps> = ({
                 minZoom={0.5}
                 maxZoom={1.5}
             >
-                <Background color="#e2e8f0" gap={16} />
-                <Controls showInteractive={false} />
+                <Background color={dotColor} gap={16} style={{ backgroundColor: bgColor }} />
+                <Controls showInteractive={false} className="fill-foreground text-foreground" />
             </ReactFlow>
         </div>
     );

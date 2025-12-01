@@ -41,7 +41,7 @@ const NewPathPage: React.FC = () => {
 
   const SelectionGroup = ({ title, children }: { title: string, children: React.ReactNode }) => (
     <div className="space-y-4">
-      <label className="text-sm font-medium text-slate-400 uppercase tracking-widest">
+      <label className="text-sm font-medium text-muted-foreground uppercase tracking-widest">
         {title}
       </label>
       <div className="flex flex-wrap gap-2">
@@ -67,18 +67,18 @@ const NewPathPage: React.FC = () => {
       className={clsx(
         "px-4 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2 border",
         selected
-          ? "bg-black text-white border-black"
-          : "bg-white text-slate-600 border-slate-200 hover:border-slate-400"
+          ? "bg-primary text-primary-foreground border-primary"
+          : "bg-background text-muted-foreground border-border hover:border-ring"
       )}
     >
       {Icon && <Icon size={14} />}
       <span>{label}</span>
-      {selected && <Check size={14} className="text-white/60" />}
+      {selected && <Check size={14} className="text-primary-foreground/60" />}
     </button>
   );
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-slate-900 font-sans selection:bg-black selection:text-white flex flex-col">
+    <div className="min-h-screen bg-background text-foreground font-sans selection:bg-primary selection:text-primary-foreground flex flex-col">
       <Navbar />
 
       <main className="flex-1 flex flex-col items-center justify-center px-6 py-20">
@@ -91,10 +91,10 @@ const NewPathPage: React.FC = () => {
             transition={{ duration: 0.6 }}
             className="mb-12"
           >
-            <h1 className="text-5xl sm:text-6xl font-medium tracking-tighter text-black mb-6">
+            <h1 className="text-5xl sm:text-6xl font-medium tracking-tighter text-foreground mb-6">
               Architect your path.
             </h1>
-            <p className="text-xl text-slate-500 font-light leading-relaxed max-w-xl">
+            <p className="text-xl text-muted-foreground font-light leading-relaxed max-w-xl">
               Tell us your goal. We'll generate a custom curriculum, interactive lessons, and spaced repetition cards.
             </p>
           </motion.div>
@@ -109,12 +109,12 @@ const NewPathPage: React.FC = () => {
 
             {/* Input Section */}
             <div className="space-y-4">
-              <label htmlFor="northStar" className="text-sm font-medium text-slate-400 uppercase tracking-widest">
+              <label htmlFor="northStar" className="text-sm font-medium text-muted-foreground uppercase tracking-widest">
                 Your Goal
               </label>
               <textarea
                 id="northStar"
-                className="w-full p-0 text-3xl sm:text-4xl font-medium bg-transparent border-0 border-b border-slate-200 focus:border-black focus:ring-0 focus:outline-none placeholder:text-slate-200 resize-none transition-colors min-h-[120px] leading-tight"
+                className="w-full p-0 text-3xl sm:text-4xl font-medium bg-transparent border-0 border-b border-border focus:border-primary focus:ring-0 focus:outline-none placeholder:text-muted-foreground/30 resize-none transition-colors min-h-[120px] leading-tight"
                 placeholder="I want to build a..."
                 value={northStar}
                 onChange={(e) => setNorthStar(e.target.value)}
@@ -124,7 +124,7 @@ const NewPathPage: React.FC = () => {
             </div>
 
             {/* Options Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-10 border-t border-slate-100 pt-10">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-10 border-t border-border pt-10">
 
               <SelectionGroup title="Experience Level">
                 <SelectionChip
@@ -191,14 +191,14 @@ const NewPathPage: React.FC = () => {
             </div>
 
             {/* Submit Button */}
-            <div className="pt-8 flex items-center justify-between border-t border-slate-100 mt-12">
-              <div className="text-sm text-slate-400 font-medium">
+            <div className="pt-8 flex items-center justify-between border-t border-border mt-12">
+              <div className="text-sm text-muted-foreground font-medium">
                 {isGenerating ? "Generating curriculum..." : "Ready to start?"}
               </div>
               <button
                 type="submit"
                 disabled={isGenerating || !northStar.trim()}
-                className="group relative inline-flex items-center gap-3 px-8 py-4 bg-black text-white rounded-full font-bold text-lg hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                className="group relative inline-flex items-center gap-3 px-8 py-4 bg-primary text-primary-foreground rounded-full font-bold text-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
               >
                 {isGenerating ? (
                   <Loader2 className="animate-spin" size={20} />

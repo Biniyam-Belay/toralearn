@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { Sparkles, Github, LogOut } from 'lucide-react';
 import clsx from 'clsx';
 import { signout } from '@/app/actions/auth';
+import { ThemeToggle } from './ThemeToggle';
 
 interface NavbarProps {
     user?: any;
@@ -34,13 +35,13 @@ export default function Navbar({ user: initialUser }: NavbarProps) {
     ];
 
     return (
-        <nav className="sticky top-0 z-50 w-full bg-[#FAFAFA]/80 backdrop-blur-md border-b border-transparent">
+        <nav className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-md border-b border-border">
             <div className="mx-auto max-w-5xl px-6">
                 <div className="flex h-20 items-center justify-between">
 
                     {/* Logo - Minimal Text */}
                     <Link href="/" className="flex items-center gap-2 group">
-                        <span className="font-bold text-xl tracking-tight text-black">
+                        <span className="font-bold text-xl tracking-tight text-foreground">
                             ToraLearn
                         </span>
                     </Link>
@@ -56,8 +57,8 @@ export default function Navbar({ user: initialUser }: NavbarProps) {
                                     className={clsx(
                                         "text-sm font-medium transition-colors",
                                         isActive
-                                            ? "text-black"
-                                            : "text-slate-500 hover:text-black"
+                                            ? "text-foreground"
+                                            : "text-muted-foreground hover:text-foreground"
                                     )}
                                 >
                                     {item.name}
@@ -68,7 +69,8 @@ export default function Navbar({ user: initialUser }: NavbarProps) {
 
                     {/* Right Side / User */}
                     <div className="flex items-center gap-6">
-                        <a href="https://github.com" target="_blank" rel="noreferrer" className="text-slate-400 hover:text-black transition-colors hidden sm:block">
+                        <ThemeToggle />
+                        <a href="https://github.com" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-foreground transition-colors hidden sm:block">
                             <Github size={18} />
                         </a>
 
@@ -77,22 +79,22 @@ export default function Navbar({ user: initialUser }: NavbarProps) {
                                 <form action={signout}>
                                     <button
                                         type="submit"
-                                        className="text-xs font-medium text-slate-500 hover:text-rose-600 transition-colors"
+                                        className="text-xs font-medium text-muted-foreground hover:text-destructive transition-colors"
                                         title="Sign Out"
                                     >
                                         Sign Out
                                     </button>
                                 </form>
-                                <div className="h-8 w-8 rounded-full bg-black text-white flex items-center justify-center text-xs font-bold cursor-default">
+                                <div className="h-8 w-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold cursor-default">
                                     {user.email?.[0].toUpperCase() || 'U'}
                                 </div>
                             </div>
                         ) : (
                             <div className="flex items-center gap-4">
-                                <Link href="/login" className="text-sm font-medium text-slate-500 hover:text-black transition-colors">
+                                <Link href="/login" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
                                     Log in
                                 </Link>
-                                <Link href="/login" className="text-sm font-medium text-white bg-black hover:bg-slate-800 transition-colors px-5 py-2.5 rounded-full">
+                                <Link href="/login" className="text-sm font-medium text-primary-foreground bg-primary hover:bg-primary/90 transition-colors px-5 py-2.5 rounded-full">
                                     Get Started
                                 </Link>
                             </div>
