@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
-import { SandpackProvider, SandpackLayout, SandpackCodeEditor, SandpackPreview, useActiveCode, useSandpack } from '@codesandbox/sandpack-react';
+import { SandpackProvider, SandpackLayout, SandpackCodeEditor, SandpackPreview, SandpackConsole, SandpackFileExplorer, useActiveCode, useSandpack } from '@codesandbox/sandpack-react';
 import { saveProjectFile } from '@/app/actions';
-import { RefreshCw, Play, Terminal } from 'lucide-react';
+import { RefreshCw, Play, Terminal, Sidebar, PanelBottom, Maximize2, Minimize2, FilePlus } from 'lucide-react';
 import { useEditorContent } from '@/contexts/EditorContentContext';
 
 interface CodeEditorProps {
@@ -85,6 +85,76 @@ const PYTHON_HIDDEN_FILES = {
   }
 };
 
+const FileExplorerToolbar = () => {
+  const { sandpack } = useSandpack();
+  const [isCreating, setIsCreating] = useState(false);
+  const [fileName, setFileName] = useState('');
+
+  const handleCreate = () => {
+    if (!fileName.trim()) {
+      setIsCreating(false);
+      return;
+    }
+
+    // Simple validation: ensure it starts with / if not present (Sandpack usually handles relative paths, but root is safe)
+    const path = fileName.startsWith('/') ? fileName : `/${fileName}`;
+
+    // Add file with empty content
+    sandpack.addFile({
+      [path]: {
+        code: '',
+      }
+    });
+
+    // Open the new file
+    sandpack.openFile(path);
+
+    setFileName('');
+    setIsCreating(false);
+  };
+
+  return (
+    <div className="flex flex-col border-b border-slate-200 bg-slate-50">
+      <div className="p-3 flex items-center justify-between group">
+        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest select-none">Explorer</span>
+        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+          <button
+            onClick={() => setIsCreating(true)}
+            className="p-1 hover:bg-slate-200 rounded text-slate-500 hover:text-slate-700 transition-colors"
+            title="New File"
+          >
+            <FilePlus size={14} />
+          </button>
+        </div>
+      </div>
+
+      {isCreating && (
+        <div className="px-3 pb-2 animate-in slide-in-from-top-1 duration-200">
+          <div className="flex items-center gap-1 bg-white border border-indigo-500 rounded px-2 py-1 shadow-sm">
+            <FilePlus size={12} className="text-slate-400" />
+            <input
+              autoFocus
+              type="text"
+              value={fileName}
+              onChange={(e) => setFileName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleCreate();
+                if (e.key === 'Escape') setIsCreating(false);
+              }}
+              onBlur={() => {
+                // Optional: Auto-cancel on blur or auto-create. Let's auto-cancel to avoid accidental creations.
+                setIsCreating(false);
+              }}
+              placeholder="filename.js"
+              className="w-full text-xs bg-transparent outline-none text-slate-700 placeholder:text-slate-300"
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 const JS_HIDDEN_FILES = {
   '/index.html': {
     code: `
@@ -117,16 +187,126 @@ const JS_HIDDEN_FILES = {
   }
 };
 
+const TEMPLATES = [
+  { id: 'vanilla', name: 'Vanilla JS', icon: '⚡️' },
+  { id: 'react', name: 'React', icon: '⚛️' },
+  { id: 'vue', name: 'Vue', icon: '💚' },
+  { id: 'svelte', name: 'Svelte', icon: '🔥' },
+  { id: 'angular', name: 'Angular', icon: '🅰️' },
+  { id: 'node', name: 'Node.js', icon: '🟢' },
+  { id: 'vanilla-ts', name: 'TypeScript', icon: '📘' }
+];
+
 const CodeEditor: React.FC<CodeEditorProps> = ({ files, projectId }) => {
   const { lessonFiles } = useEditorContent() as any;
   const effectiveFiles = files || lessonFiles || {};
 
+  // Initial detection
+  const detectTemplate = () => {
+    if (Object.keys(effectiveFiles).some(f => f.endsWith('.py'))) return 'vanilla';
+    if (Object.keys(effectiveFiles).some(f => f.endsWith('.tsx') || f.endsWith('.jsx'))) return 'react';
+    if (Object.keys(effectiveFiles).some(f => f.endsWith('.vue'))) return 'vue';
+    if (Object.keys(effectiveFiles).some(f => f.endsWith('.svelte'))) return 'svelte';
+    if (Object.keys(effectiveFiles).some(f => f.endsWith('.ts'))) return 'vanilla-ts';
+    return 'vanilla';
+  };
+
+  const [activeTemplate, setActiveTemplate] = useState<any>(detectTemplate());
+
+  // Update template if files change externally (e.g. new lesson loaded)
+  useEffect(() => {
+    setActiveTemplate(detectTemplate());
+  }, [effectiveFiles]);
+
+  // Default boilerplates for manual switching
+  const DEFAULT_FILES: Record<string, any> = {
+    react: {
+      '/App.tsx': {
+        code: `export default function App() {
+  return (
+    <div style={{ fontFamily: "system-ui, sans-serif", padding: "20px" }}>
+      <h1>Hello React</h1>
+      <p>Start editing to see some magic happen!</p>
+    </div>
+  );
+}`,
+      },
+    },
+    svelte: {
+      '/App.svelte': {
+        code: `<script>
+  let name = 'world';
+</script>
+
+<h1>Hello {name}!</h1>
+
+<style>
+  h1 {
+    color: #ff3e00;
+  }
+</style>`,
+      },
+    },
+    vue: {
+      '/App.vue': {
+        code: `<template>
+  <h1>Hello Vue!</h1>
+</template>
+
+<script>
+export default {
+  name: 'App',
+};
+</script>
+
+<style>
+  h1 {
+    font-family: sans-serif;
+  }
+</style>`,
+      },
+    },
+    angular: {
+      '/src/app/app.component.ts': {
+        code: `import { Component } from "@angular/core";
+
+@Component({
+  selector: "app-root",
+  template: "<h1>Hello Angular!</h1>",
+  styles: []
+})
+export class AppComponent {}`,
+      },
+    },
+  };
+
   const isPython = Object.keys(effectiveFiles).some(file => file.endsWith('.py'));
-  const mergedFiles = isPython ? { ...PYTHON_HIDDEN_FILES, ...effectiveFiles } : { ...JS_HIDDEN_FILES, ...effectiveFiles };
+
+  // Smart merge: If we are in a specific template but don't have matching files, use defaults.
+  let mergedFiles = isPython ? { ...PYTHON_HIDDEN_FILES, ...effectiveFiles } : { ...effectiveFiles };
+
+  // If manual switch to React/Svelte/Vue/Angular and no relevant files exist, load defaults
+  if (activeTemplate === 'react' && !Object.keys(effectiveFiles).some(f => f.endsWith('.tsx') || f.endsWith('.jsx'))) {
+    mergedFiles = DEFAULT_FILES.react;
+  } else if (activeTemplate === 'svelte' && !Object.keys(effectiveFiles).some(f => f.endsWith('.svelte'))) {
+    mergedFiles = DEFAULT_FILES.svelte;
+  } else if (activeTemplate === 'vue' && !Object.keys(effectiveFiles).some(f => f.endsWith('.vue'))) {
+    mergedFiles = DEFAULT_FILES.vue;
+  } else if (activeTemplate === 'angular' && !Object.keys(effectiveFiles).some(f => f.endsWith('.ts'))) {
+    mergedFiles = DEFAULT_FILES.angular;
+  }
+
+  const [isFullScreen, setIsFullScreen] = useState(false);
+  const [showFileExplorer, setShowFileExplorer] = useState(true);
+  const [showPreview, setShowPreview] = useState(true);
+
+  // Toggle Full Screen
+  const toggleFullScreen = () => setIsFullScreen(!isFullScreen);
 
   return (
     <SandpackProvider
-      template="vanilla"
+      key={activeTemplate}
+      template={activeTemplate}
       files={mergedFiles}
       theme={{
         colors: {
@@ -160,20 +340,90 @@ const CodeEditor: React.FC<CodeEditorProps> = ({ files, projectId }) => {
         },
       }}
     >
-      <SandpackLayout className="!flex !flex-col !w-full !rounded-none !border-0 bg-white">
-        <div className="relative">
-          <SandpackCodeEditor style={{ height: 'auto', minHeight: '60vh' }} showTabs />
-        </div>
-        {projectId && <AutoSave projectId={projectId} />}
-        <div className="h-[300px] bg-white border-t border-slate-200 flex flex-col shrink-0 z-10 shadow-[0_-4px_20px_rgba(0,0,0,0.02)]">
-          <PreviewHeader />
-          <SandpackPreview
-            style={{ height: '100%', flex: 1 }}
-            showOpenInCodeSandbox={false}
-            showRefreshButton={false}
-          />
-        </div>
-      </SandpackLayout>
+      <div className={isFullScreen ? "fixed inset-0 z-[100] bg-white flex flex-col" : "h-full flex flex-col relative"}>
+        <SandpackLayout className="!flex !flex-col !w-full !h-full !rounded-none !border-0 bg-white">
+          {/* Toolbar */}
+          <div className="h-10 border-b border-slate-100 flex items-center justify-between px-4 bg-white shrink-0">
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Env:</span>
+                <select
+                  value={activeTemplate}
+                  onChange={(e) => setActiveTemplate(e.target.value)}
+                  className="text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-md px-2 py-1 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 cursor-pointer"
+                >
+                  {TEMPLATES.map(t => (
+                    <option key={t.id} value={t.id}>{t.icon} {t.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="w-px h-4 bg-slate-200" />
+
+              <button
+                onClick={() => setShowFileExplorer(!showFileExplorer)}
+                className={`p-1.5 rounded-md transition-colors ${showFileExplorer ? 'bg-indigo-50 text-indigo-600' : 'text-slate-400 hover:text-slate-600 hover:bg-slate-50'}`}
+                title="Toggle File Explorer"
+              >
+                <Sidebar size={14} />
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setShowPreview(!showPreview)}
+                className={`p-1.5 rounded-md transition-colors ${showPreview ? 'bg-indigo-50 text-indigo-600' : 'text-slate-400 hover:text-slate-600 hover:bg-slate-50'}`}
+                title="Toggle Preview/Console"
+              >
+                <PanelBottom size={14} />
+              </button>
+              <div className="w-px h-4 bg-slate-200" />
+              <button
+                onClick={toggleFullScreen}
+                className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-md transition-colors"
+                title={isFullScreen ? "Exit Full Screen" : "Full Screen"}
+              >
+                {isFullScreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+              </button>
+            </div>
+          </div>
+
+          <div className="relative flex-1 flex overflow-hidden">
+            {showFileExplorer && (
+              <div className="w-[220px] border-r border-slate-200 bg-slate-50 flex flex-col shrink-0 transition-all duration-300">
+                <FileExplorerToolbar />
+                <div className="flex-1 overflow-y-auto">
+                  <SandpackFileExplorer autoHiddenFiles={true} />
+                </div>
+              </div>
+            )}
+            <div className="flex-1 overflow-hidden relative h-full flex flex-col">
+              <SandpackCodeEditor style={{ height: '100%', flex: 1 }} showTabs={true} closableTabs={true} />
+            </div>
+          </div>
+
+          {projectId && <AutoSave projectId={projectId} />}
+
+          {showPreview && (
+            <div className="h-[300px] bg-white border-t border-slate-200 flex flex-col shrink-0 z-10 shadow-[0_-4px_20px_rgba(0,0,0,0.02)] transition-all duration-300">
+              <PreviewHeader />
+              <div className="flex-1 relative flex">
+                <div className="flex-1 border-r border-slate-100 relative">
+                  <SandpackPreview
+                    style={{ height: '100%' }}
+                    showOpenInCodeSandbox={false}
+                    showRefreshButton={false}
+                    showNavigator={true}
+                  />
+                </div>
+                <div className="flex-1 relative bg-slate-50">
+                  <SandpackConsole style={{ height: '100%' }} />
+                </div>
+              </div>
+            </div>
+          )}
+        </SandpackLayout>
+      </div>
     </SandpackProvider>
   );
 };

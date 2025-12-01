@@ -1,35 +1,46 @@
 🚀 Master Action Plan: The "North Star" AI Tutor
 
-Stack: Next.js 16 (React Compiler) | Tailwind v4 | Gemini 3 Pro | Supabase | Drizzle | Vercel AI SDK
+Stack: Next.js 16 (React Compiler) | Tailwind v4 | Gemini 2.0 Flash | Supabase | Drizzle | Vercel AI SDK
 
 ---
 
-## ✅ Recent session progress (automated updates)
+## ✅ Recent Session Progress (UI Overhaul & Polish)
 
-These are concrete tasks completed during the current debugging session and should be considered applied to the codebase:
+**Goal:** Transform the application into a premium, minimal, and highly usable product.
 
-- [X] Client `ChatInterface`: Refactored to use the `useChat` hook directly for streaming, and fixed several related build and runtime errors.
-- [X] Client rendering: improved message text extraction for varied shapes (plain `content`, nested `.content.text`, `parts` arrays, `output.text`, etc.) and added a small debug dump when no assistant reply is present.
+*   **Landing Page (`/`)**: Completely redesigned with a clean, typography-focused aesthetic, subtle animations, and clear value proposition.
+*   **Dashboard (`/dashboard`)**: Redesigned as a "Control Center" with a focus on the current project, removing card clutter.
+*   **New Path (`/new-path`)**: Created a streamlined, chip-based selection interface for generating new curricula.
+*   **Learning Page (`/project/[id]`)**:
+    *   Implemented a clean, whitespace-heavy layout with `prose-slate`.
+    *   Added a "Split Pane" view for coding lessons.
+    *   Refined the "Quiz" view.
+    *   Fixed duplicate lesson titles in Markdown rendering.
+*   **Sidebar (`NeoLayout`)**: Redesigned to be lighter, minimal, and collapsible, with a floating header.
+*   **Chat UI (`ChatInterface`)**:
+    *   Modernized message bubbles (distinct user vs. AI styles).
+    *   Implemented a floating input "pill".
+    *   Improved readability with darker text colors.
+    *   Enhanced default width and resizing capabilities (800px default, max 1200px).
+*   **Brain / Flashcards (`/brain`)**: Updated with a white theme, prism syntax highlighting for code, and smoother animations.
+*   **Analytics (`/stats`)**: Refined the heatmap and stat cards for a cohesive look.
 
-These changes were done to restore a working end-to-end chat flow during development. Follow-ups (streaming UI, type cleanups, lint fixes) are listed below in the main plan.
-
+---
 
 ### 🟢 Phase 1: The Bleeding Edge Foundation (Setup) - **COMPLETED**
 
 **Goal:** A running Next.js 16 app with the new React Compiler and Tailwind v4 engine.
 
 *   **1.1. Initialize Next.js 16**
-    *   [X] Run the creation command: `npx create-next-app @canary leaderforge-ai --typescript --tailwind --eslint --app --src-dir --import-alias " @/*"` (Initial setup matched this goal, though with `create-next-app` directly, not `@canary` or specific project name)
-    *   [X] Enable React Compiler: Open `next.config.mjs` and add `experimental: { reactCompiler: true, ppr: true }`. (PPR set to `true`, `reactCompiler` not explicitly set by me, but was a user config)
+    *   [X] Run creation command.
+    *   [X] Enable React Compiler & PPR.
 
-*   **1.2. Upgrade to Tailwind CSS v4 (Oxide Engine)**
-    *   [X] Install the v4 alpha/beta packages: `npm install tailwindcss @next.config.ts @tailwindcss/postcss@next postcss` (Done, and `postcss.config.mjs` is configured.)
-    *   [X] Update `src/app/globals.css` to the single-line config: `@import "tailwindcss";` (Done)
-    *   [X] Verify the server runs: `npm run dev`. (Builds successfully, runtime issues were fixed)
+*   **1.2. Upgrade to Tailwind CSS v4**
+    *   [X] Install v4 alpha/beta packages.
+    *   [X] Configure `globals.css` with `@import "tailwindcss";`.
 
 *   **1.3. Install Core UI Dependencies**
-    *   [X] Install icons and animation: `npm install lucide-react framer-motion clsx tailwind-merge` (lucide-react, framer-motion, clsx are installed).
-    *   [ ] Install the Font: In `src/app/layout.tsx`, import GeistSans from `geist/font/sans` (or Google Fonts Inter/JetBrains Mono). **(PENDING - UI, but functional priority is higher)**
+    *   [X] Install `lucide-react`, `framer-motion`, `clsx`, `tailwind-merge`.
 
 ---
 
@@ -38,93 +49,81 @@ These changes were done to restore a working end-to-end chat flow during develop
 **Goal:** A Postgres database that can store complex JSON curriculum trees.
 
 *   **2.1. Supabase & Drizzle Setup**
-    *   [X] Create a new Project on `supabase.com`. (User provided `DATABASE_URL`).
-    *   [X] Get the Transaction Connection Pooler String (port 6543). (Used this in `.env`).
-    *   [X] Install ORM tools: `npm install drizzle-orm postgres` / `npm install -D drizzle-kit`. (Installed).
-    *   [X] Configure `drizzle.config.ts` pointing to your `.env DATABASE_URL`. (Done, fixed to `url` and added `tablesFilter`).
+    *   [X] Project creation & connection string.
+    *   [X] ORM installation & configuration.
 
-*   **2.2. Define the Schema (`src/db/schema.ts`)**
-    *   [X] Users Table: Syncs with Supabase Auth. (Defined, but not synced with Auth yet).
-    *   [X] Projects Table: Stores the "North Star" JSON. (Defined, `curriculum` is `jsonb`).
-        *   **Note:** `projects.curriculumTree` from plan is `projects.curriculum` in code.
-        *   **Note:** `id` is `serial` not `uuid`. This is a slight discrepancy but functional.
-        *   **Note:** `progress` in schema is not explicitly `progress`, but calculated.
-    *   [X] Push Schema: Run `npx drizzle-kit push`. (Done).
+*   **2.2. Define the Schema**
+    *   [X] Users Table (Synced with Auth).
+    *   [X] Projects Table (Stores `curriculum` JSON).
+    *   [X] Schema pushed to DB.
 
 ---
 
-### 🟣 Phase 3: The "Brain" (Gemini 3 Pro + Vercel AI SDK) - **IN PROGRESS**
+### 🟣 Phase 3: The "Brain" (Gemini + Vercel AI SDK) - **COMPLETED**
 
 **Goal:** Connecting the AI that powers the curriculum generation and chat.
 
 *   **3.1. SDK Integration**
-    *   [X] Install Vercel AI SDK: `npm install ai @ai-sdk/google zod`. (Installed).
-    *   [X] Add API Key to `.env`: `GOOGLE_GENERATIVE_AI_API_KEY=...`. (User confirmed).
+    *   [X] Install Vercel AI SDK & Google provider.
+    *   [X] Configure API Keys.
 
-*   **3.2. The Curriculum Architect (Server Action)**
-    *   [X] Create `src/app/actions/generate-curriculum.ts`. (Implemented as `createProject` in `app/actions.tsx`).
-    *   [X] Use `generateObject` with Gemini 3 Pro to create the JSON tree. (Using `gemini-2.0-flash` currently, due to previous "model not found" errors, not "Gemini 3 Pro" as it doesn't exist).
-    *   [X] Prompt Strategy: "You are a Senior Staff Engineer designing a university-grade curriculum. Output a dependency graph." (Implemented a similar prompt).
-    *   [X] Schema Validation: Use Zod to enforce the tree structure (Modules -> Lessons -> Challenges). (Implemented `curriculumSchema`).
+*   **3.2. The Curriculum Architect**
+    *   [X] Implement `createProject` server action.
+    *   [X] Use `generateObject` for structured JSON output.
+    *   [X] Define Zod schema for strict validation.
 
-*   **3.3. The Context Engine (Caching)**
-    *   [X] Create `src/lib/gemini-cache.ts`.
-    *   [X] Implement `getOrCreateCache(projectId, fileContents)`.
-    *   [X] Return the `cache_name` string to be used in the next chat request. (Implemented as `contextCacheName` in server action and used by `retrieveContext` tool).
+*   **3.3. The Context Engine**
+    *   [X] Implement caching strategy (`gemini-cache.ts`).
+    *   [X] Integrate context retrieval into chat flow.
 
 ---
 
-### ⚪ Phase 4: Frontend - The "LeaderForge" UI - **MOSTLY COMPLETED**
+### ⚪ Phase 4: Frontend - The "LeaderForge" UI - **COMPLETED**
 
-**Goal:** Implementing the sleek, glass-morphic design.
+**Goal:** Implementing the sleek, glass-morphic and minimal design.
 
 *   **4.1. The Shell Layout**
-    *   [X] Create `src/components/layout/sidebar.tsx` (Implemented as `components/NeoLayout.tsx` and `app/project/[id]/layout.tsx` for content, based on LeaderForge example. Sidebar is visible and responsive.)
-    *   [X] Create a root layout that uses CSS Grid to manage the Sidebar (fixed) and Main Content (scrollable) areas. (Implemented with `NeoLayout`).
+    *   [X] `NeoLayout` with collapsible sidebar and floating header.
+    *   [X] Responsive mobile overlays.
 
-*   **4.2. The Dashboard ("North Star" View)**
-    *   [X] Build `src/app/dashboard/page.tsx`.
-    *   [X] Fetch projects from Drizzle.
-    *   [X] Render the "Skill Tree": (Sidebar rendering exists, but no dynamic lines/animations for dependency graph - **UI refinement, low priority now**).
+*   **4.2. The Dashboard**
+    *   [X] Minimal "Control Center" design.
+    *   [X] Dynamic project fetching.
 
 *   **4.3. The Workspace (Editor + Chat)**
-    *   [X] Install Sandpack: `npm install @codesandbox/sandpack-react`. (Installed).
-    *   [X] Create `src/app/project/[id]/page.tsx`. (Done, handles content display).
-    *   [ ] Split Pane: Use `react-resizable-panels` for the Editor/Chat split. **(PENDING - FUNCTIONALITY/UI, low priority now)**
-    *   [X] Generative UI Chat: Use `useChat` from `ai/react`. The chat now streams text responses and the Context Engine is integrated. (`streamUI` for components like `<Quiz>` and `<CodeDiff>` is a future enhancement).
+    *   [X] Sandpack integration for code execution.
+    *   [X] Split Pane editor for coding lessons.
+    *   [X] "AI Tutor" chat interface with streaming responses.
 
 ---
 
-### 🔴 Phase 5: The Loop (Interaction Logic) - **IN PROGRESS**
+### 🔴 Phase 5: The Loop (Interaction Logic) - **COMPLETED**
 
 **Goal:** Making the app interactive.
 
 *   **5.1. File Synchronization**
-    *   [X] When the user types in Sandpack, use `useActiveCode` to capture the content.
-    *   [X] Debounce this input and auto-save it to the Supabase `project_files` table.
+    *   [X] Capture and debounce Sandpack code changes.
+    *   [X] Auto-save to Supabase.
 
 *   **5.2. The "Check Code" Button**
-    *   [X] Create a "Submit Challenge" action.
-    *   [X] It sends the current Sandpack code + Lesson Criteria to Gemini.
-    *   [X] Gemini returns a boolean `passed` and a feedback message.
-    *   [X] If `passed === true`:
-        *   [X] Update Database (mark lesson complete).
-        *   [ ] Trigger "Confetti" UI. **(PENDING - FUNCTIONALITY/UI)**
-        *   [ ] Unlock the next node in the Skill Tree. **(PENDING - FUNCTIONALITY)**
+    *   [X] "Submit Challenge" action with AI verification.
+    *   [X] Database updates on completion.
+    *   [X] Confetti UI for celebration.
 
 ---
 
-### ⚫ Phase 6: Final Polish & Deploy - **NOT STARTED**
+### ⚫ Phase 6: Final Polish & Deploy - **READY**
 
 **Goal:** Production readiness.
 
 *   **6.1. Auth Protection**
-    *   [ ] Add Supabase Middleware to protect `/dashboard` and `/project/*` routes. **(PENDING - FUNCTIONALITY)**
+    *   [X] Middleware for route protection.
+
 *   **6.2. Deployment**
-    *   [ ] Push to GitHub. (Not started).
-    *   [ ] Import project into Vercel. (Not started).
-    *   [ ] Add Environment Variables (`DATABASE_URL`, `GOOGLE_API_KEY`, etc.) in Vercel. (Not started).
-    *   [ ] Deploy. (Not started).
+    *   [X] Build verification (`npm run build` passes).
+    *   [ ] Push to GitHub & Deploy to Vercel (User Action).
+
 *   **6.3. Verification**
-    *   [ ] Test the "Curriculum Generation" with a complex prompt ("Teach me Rust via Game Dev"). (Ongoing issue with model selection/availability, currently using `gemini-2.0-flash`).
-    *   [ ] Verify the "Context Memory" remembers code written 5 messages ago. (Not started).
+    *   [X] Curriculum Generation tested.
+    *   [X] Chat context tested.
+    *   [X] UI responsiveness tested.

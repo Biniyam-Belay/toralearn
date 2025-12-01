@@ -33,7 +33,7 @@ const CompleteButton: React.FC<CompleteButtonProps> = ({ projectId, moduleIndex,
         onClick={handleToggle}
         disabled={isPending}
         className={clsx(
-          "relative group flex items-center gap-2 px-6 py-2.5 rounded-full font-semibold text-sm transition-all duration-300 shadow-sm overflow-hidden",
+          "relative group flex items-center gap-2 px-4 py-2 rounded-full font-semibold text-sm transition-all duration-300 shadow-sm overflow-hidden",
           isCompleted
             ? "bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-100"
             : "bg-slate-900 text-white hover:bg-slate-800 hover:shadow-lg hover:shadow-slate-900/20 hover:-translate-y-0.5 border border-transparent",
@@ -63,7 +63,7 @@ const CompleteButton: React.FC<CompleteButtonProps> = ({ projectId, moduleIndex,
       {isCompleted && nextLessonUrl && (
         <button
           onClick={() => router.push(nextLessonUrl)}
-          className="flex items-center gap-2 px-6 py-2.5 bg-indigo-600 text-white rounded-full font-semibold text-sm shadow-lg shadow-indigo-600/20 hover:bg-indigo-500 hover:shadow-indigo-600/40 hover:-translate-y-0.5 transition-all duration-300 animate-in fade-in slide-in-from-left-4"
+          className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-full font-semibold text-sm shadow-lg shadow-indigo-600/20 hover:bg-indigo-500 hover:shadow-indigo-600/40 hover:-translate-y-0.5 transition-all duration-300 animate-in fade-in slide-in-from-left-4"
         >
           <span>Next Lesson</span>
           <ArrowRight className="w-4 h-4" />

@@ -1,145 +1,153 @@
 import Link from "next/link";
-import { ArrowRight, Terminal, BookOpen, Cpu, Sparkles, Plus, ChevronRight, Brain, Activity, Zap, Trophy, Flame, TrendingUp } from "lucide-react";
-import { getProjects } from "@/lib/project-utils";
+import { ArrowRight, Sparkles, Brain, Code2, Zap, CheckCircle2, Layers, Play } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { getUserStats } from "./actions";
+import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
-export default async function Home() {
-  const projects = await getProjects();
-  const stats = await getUserStats();
+export default async function LandingPage() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
 
   return (
-    <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F] font-sans selection:bg-blue-100 selection:text-blue-900 flex flex-col">
-      <Navbar />
+    <div className="min-h-screen bg-[#FAFAFA] text-slate-900 font-sans selection:bg-black selection:text-white flex flex-col">
+      <Navbar user={user} />
 
-      <main className="flex-1 max-w-[1200px] mx-auto px-6 py-12 sm:py-20 w-full">
+      <main className="flex-1 w-full">
 
-        {/* Hero Section */}
-        <div className="mb-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
-          <h1 className="text-5xl sm:text-7xl font-semibold tracking-tight text-[#1D1D1F] mb-4">
-            Welcome back.
-          </h1>
-          <p className="text-xl text-[#86868B] font-medium max-w-2xl">
-            Your learning engine is ready. You have {projects.length} active projects.
-          </p>
-        </div>
+        {/* --- HERO SECTION --- */}
+        <section className="relative pt-32 pb-32 overflow-hidden">
+          <div className="max-w-5xl mx-auto px-6 relative z-10 text-center">
 
-        {/* Bento Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 auto-rows-[minmax(180px,auto)] animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-100">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-widest mb-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+              <Sparkles size={12} />
+              <span>AI-Powered Learning</span>
+            </div>
 
-          {/* The Brain - Large Card (2x2) */}
-          <Link href="/brain" className="col-span-1 md:col-span-2 md:row-span-2 group relative overflow-hidden rounded-[32px] bg-white p-8 shadow-[0_2px_40px_rgba(0,0,0,0.04)] transition-all hover:scale-[1.02] hover:shadow-[0_20px_60px_rgba(0,0,0,0.08)]">
-            <div className="absolute inset-0 bg-gradient-to-br from-indigo-500 to-violet-600 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            <div className="absolute top-0 right-0 -mt-12 -mr-12 w-64 h-64 bg-indigo-50 rounded-full blur-3xl group-hover:bg-white/20 transition-colors duration-500"></div>
+            <h1 className="text-6xl sm:text-8xl font-medium tracking-tighter text-black mb-8 max-w-4xl mx-auto leading-[0.95] animate-in fade-in slide-in-from-bottom-4 duration-700 delay-100">
+              Master any skill. <br />
+              <span className="text-slate-400">Faster.</span>
+            </h1>
 
-            <div className="relative z-10 h-full flex flex-col justify-between">
-              <div className="flex justify-between items-start">
-                <div className="p-4 bg-[#F5F5F7] rounded-full group-hover:bg-white/20 group-hover:backdrop-blur-md transition-colors">
-                  <Brain className="text-[#1D1D1F] group-hover:text-white transition-colors" size={32} />
+            <p className="text-xl text-slate-500 font-light max-w-2xl mx-auto mb-12 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-200 leading-relaxed">
+              Generate a custom curriculum, interactive coding lessons, and spaced repetition flashcards. Your personal AI tutor is here.
+            </p>
+
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-6 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-300">
+              <Link
+                href={user ? "/dashboard" : "/login"}
+                className="px-10 py-4 rounded-full bg-black text-white font-medium text-lg hover:bg-slate-800 transition-all flex items-center gap-2"
+              >
+                {user ? "Go to Dashboard" : "Start Learning"}
+                <ArrowRight size={18} />
+              </Link>
+              <Link
+                href="#how-it-works"
+                className="px-10 py-4 rounded-full bg-white text-slate-900 font-medium text-lg border border-slate-200 hover:border-slate-400 transition-all"
+              >
+                How it works
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* --- FEATURES SECTION --- */}
+        <section id="features" className="py-32 border-t border-slate-100">
+          <div className="max-w-5xl mx-auto px-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-16">
+              {/* Feature 1 */}
+              <div className="group">
+                <div className="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center text-slate-900 mb-6 group-hover:bg-black group-hover:text-white transition-colors">
+                  <Layers size={20} />
                 </div>
+                <h3 className="text-xl font-medium text-slate-900 mb-3">Custom Curriculum</h3>
+                <p className="text-slate-500 leading-relaxed font-light">
+                  Tell the AI your "North Star" goal. It generates a complete dependency graph of modules and lessons to get you there.
+                </p>
               </div>
-              <div>
-                <h3 className="text-3xl font-semibold text-[#1D1D1F] group-hover:text-white transition-colors mb-2">The Brain</h3>
-                <p className="text-[#86868B] group-hover:text-indigo-100 text-lg font-medium transition-colors max-w-xs">
-                  Spaced repetition system active. {stats.cardsReviewed} cards reviewed.
+
+              {/* Feature 2 */}
+              <div className="group">
+                <div className="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center text-slate-900 mb-6 group-hover:bg-black group-hover:text-white transition-colors">
+                  <Code2 size={20} />
+                </div>
+                <h3 className="text-xl font-medium text-slate-900 mb-3">Interactive Coding</h3>
+                <p className="text-slate-500 leading-relaxed font-light">
+                  Write code directly in the browser. The AI verifies your solution line-by-line and provides instant feedback.
+                </p>
+              </div>
+
+              {/* Feature 3 */}
+              <div className="group">
+                <div className="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center text-slate-900 mb-6 group-hover:bg-black group-hover:text-white transition-colors">
+                  <Brain size={20} />
+                </div>
+                <h3 className="text-xl font-medium text-slate-900 mb-3">The Brain</h3>
+                <p className="text-slate-500 leading-relaxed font-light">
+                  Never forget what you learn. Our spaced repetition system automatically schedules reviews for key concepts.
                 </p>
               </div>
             </div>
-          </Link>
-
-          {/* Streak - Small Card (1x1) */}
-          <div className="col-span-1 md:col-span-1 md:row-span-1 rounded-[32px] bg-white p-8 shadow-[0_2px_40px_rgba(0,0,0,0.04)] flex flex-col justify-between group hover:scale-[1.02] transition-transform">
-            <div className="flex justify-between items-center">
-              <Flame className="text-orange-500" size={28} />
-              <span className="text-xs font-bold text-[#86868B] uppercase tracking-wider">Streak</span>
-            </div>
-            <div>
-              <span className="text-5xl font-semibold text-[#1D1D1F] tracking-tighter">{stats.currentStreak}</span>
-              <span className="text-lg text-[#86868B] font-medium ml-1">days</span>
-            </div>
           </div>
+        </section>
 
-          {/* Level - Small Card (1x1) */}
-          <div className="col-span-1 md:col-span-1 md:row-span-1 rounded-[32px] bg-white p-8 shadow-[0_2px_40px_rgba(0,0,0,0.04)] flex flex-col justify-between group hover:scale-[1.02] transition-transform">
-            <div className="flex justify-between items-center">
-              <Trophy className="text-yellow-500" size={28} />
-              <span className="text-xs font-bold text-[#86868B] uppercase tracking-wider">Level</span>
-            </div>
-            <div>
-              <span className="text-5xl font-semibold text-[#1D1D1F] tracking-tighter">{Math.floor(stats.totalXp / 1000)}</span>
-              <span className="text-lg text-[#86868B] font-medium ml-1">xp</span>
-            </div>
-          </div>
-
-          {/* New Path - Wide Card (2x1) */}
-          <Link href="/new-path" className="col-span-1 md:col-span-2 md:row-span-1 group relative overflow-hidden rounded-[32px] bg-[#1D1D1F] p-8 shadow-[0_2px_40px_rgba(0,0,0,0.04)] transition-all hover:scale-[1.02] hover:shadow-xl flex items-center justify-between">
-            <div>
-              <h3 className="text-2xl font-semibold text-white mb-1">Start a new path</h3>
-              <p className="text-[#86868B] font-medium">Architect your next curriculum.</p>
-            </div>
-            <div className="h-12 w-12 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-white group-hover:text-[#1D1D1F] text-white transition-all">
-              <Plus size={24} />
-            </div>
-          </Link>
-
-          {/* Analytics - Small Card (1x1) */}
-          <Link href="/stats" className="col-span-1 md:col-span-1 md:row-span-1 rounded-[32px] bg-white p-8 shadow-[0_2px_40px_rgba(0,0,0,0.04)] flex flex-col justify-between group hover:scale-[1.02] transition-transform">
-            <div className="flex justify-between items-center">
-              <Activity className="text-blue-500" size={28} />
-            </div>
-            <div>
-              <h3 className="text-lg font-semibold text-[#1D1D1F]">Analytics</h3>
-              <p className="text-sm text-[#86868B]">View velocity.</p>
-            </div>
-          </Link>
-
-          {/* Placeholder / Quote - Small Card (1x1) */}
-          <div className="col-span-1 md:col-span-1 md:row-span-1 rounded-[32px] bg-gradient-to-br from-blue-500 to-cyan-500 p-8 shadow-[0_2px_40px_rgba(0,0,0,0.04)] flex flex-col justify-center items-center text-center group hover:scale-[1.02] transition-transform">
-            <Sparkles className="text-white mb-2" size={32} />
-            <p className="text-white font-medium text-sm">"Code is poetry."</p>
-          </div>
-
-
-          {/* Active Projects List - Tall Card (2x2 or 4xAuto) */}
-          <div className="col-span-1 md:col-span-4 rounded-[32px] bg-white p-8 shadow-[0_2px_40px_rgba(0,0,0,0.04)]">
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-2xl font-semibold text-[#1D1D1F]">Active Projects</h3>
-              <Link href="/new-path" className="text-sm font-medium text-blue-600 hover:underline">View all</Link>
-            </div>
-
-            {projects.length === 0 ? (
-              <div className="text-center py-12">
-                <p className="text-[#86868B] mb-4">No active projects.</p>
-                <Link href="/new-path" className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#1D1D1F] text-white font-medium hover:bg-black transition-colors">
-                  Create Project <ArrowRight size={16} />
-                </Link>
+        {/* --- HOW IT WORKS --- */}
+        <section id="how-it-works" className="py-32 bg-white border-t border-slate-100">
+          <div className="max-w-5xl mx-auto px-6">
+            <div className="flex flex-col md:flex-row items-start gap-20">
+              <div className="flex-1 sticky top-32">
+                <h2 className="text-4xl sm:text-5xl font-medium tracking-tight text-slate-900 mb-6">How it works.</h2>
+                <p className="text-xl text-slate-500 font-light max-w-sm">
+                  Three simple steps to master any new technology stack.
+                </p>
               </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {projects.map((project) => (
-                  <Link
-                    key={project.id}
-                    href={`/project/${project.id}`}
-                    className="group flex items-center gap-4 p-4 rounded-2xl hover:bg-[#F5F5F7] transition-colors border border-transparent hover:border-black/[0.05]"
-                  >
-                    <div className="h-14 w-14 rounded-2xl bg-[#F5F5F7] flex items-center justify-center group-hover:bg-white group-hover:shadow-sm transition-all">
-                      <Cpu className="text-[#1D1D1F]" size={24} />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h4 className="text-lg font-semibold text-[#1D1D1F] truncate">{project.name}</h4>
-                      <p className="text-[#86868B] text-sm truncate">{project.northStar}</p>
-                    </div>
-                    <ChevronRight className="text-[#86868B] group-hover:text-[#1D1D1F] transition-colors" />
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
 
-        </div>
+              <div className="flex-1 space-y-20">
+                <div className="group">
+                  <span className="text-6xl font-bold text-slate-100 group-hover:text-slate-200 transition-colors">01</span>
+                  <h3 className="text-2xl font-medium text-slate-900 mt-4 mb-2">Set your Goal</h3>
+                  <p className="text-slate-500 font-light leading-relaxed">
+                    Define your "North Star" (e.g., "Build a SaaS with Next.js"). The AI analyzes the requirements.
+                  </p>
+                </div>
+
+                <div className="group">
+                  <span className="text-6xl font-bold text-slate-100 group-hover:text-slate-200 transition-colors">02</span>
+                  <h3 className="text-2xl font-medium text-slate-900 mt-4 mb-2">Generate Path</h3>
+                  <p className="text-slate-500 font-light leading-relaxed">
+                    We architect a custom roadmap with modules, reading materials, and coding challenges.
+                  </p>
+                </div>
+
+                <div className="group">
+                  <span className="text-6xl font-bold text-slate-100 group-hover:text-slate-200 transition-colors">03</span>
+                  <h3 className="text-2xl font-medium text-slate-900 mt-4 mb-2">Learn & Build</h3>
+                  <p className="text-slate-500 font-light leading-relaxed">
+                    Complete interactive lessons. The AI reviews your code and tracks your progress.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* --- CTA SECTION --- */}
+        <section className="py-32 bg-black text-white">
+          <div className="max-w-4xl mx-auto px-6 text-center">
+            <h2 className="text-4xl sm:text-6xl font-medium tracking-tight mb-8">Ready to start?</h2>
+            <p className="text-xl text-slate-400 font-light mb-12 max-w-2xl mx-auto">
+              Join thousands of developers who are mastering new skills faster with AI.
+            </p>
+            <Link
+              href={user ? "/new-path" : "/login"}
+              className="inline-flex items-center gap-2 px-10 py-5 rounded-full bg-white text-black font-bold text-lg hover:bg-slate-200 transition-all"
+            >
+              <Zap size={20} className="fill-black" />
+              {user ? "Create New Project" : "Get Started for Free"}
+            </Link>
+          </div>
+        </section>
 
       </main>
 

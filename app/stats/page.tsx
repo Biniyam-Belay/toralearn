@@ -2,11 +2,12 @@
 
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Trophy, Flame, Zap, Target, ArrowLeft, Activity } from 'lucide-react';
+import { Trophy, Flame, Zap, Target, ArrowLeft, Activity, Calendar } from 'lucide-react';
 import Link from 'next/link';
 import { getUserStats } from '../actions';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import { createClient } from '@/lib/supabase/client';
 
 interface Stats {
     totalXp: number;
@@ -18,15 +19,18 @@ interface Stats {
 
 export default function AnalyticsPage() {
     const [stats, setStats] = useState<Stats | null>(null);
+    const [user, setUser] = useState<any>(null);
 
     useEffect(() => {
         getUserStats().then(setStats);
+        const supabase = createClient();
+        supabase.auth.getUser().then(({ data }) => setUser(data.user));
     }, []);
 
     if (!stats) {
         return (
-            <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-                <div className="animate-pulse text-indigo-600 font-medium">Calculating Metrics...</div>
+            <div className="min-h-screen bg-[#FAFAFA] flex items-center justify-center">
+                <div className="animate-pulse text-slate-400 font-medium">Loading Analytics...</div>
             </div>
         );
     }
@@ -45,83 +49,98 @@ export default function AnalyticsPage() {
     }
 
     return (
-        <div className="min-h-screen bg-[#F5F5F7] text-slate-900 font-sans selection:bg-indigo-100 selection:text-indigo-900 flex flex-col">
-            <Navbar />
+        <div className="min-h-screen bg-[#FAFAFA] text-slate-900 font-sans selection:bg-black selection:text-white flex flex-col">
+            <Navbar user={user} />
 
-            <main className="flex-1 p-6 sm:p-12">
-                <div className="max-w-6xl mx-auto">
+            <main className="flex-1 w-full max-w-5xl mx-auto px-6 py-16">
 
-                    {/* Header */}
-                    <div className="flex items-center justify-between mb-12">
-                        <div>
-                            <h1 className="text-3xl font-bold text-slate-900">Quantified Self</h1>
-                            <p className="text-slate-500">Your learning velocity and retention metrics.</p>
+                {/* Header */}
+                <header className="mb-20 animate-in fade-in slide-in-from-bottom-4 duration-700">
+                    <h1 className="text-5xl md:text-6xl font-medium tracking-tighter text-black mb-4">
+                        Analytics.
+                    </h1>
+                    <p className="text-xl text-slate-500 font-light max-w-2xl leading-relaxed">
+                        Track your learning velocity, consistency, and retention metrics over time.
+                    </p>
+                </header>
+
+                {/* Key Metrics - Minimal Grid */}
+                <section className="grid grid-cols-2 md:grid-cols-4 gap-12 mb-24 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-100 border-b border-slate-100 pb-12">
+                    <div className="group">
+                        <div className="flex items-center gap-2 text-slate-400 mb-2 text-sm font-medium uppercase tracking-wider">
+                            <Flame size={14} />
+                            <span>Streak</span>
                         </div>
-                        <div className="flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-700 rounded-full font-mono text-sm font-bold">
-                            <Trophy size={16} />
-                            <span>Level {Math.floor(stats.totalXp / 1000) + 1}</span>
+                        <div className="text-4xl md:text-5xl font-medium text-black group-hover:text-orange-600 transition-colors">
+                            {stats.currentStreak}
                         </div>
+                        <div className="text-sm text-slate-400 mt-1">Days active</div>
                     </div>
 
-                    {/* Big Stats Grid */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-                        <StatCard
-                            icon={<Flame className="text-orange-500" />}
-                            label="Current Streak"
-                            value={`${stats.currentStreak} Days`}
-                            subtext="Keep the fire burning!"
-                            color="orange"
-                        />
-                        <StatCard
-                            icon={<Zap className="text-yellow-500" />}
-                            label="Total XP"
-                            value={stats.totalXp.toLocaleString()}
-                            subtext="Experience Points"
-                            color="yellow"
-                        />
-                        <StatCard
-                            icon={<Target className="text-emerald-500" />}
-                            label="Lessons Crushed"
-                            value={stats.lessonsCompleted}
-                            subtext="Modules Completed"
-                            color="emerald"
-                        />
-                        <StatCard
-                            icon={<Activity className="text-indigo-500" />}
-                            label="Cards Reviewed"
-                            value={stats.cardsReviewed}
-                            subtext="Spaced Repetition"
-                            color="indigo"
-                        />
+                    <div className="group">
+                        <div className="flex items-center gap-2 text-slate-400 mb-2 text-sm font-medium uppercase tracking-wider">
+                            <Zap size={14} />
+                            <span>Total XP</span>
+                        </div>
+                        <div className="text-4xl md:text-5xl font-medium text-black group-hover:text-indigo-600 transition-colors">
+                            {(stats.totalXp / 1000).toFixed(1)}k
+                        </div>
+                        <div className="text-sm text-slate-400 mt-1">Experience points</div>
                     </div>
 
-                    {/* Heatmap Section */}
-                    <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm mb-12">
-                        <h2 className="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
-                            <Activity size={20} className="text-slate-400" />
-                            Activity Heatmap
-                        </h2>
-                        <div className="flex flex-wrap gap-1 justify-center sm:justify-start">
-                            {days.map((day) => (
-                                <div
-                                    key={day.date}
-                                    title={`${day.date}: ${day.count} activities`}
-                                    className={`w-3 h-3 rounded-sm transition-colors ${getColor(day.count)}`}
-                                />
-                            ))}
+                    <div className="group">
+                        <div className="flex items-center gap-2 text-slate-400 mb-2 text-sm font-medium uppercase tracking-wider">
+                            <Target size={14} />
+                            <span>Lessons</span>
                         </div>
-                        <div className="flex items-center gap-2 mt-4 text-xs text-slate-400 justify-end">
+                        <div className="text-4xl md:text-5xl font-medium text-black group-hover:text-emerald-600 transition-colors">
+                            {stats.lessonsCompleted}
+                        </div>
+                        <div className="text-sm text-slate-400 mt-1">Completed modules</div>
+                    </div>
+
+                    <div className="group">
+                        <div className="flex items-center gap-2 text-slate-400 mb-2 text-sm font-medium uppercase tracking-wider">
+                            <Activity size={14} />
+                            <span>Reviews</span>
+                        </div>
+                        <div className="text-4xl md:text-5xl font-medium text-black group-hover:text-blue-600 transition-colors">
+                            {stats.cardsReviewed}
+                        </div>
+                        <div className="text-sm text-slate-400 mt-1">Cards reviewed</div>
+                    </div>
+                </section>
+
+                {/* Heatmap Section */}
+                <section className="animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-200">
+                    <div className="flex items-center justify-between mb-8">
+                        <h2 className="text-xl font-medium tracking-tight">Activity Log</h2>
+                        <div className="flex items-center gap-2 text-xs text-slate-400">
                             <span>Less</span>
-                            <div className="w-3 h-3 bg-slate-100 rounded-sm" />
-                            <div className="w-3 h-3 bg-indigo-200 rounded-sm" />
-                            <div className="w-3 h-3 bg-indigo-400 rounded-sm" />
-                            <div className="w-3 h-3 bg-indigo-600 rounded-sm" />
-                            <div className="w-3 h-3 bg-indigo-800 rounded-sm" />
+                            <div className="w-2 h-2 bg-slate-100 rounded-sm" />
+                            <div className="w-2 h-2 bg-black/20 rounded-sm" />
+                            <div className="w-2 h-2 bg-black/40 rounded-sm" />
+                            <div className="w-2 h-2 bg-black/60 rounded-sm" />
+                            <div className="w-2 h-2 bg-black rounded-sm" />
                             <span>More</span>
                         </div>
                     </div>
 
-                </div>
+                    <div className="w-full overflow-x-auto pb-4">
+                        <div className="min-w-[800px]">
+                            <div className="flex flex-wrap gap-1">
+                                {days.map((day) => (
+                                    <div
+                                        key={day.date}
+                                        title={`${day.date}: ${day.count} activities`}
+                                        className={`w-3 h-3 rounded-[2px] transition-colors ${getColor(day.count)}`}
+                                    />
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
             </main>
 
             <Footer />
@@ -129,35 +148,10 @@ export default function AnalyticsPage() {
     );
 }
 
-function StatCard({ icon, label, value, subtext, color }: any) {
-    const colors: any = {
-        orange: "bg-orange-50 border-orange-100",
-        yellow: "bg-yellow-50 border-yellow-100",
-        emerald: "bg-emerald-50 border-emerald-100",
-        indigo: "bg-indigo-50 border-indigo-100",
-    };
-
-    return (
-        <motion.div
-            whileHover={{ y: -4 }}
-            className={`p-6 rounded-3xl border ${colors[color]} transition-all`}
-        >
-            <div className="flex items-center justify-between mb-4">
-                <div className="p-3 bg-white rounded-xl shadow-sm">
-                    {icon}
-                </div>
-            </div>
-            <div className="text-3xl font-bold text-slate-900 mb-1">{value}</div>
-            <div className="text-sm font-medium text-slate-900">{label}</div>
-            <div className="text-xs text-slate-500 mt-1">{subtext}</div>
-        </motion.div>
-    );
-}
-
 function getColor(count: number) {
     if (count === 0) return 'bg-slate-100';
-    if (count <= 2) return 'bg-indigo-200';
-    if (count <= 5) return 'bg-indigo-400';
-    if (count <= 10) return 'bg-indigo-600';
-    return 'bg-indigo-800';
+    if (count <= 2) return 'bg-black/20';
+    if (count <= 5) return 'bg-black/40';
+    if (count <= 10) return 'bg-black/60';
+    return 'bg-black';
 }

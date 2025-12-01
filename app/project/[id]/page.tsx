@@ -11,6 +11,8 @@ import CompleteButton from '@/components/CompleteButton';
 import Quiz from '@/components/gen-ui/Quiz';
 import CheckCodeClientButton from '@/components/CheckCodeClientButton';
 import SkillTree from '@/components/SkillTree';
+import SplitPaneEditor from '@/components/SplitPaneEditor';
+import QuizLessonView from '@/components/QuizLessonView';
 
 export const dynamic = "force-dynamic";
 
@@ -143,45 +145,43 @@ export default async function ProjectPage({ params, searchParams }: ProjectPageP
       <div className="flex-1 flex flex-col min-h-full text-slate-900 bg-white">
 
         {/* Main Content Container */}
-        <div className="flex-1 flex flex-col">
-          <div className={`w-full ${currentView === 'code' ? 'flex flex-col' : 'max-w-5xl mx-auto p-8 sm:p-12 pb-32'}`}>
+        <div className="flex-1 flex flex-col relative">
 
-            {/* --- LESSON VIEW --- */}
-            {currentView === 'lesson' && (
-              <article className="max-w-3xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-700">
+          {/* --- LESSON VIEW --- */}
+          {currentView === 'lesson' && (
+            <div className="flex-1 overflow-y-auto">
+              <article className="max-w-5xl mx-auto px-8 py-16 sm:py-24 animate-in fade-in slide-in-from-bottom-4 duration-700">
                 {/* Header */}
-                <div className="mb-12">
-                  <div className="flex items-center gap-3 mb-6">
-                    <span className="px-3 py-1 rounded-full bg-indigo-50 text-indigo-600 text-[11px] font-bold uppercase tracking-widest border border-indigo-100 shadow-sm">
-                      Module {moduleIndex + 1}
-                    </span>
-                    <span className="text-slate-300 text-xs">•</span>
-                    <span className="text-slate-500 text-xs font-bold uppercase tracking-widest">
-                      Lesson {lessonIndex + 1}
-                    </span>
+                <header className="mb-16">
+                  <div className="flex items-center gap-3 mb-8 text-xs font-medium tracking-widest text-slate-500 uppercase">
+                    <span className="text-indigo-600">Module {moduleIndex + 1}</span>
+                    <span>/</span>
+                    <span>Lesson {lessonIndex + 1}</span>
                   </div>
-                  <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.15] mb-6">
+                  <h1 className="text-4xl sm:text-5xl font-medium text-slate-900 tracking-tight leading-[1.1] mb-8">
                     {lesson.title}
                   </h1>
-                  <div className="h-1 w-20 bg-indigo-600 rounded-full" />
-                </div>
+                  <div className="h-px w-full bg-slate-100" />
+                </header>
 
                 {/* Content */}
-                <div className="prose prose-slate prose-lg max-w-none 
-                  prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-slate-900 
-                  prose-p:text-slate-600 prose-p:leading-relaxed 
-                  prose-strong:text-slate-900 prose-strong:font-semibold
-                  prose-code:text-indigo-600 prose-code:bg-indigo-50 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded-md prose-code:before:content-none prose-code:after:content-none
-                  prose-pre:bg-[#1e1e1e] prose-pre:shadow-xl prose-pre:border prose-pre:border-white/10
-                  prose-img:rounded-2xl prose-img:shadow-lg
-                  prose-a:text-indigo-600 prose-a:no-underline hover:prose-a:underline
-                  prose-li:marker:text-indigo-300
+                <div className="prose prose-lg prose-slate max-w-none 
+                  prose-headings:font-medium prose-headings:tracking-tight prose-headings:text-black 
+                  prose-p:text-slate-800 prose-p:leading-relaxed prose-p:font-normal
+                  prose-strong:text-black prose-strong:font-semibold
+                  prose-code:text-indigo-700 prose-code:bg-indigo-50/50 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded-md prose-code:font-normal prose-code:before:content-none prose-code:after:content-none
+                  prose-pre:bg-[#1e1e1e] prose-pre:shadow-2xl prose-pre:border prose-pre:border-white/10 prose-pre:rounded-2xl
+                  prose-img:rounded-2xl prose-img:shadow-xl prose-img:border prose-img:border-slate-100
+                  prose-a:text-indigo-600 prose-a:no-underline hover:prose-a:text-indigo-500 hover:prose-a:underline transition-colors
+                  prose-li:marker:text-slate-400
+                  prose-blockquote:border-l-2 prose-blockquote:border-indigo-500 prose-blockquote:bg-slate-50 prose-blockquote:py-2 prose-blockquote:px-6 prose-blockquote:rounded-r-lg prose-blockquote:not-italic
                 ">
-                  <Markdown content={lesson.content || lesson.description} variant="lesson" />
+                  <Markdown content={lesson.content || lesson.description} variant="lesson" title={lesson.title} />
                 </div>
 
                 {/* Footer Actions */}
-                <div className="mt-16 pt-10 border-t border-slate-200 flex justify-center">
+                <div className="mt-24 pt-12 border-t border-slate-100 flex flex-col items-center gap-6">
+                  <div className="text-slate-400 text-sm font-medium">End of Lesson</div>
                   <CompleteButton
                     projectId={projectId}
                     moduleIndex={moduleIndex}
@@ -191,87 +191,82 @@ export default async function ProjectPage({ params, searchParams }: ProjectPageP
                   />
                 </div>
               </article>
-            )}
+            </div>
+          )}
 
-            {/* --- CODE VIEW (for coding and capstone lessons) --- */}
-            {(currentView === 'code' || lesson.type === 'capstone') && (lesson.type === 'coding' || lesson.type === 'capstone') && (
-              <div className="flex-1 flex flex-col bg-white relative min-h-full animate-in fade-in duration-500">
-                <div className="flex-1 relative">
-                  <CodeEditor projectId={projectId} />
-                </div>
+          {/* --- CODE VIEW (for coding and capstone lessons, or manual toggle) --- */}
+          {(currentView === 'code' || (lesson.type === 'coding' || lesson.type === 'capstone')) && (
+            <div className="absolute inset-0 flex flex-col bg-white animate-in fade-in duration-500">
+              <div className="flex-1 relative overflow-hidden">
+                <SplitPaneEditor
+                  projectId={projectId}
+                  lesson={lesson}
+                  initialFiles={initialFiles as Record<string, string>}
+                />
+              </div>
 
-                {/* Code Actions Toolbar */}
-                <div className="h-16 border-t border-slate-200 bg-white px-6 flex items-center justify-between shrink-0 z-10 shadow-[0_-4px_20px_rgba(0,0,0,0.02)]">
-                  <div className="flex items-center gap-2 text-sm text-slate-500">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                    <span>Auto-saving enabled</span>
+              {/* Code Actions Toolbar */}
+              <div className="h-auto py-2 border-t border-slate-100 bg-white px-4 flex items-center justify-between shrink-0 z-10">
+                <div className="flex items-center gap-3 text-xs font-medium text-slate-500">
+                  <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-100">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <span>Saved</span>
                   </div>
-                  <div className="flex items-center gap-4">
-                    {(lesson.type === 'coding' || lesson.type === 'capstone') && (
-                      <CheckCodeClientButton
-                        projectId={projectId}
-                        moduleIndex={moduleIndex}
-                        lessonIndex={lessonIndex}
-                        lessonCriteria={lesson.description}
-                        initialFiles={initialFiles as Record<string, string>}
-                      />
-                    )}
-                    <CompleteButton
+                  <span className="text-slate-300">|</span>
+                  <span>{lesson.title}</span>
+                </div>
+                <div className="flex items-center gap-4">
+                  {(lesson.type === 'coding' || lesson.type === 'capstone') ? (
+                    <CheckCodeClientButton
                       projectId={projectId}
                       moduleIndex={moduleIndex}
                       lessonIndex={lessonIndex}
-                      initialCompleted={(lesson as any).completed || false}
-                      nextLessonUrl={nextLessonUrl}
+                      lessonCriteria={lesson.description}
+                      initialFiles={initialFiles as Record<string, string>}
                     />
-                  </div>
+                  ) : (
+                    <div className="text-xs text-slate-400 font-medium px-3">Playground Mode</div>
+                  )}
+                  <CompleteButton
+                    projectId={projectId}
+                    moduleIndex={moduleIndex}
+                    lessonIndex={lessonIndex}
+                    initialCompleted={(lesson as any).completed || false}
+                    nextLessonUrl={nextLessonUrl}
+                  />
                 </div>
               </div>
-            )}
+            </div>
+          )}
 
-            {/* --- QUIZ VIEW --- */}
-            {currentView === 'quiz' && (
-              <div className="max-w-2xl mx-auto w-full animate-in fade-in slide-in-from-bottom-4 duration-700">
+          {/* --- QUIZ VIEW --- */}
+          {currentView === 'quiz' && (
+            <div className="flex-1 overflow-y-auto bg-slate-50/50">
+              <div className="w-full max-w-4xl mx-auto px-6 py-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
                 {lesson.questions && Array.isArray(lesson.questions) ? (
-                  <div className="space-y-12">
-                    <div className="text-center space-y-4 mb-12">
-                      <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 mb-4 shadow-sm">
-                        <Sparkles size={32} />
-                      </div>
-                      <h2 className="text-3xl font-bold text-slate-900 tracking-tight">Knowledge Check</h2>
-                      <p className="text-lg text-slate-600 max-w-lg mx-auto">Test your understanding of the concepts covered in this module.</p>
-                    </div>
-
-                    <div className="space-y-8">
-                      {lesson.questions.map((q, i) => (
-                        <div key={i} className="bg-white rounded-2xl p-8 shadow-sm border border-slate-100">
-                          <Quiz question={q.question} options={q.options} answer={q.answer} />
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="flex justify-center pt-8">
-                      <CompleteButton
-                        projectId={projectId}
-                        moduleIndex={moduleIndex}
-                        lessonIndex={lessonIndex}
-                        initialCompleted={(lesson as any).completed || false}
-                        nextLessonUrl={nextLessonUrl}
-                      />
-                    </div>
-                  </div>
+                  <QuizLessonView
+                    questions={lesson.questions as any[]}
+                    projectId={projectId}
+                    moduleIndex={moduleIndex}
+                    lessonIndex={lessonIndex}
+                    initialCompleted={(lesson as any).completed || false}
+                    nextLessonUrl={nextLessonUrl || null}
+                  />
                 ) : (
-                  <div className="flex flex-col items-center justify-center h-[60vh] text-center space-y-4">
+                  <div className="flex flex-col items-center justify-center h-[50vh] text-center space-y-6">
                     <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center text-slate-400">
                       <Sparkles size={24} />
                     </div>
-                    <h3 className="text-xl font-semibold text-slate-900">No Quiz Available</h3>
-                    <p className="text-slate-500">This lesson type doesn't have a quiz component.</p>
+                    <div>
+                      <h3 className="text-xl font-medium text-slate-900 mb-2">No Quiz Available</h3>
+                      <p className="text-slate-500 font-light">This lesson type doesn't have a quiz component.</p>
+                    </div>
                   </div>
                 )}
               </div>
-            )}
+            </div>
+          )}
 
-          </div>
         </div>
       </div>
     </EditorContextProvider>

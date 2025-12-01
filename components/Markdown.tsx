@@ -9,24 +9,37 @@ import { oneLight } from 'react-syntax-highlighter/dist/cjs/styles/prism';
 interface MarkdownProps {
   content: string;
   className?: string;
-  variant?: 'lesson' | 'chat';
+  variant?: 'lesson' | 'chat' | 'minimal';
+  title?: string;
 }
 
-export const Markdown: React.FC<MarkdownProps> = ({ content, className, variant = 'lesson' }) => {
+export const Markdown: React.FC<MarkdownProps> = ({ content, className, variant = 'lesson', title }) => {
   const isChat = variant === 'chat';
+  const isMinimal = variant === 'minimal';
 
   return (
     <div className={`markdown-content font-sans break-words ${isChat ? 'text-sm w-full' : 'max-w-none'} ${className || ''}`}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
-          h1: ({ children, ...props }) => (
-            <h1 className={isChat
-              ? "text-lg font-bold text-slate-900 mt-4 mb-2"
-              : "text-4xl font-extrabold text-slate-900 mt-12 mb-6 tracking-tight border-b border-slate-200 pb-4"} {...props}>
-              {children}
-            </h1>
-          ),
+          h1: ({ children, ...props }) => {
+            // Check if the H1 matches the provided title to avoid duplication
+            if (title && typeof children === 'string' && children.toLowerCase().trim() === title.toLowerCase().trim()) {
+              return null;
+            }
+            // Also check if it starts with "Lesson X:" which is common LLM output
+            if (typeof children === 'string' && /^Lesson \d+:/.test(children)) {
+              return null;
+            }
+
+            return (
+              <h1 className={isChat
+                ? "text-lg font-bold text-slate-900 mt-4 mb-2"
+                : "text-4xl font-extrabold text-slate-900 mt-12 mb-6 tracking-tight border-b border-slate-200 pb-4"} {...props}>
+                {children}
+              </h1>
+            );
+          },
           h2: ({ children, ...props }) => (
             <h2 className={isChat
               ? "text-base font-bold text-slate-800 mt-3 mb-2"
@@ -110,10 +123,14 @@ export const Markdown: React.FC<MarkdownProps> = ({ content, className, variant 
             }
 
             return (
-              <div className={isChat
-                ? "my-2 rounded-lg overflow-hidden border border-slate-200 bg-white max-w-full"
-                : "my-6 rounded-xl overflow-hidden border border-slate-200 bg-white not-prose"}>
-                {!isChat && (
+              <div className={
+                isChat
+                  ? "my-2 rounded-lg overflow-hidden border border-slate-200 bg-white max-w-full"
+                  : isMinimal
+                    ? "my-6 overflow-hidden bg-slate-50/50 rounded-lg not-prose" // Minimal: No border, subtle bg
+                    : "my-6 rounded-xl overflow-hidden border border-slate-200 bg-white not-prose"
+              }>
+                {!isChat && !isMinimal && (
                   <div className="bg-slate-50 px-4 py-2 border-b border-slate-200 flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
                       <div className="w-3 h-3 rounded-full bg-red-400/20 border border-red-400/50"></div>
@@ -131,7 +148,7 @@ export const Markdown: React.FC<MarkdownProps> = ({ content, className, variant 
                   customStyle={{
                     margin: 0,
                     padding: isChat ? '0.75rem' : '1.5rem',
-                    backgroundColor: '#ffffff',
+                    backgroundColor: isMinimal ? 'transparent' : '#ffffff',
                     fontSize: isChat ? '0.8rem' : '0.9rem',
                     lineHeight: '1.6',
                     overflowX: 'auto',

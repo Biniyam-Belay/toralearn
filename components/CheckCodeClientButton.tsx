@@ -71,6 +71,16 @@ const CheckCodeClientButton: React.FC<Props> = ({ projectId, moduleIndex, lesson
       const result = await submitChallenge(projectId, moduleIndex, lessonIndex, fileContents, lessonCriteria);
       setFeedback({ passed: result.passed, message: result.feedback });
       setIsOpen(true);
+
+      if (result.passed) {
+        import('canvas-confetti').then((confetti) => {
+          confetti.default({
+            particleCount: 100,
+            spread: 70,
+            origin: { y: 0.6 }
+          });
+        });
+      }
     } catch (error: any) {
       setFeedback({ passed: false, message: `An error occurred: ${error?.message ?? String(error)}` });
       setIsOpen(true);

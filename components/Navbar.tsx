@@ -2,70 +2,101 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Sparkles, Layout, Plus, Brain, Activity, Github, Twitter } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { createClient } from '@/lib/supabase/client';
+import { useEffect, useState } from 'react';
+import { Sparkles, Github, LogOut } from 'lucide-react';
 import clsx from 'clsx';
+import { signout } from '@/app/actions/auth';
 
-export default function Navbar() {
+interface NavbarProps {
+    user?: any;
+}
+
+export default function Navbar({ user: initialUser }: NavbarProps) {
+    const [user, setUser] = useState(initialUser);
     const pathname = usePathname();
-    const isProjectPage = pathname.startsWith('/project/');
 
-    // If we are in a project, we might want a simpler navbar or rely on the sidebar.
-    // But the user asked for a navbar for all pages. 
-    // Let's make a responsive, glassmorphic navbar that looks good everywhere.
+    useEffect(() => {
+        if (!initialUser) {
+            const supabase = createClient();
+            supabase.auth.getUser().then(({ data }) => {
+                setUser(data.user);
+            });
+        }
+    }, [initialUser]);
 
     const navItems = [
-        { name: 'Dashboard', href: '/', icon: Layout },
-        { name: 'New Path', href: '/new-path', icon: Plus },
-        { name: 'The Brain', href: '/brain', icon: Brain },
-        { name: 'Stats', href: '/stats', icon: Activity },
+        { name: 'Features', href: '/#features', show: !user },
+        { name: 'How it Works', href: '/#how-it-works', show: !user },
+        { name: 'Dashboard', href: '/dashboard', show: !!user },
+        { name: 'New Path', href: '/new-path', show: !!user },
+        { name: 'The Brain', href: '/brain', show: !!user },
     ];
 
     return (
-        <nav className="sticky top-0 z-50 w-full bg-white/80 backdrop-blur-xl supports-[backdrop-filter]:bg-white/60 border-b border-black/[0.03]">
-            <div className="mx-auto max-w-[1200px] px-6">
-                <div className="flex h-16 items-center justify-between">
+        <nav className="sticky top-0 z-50 w-full bg-[#FAFAFA]/80 backdrop-blur-md border-b border-transparent">
+            <div className="mx-auto max-w-5xl px-6">
+                <div className="flex h-20 items-center justify-between">
 
-                    {/* Logo */}
+                    {/* Logo - Minimal Text */}
                     <Link href="/" className="flex items-center gap-2 group">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-black text-white transition-transform group-hover:scale-105">
-                            <Sparkles className="h-4 w-4" />
-                        </div>
-                        <span className="font-semibold text-lg tracking-tight text-[#1D1D1F]">
+                        <span className="font-bold text-xl tracking-tight text-black">
                             ToraLearn
                         </span>
                     </Link>
 
-                    {/* Desktop Nav */}
-                    <div className="hidden md:flex items-center gap-1 bg-[#F5F5F7] p-1 rounded-full">
-                        {navItems.map((item) => {
+                    {/* Desktop Nav - Clean Text Links */}
+                    <div className="hidden md:flex items-center gap-8">
+                        {navItems.filter(item => item.show).map((item) => {
                             const isActive = pathname === item.href;
                             return (
                                 <Link
                                     key={item.name}
                                     href={item.href}
                                     className={clsx(
-                                        "relative flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-300",
+                                        "text-sm font-medium transition-colors",
                                         isActive
-                                            ? "text-black bg-white shadow-sm"
-                                            : "text-[#86868B] hover:text-black"
+                                            ? "text-black"
+                                            : "text-slate-500 hover:text-black"
                                     )}
                                 >
-                                    <item.icon className={clsx("w-4 h-4", isActive ? "text-black" : "text-[#86868B] group-hover:text-black")} />
-                                    <span>{item.name}</span>
+                                    {item.name}
                                 </Link>
                             );
                         })}
                     </div>
 
                     {/* Right Side / User */}
-                    <div className="flex items-center gap-4">
-                        <a href="https://github.com" target="_blank" rel="noreferrer" className="text-[#86868B] hover:text-black transition-colors">
-                            <Github size={20} />
+                    <div className="flex items-center gap-6">
+                        <a href="https://github.com" target="_blank" rel="noreferrer" className="text-slate-400 hover:text-black transition-colors hidden sm:block">
+                            <Github size={18} />
                         </a>
-                        <div className="h-8 w-8 rounded-full bg-[#F5F5F7] flex items-center justify-center text-xs font-bold text-[#1D1D1F] cursor-pointer hover:bg-[#E8E8ED] transition-colors">
-                            TL
-                        </div>
+
+                        {user ? (
+                            <div className="flex items-center gap-4">
+                                <form action={signout}>
+                                    <button
+                                        type="submit"
+                                        className="text-xs font-medium text-slate-500 hover:text-rose-600 transition-colors"
+                                        title="Sign Out"
+                                    >
+                                        Sign Out
+                                    </button>
+                                </form>
+                                <div className="h-8 w-8 rounded-full bg-black text-white flex items-center justify-center text-xs font-bold cursor-default">
+                                    {user.email?.[0].toUpperCase() || 'U'}
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="flex items-center gap-4">
+                                <Link href="/login" className="text-sm font-medium text-slate-500 hover:text-black transition-colors">
+                                    Log in
+                                </Link>
+                                <Link href="/login" className="text-sm font-medium text-white bg-black hover:bg-slate-800 transition-colors px-5 py-2.5 rounded-full">
+                                    Get Started
+                                </Link>
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>

@@ -178,12 +178,17 @@ export async function generateLessonContent(projectId: number, moduleIndex: numb
     ` : ''
     }
     ${lesson.type === 'coding' ? `
-    - Provide **STARTER CODE** (Boilerplate) for the student to work on.
-    - **DO NOT** provide the complete solution. The student must write the core logic.
-    - Set up the necessary file structure, imports, and HTML/CSS.
-    - **CRITICAL:** The starter code MUST be valid and runnable without errors. It should render a basic UI or print a "Ready" message.
-    - Use comments like \`// TODO: Implement ...\` to guide the student on what to write.
-    - The core functionality (the goal of the lesson) should be missing, waiting for the student to implement it.
+    - **GOAL:** Create a guided coding challenge with clear directions and validation.
+    - **FILES:**
+      1. **README.md**: A clear, step-by-step guide on what the student needs to build. Include "Objective", "Instructions", and "Expected Output".
+      2. **Starter Code**: Provide a robust boilerplate.
+         - **DO NOT** leave it empty. Set up the class structure, function signatures, and imports.
+         - Use detailed comments (e.g., \`// TODO: Loop through the array and filter by...\`) to guide the student.
+         - The code MUST be runnable (no syntax errors) but incomplete (logic missing).
+      3. **Tests**: Include a test file (e.g., \`tests.js\`, \`test_solution.py\`) with assertions to verify the student's work.
+         - The tests should check for edge cases and correctness.
+         - Add comments in the test file explaining how to run it.
+    - **Boilerplate Quality:** The boilerplate should be "leading" - it should strongly suggest the solution structure without giving it away.
     ` : ''}
     ${lesson.type === 'quiz' ? `
     - Create 3-5 challenging questions.

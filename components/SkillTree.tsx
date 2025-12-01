@@ -20,7 +20,7 @@ import { motion } from 'framer-motion';
 // --- Types ---
 interface Lesson {
     title: string;
-    type: 'reading' | 'quiz' | 'coding';
+    type: 'reading' | 'quiz' | 'coding' | 'capstone';
     description: string;
 }
 

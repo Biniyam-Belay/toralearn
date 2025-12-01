@@ -141,22 +141,22 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ lessonTitle, lessonType, 
           <div key={m.id} className={`flex gap-4 ${m.role === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
             {/* Avatar */}
             <div className={`
-              w-8 h-8 rounded-full flex items-center justify-center shrink-0 border
+              w-8 h-8 rounded-lg flex items-center justify-center shrink-0
               ${m.role === 'assistant'
-                ? 'bg-indigo-50 border-indigo-100 text-indigo-600'
-                : 'bg-slate-100 border-slate-200 text-slate-500'
+                ? 'bg-black text-white'
+                : 'bg-slate-100 text-slate-500'
               }
             `}>
               {m.role === 'assistant' ? <Sparkles size={14} /> : <User size={14} />}
             </div>
 
             {/* Message Bubble */}
-            <div className={`flex flex-col max-w-[90%] min-w-0 ${m.role === 'user' ? 'items-end' : 'items-start'}`}>
+            <div className={`flex flex-col max-w-[85%] min-w-0 ${m.role === 'user' ? 'items-end' : 'items-start'}`}>
               <div className={`
                 text-sm leading-relaxed break-words overflow-hidden
                 ${m.role === 'user'
-                  ? 'bg-slate-100 text-slate-900 px-4 py-2.5 rounded-2xl rounded-tr-sm'
-                  : 'text-slate-800 w-full'
+                  ? 'bg-slate-100 text-black px-5 py-3 rounded-2xl rounded-tr-sm font-medium'
+                  : 'text-slate-800 w-full font-normal'
                 }
               `}>
                 {m.content}
@@ -167,13 +167,13 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ lessonTitle, lessonType, 
 
         {isLoading && (
           <div className="flex gap-4">
-            <div className="w-8 h-8 rounded-full bg-indigo-50 border border-indigo-100 flex items-center justify-center shrink-0 text-indigo-600">
+            <div className="w-8 h-8 rounded-lg bg-black flex items-center justify-center shrink-0 text-white">
               <Sparkles size={14} />
             </div>
-            <div className="flex items-center gap-1 h-8">
-              <div className="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
-              <div className="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-bounce [animation-delay:-0.15s]" />
-              <div className="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-bounce" />
+            <div className="flex items-center gap-1 h-8 px-2">
+              <div className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
+              <div className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.15s]" />
+              <div className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" />
             </div>
           </div>
         )}
@@ -182,26 +182,26 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ lessonTitle, lessonType, 
       </div>
 
       {/* Input Area */}
-      <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-white via-white/90 to-transparent z-20">
-        <form onSubmit={submitHandler} className="relative shadow-xl shadow-slate-200/50 rounded-2xl bg-white border border-slate-200 focus-within:border-indigo-300 transition-all">
+      <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-white via-white/95 to-transparent z-20">
+        <form onSubmit={submitHandler} className="relative shadow-lg shadow-slate-200/40 rounded-2xl bg-white border border-slate-200 focus-within:border-black/20 focus-within:ring-4 focus-within:ring-black/5 transition-all duration-300">
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask anything..."
-            className="w-full bg-transparent border-none py-4 pl-5 pr-14 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-0 focus:outline-none"
+            placeholder="Ask your AI tutor..."
+            className="w-full bg-transparent border-none py-4 pl-5 pr-14 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-0 focus:outline-none font-medium"
             disabled={isLoading}
           />
           <button
             type="submit"
             disabled={isLoading || !input.trim()}
-            className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-slate-900 hover:bg-indigo-600 text-white rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed active:scale-95"
+            className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-black hover:bg-slate-800 text-white rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed active:scale-95"
           >
-            <ArrowUp size={18} />
+            <ArrowUp size={16} />
           </button>
         </form>
         <div className="text-center mt-3">
-          <p className="text-[10px] text-slate-400">AI can make mistakes. Verify important info.</p>
+          <p className="text-[10px] text-slate-400 font-medium tracking-wide uppercase">AI Tutor • ToraLearn</p>
         </div>
       </div>
     </div>

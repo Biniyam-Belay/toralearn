@@ -88,12 +88,12 @@ export async function POST(req: Request) {
       typeof rawBody?.message === 'string'
         ? rawBody.message
         : typeof rawBody?.input === 'string'
-        ? rawBody.input
-        : typeof rawBody?.text === 'string'
-        ? rawBody.text
-        : typeof rawBody === 'string'
-        ? rawBody
-        : null;
+          ? rawBody.input
+          : typeof rawBody?.text === 'string'
+            ? rawBody.text
+            : typeof rawBody === 'string'
+              ? rawBody
+              : null;
 
     if (single) {
       modelMessages = [{ role: 'user', content: single }];
@@ -141,7 +141,7 @@ export async function POST(req: Request) {
       console.log('[API /api/chat] Extracted nested string and normalized to message:', found.slice(0, 200));
     }
   }
-  
+
   console.log(`[API /api/chat] Processing ${modelMessages.length} valid messages.`);
 
   // If debug mode is enabled, return the normalized messages as JSON instead of streaming
@@ -155,7 +155,22 @@ export async function POST(req: Request) {
   }
 
   // Extract the latest user message from the normalized messages
-  const userMessage = modelMessages.length > 0 ? modelMessages[modelMessages.length - 1].content : '';
+  const lastMessage = modelMessages.length > 0 ? modelMessages[modelMessages.length - 1] : null;
+  let userMessage = '';
+
+  if (lastMessage) {
+    if (typeof lastMessage.content === 'string') {
+      userMessage = lastMessage.content;
+    } else if (Array.isArray(lastMessage.content)) {
+      userMessage = lastMessage.content
+        .map(part => {
+          if (typeof part === 'string') return part;
+          if (part && typeof part === 'object' && 'text' in part) return part.text;
+          return '';
+        })
+        .join('');
+    }
+  }
 
   try {
     console.log('[API /api/chat] Env keys present:', {
@@ -163,11 +178,16 @@ export async function POST(req: Request) {
       GOOGLE_API_KEY: !!process.env.GOOGLE_API_KEY,
     });
 
-    // Call the server action with projectId, fileContents, and userMessage
-    const result = await generate(projectId, fileContents, userMessage);
+    // Call the server action with projectId, fileContents, history, lessonContext (undefined), and userMessage
+    const history = modelMessages.slice(0, -1);
+    const result = await generate(projectId, fileContents, history, undefined, userMessage);
 
     // Return the streamable UI response
-    return result.ui.toAIStreamResponse();
+    if (result && result.ui) {
+      return (result.ui as any).toAIStreamResponse();
+    } else {
+      throw new Error("No UI stream returned from generate action");
+    }
   } catch (error) {
     console.error('[API /api/chat] Error during AI stream:', error);
     // Include stack in development to help debugging (don't leak in production)
