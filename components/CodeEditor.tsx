@@ -43,7 +43,7 @@ const lightTheme = {
   },
   syntax: {
     plain: '#334155',
-    comment: { color: '#94a3b8', fontStyle: 'italic' },
+    comment: { color: '#94a3b8', fontStyle: 'italic' as const }, // Fixed here
     keyword: '#db2777',
     tag: '#4f46e5',
     punctuation: '#64748b',
@@ -75,7 +75,7 @@ const darkTheme = {
   },
   syntax: {
     plain: '#f8fafc',
-    comment: { color: '#64748b', fontStyle: 'italic' },
+    comment: { color: '#64748b', fontStyle: 'italic' as const }, // Fixed here
     keyword: '#f472b6',
     tag: '#818cf8',
     punctuation: '#94a3b8',
