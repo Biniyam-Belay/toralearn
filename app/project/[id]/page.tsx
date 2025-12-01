@@ -125,9 +125,8 @@ export default async function ProjectPage({ params, searchParams }: ProjectPageP
   }
 
   const initialFiles = (lesson.files && Object.keys(lesson.files).length > 0) ? lesson.files : (
-    lesson.title.toLowerCase().includes('python')
-      ? { '/main.py': `# Playground for lesson: ${lesson.title}\n# You can write and test code here.\n\nprint("Hello, world!")` }
-      : { '/index.js': `// Playground for lesson: ${lesson.title}\n// You can write and test code here.\n\nconsole.log("Hello, world!");\n\n// You can also manipulate the DOM\n// document.body.innerHTML = "<h1>Hello from JS</h1>";` }
+    // Default to JavaScript files if no lesson files are provided
+    { '/index.js': "// Playground for lesson: " + lesson.title + "\n// You can write and test code here.\n\nconsole.log(\"Hello, world!\");\n\n// You can also manipulate the DOM\n// document.body.innerHTML = \"<h1>Hello from JS</h1>\";" }
   );
 
   return (

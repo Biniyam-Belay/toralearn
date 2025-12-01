@@ -122,34 +122,6 @@ const PreviewHeader = () => {
   );
 };
 
-const PYTHON_HIDDEN_FILES = {
-  '/index.html': {
-    code: `
-<!DOCTYPE html>
-<html>
-<head>
-  <style>
-    body { font-family: sans-serif; padding: 20px; color: #334155; background: #fff; }
-    h1 { font-size: 1.2rem; color: #475569; }
-    p { font-size: 0.9rem; }
-  </style>
-</head>
-<body>
-  <div id="app"></div>
-  <h1>Python Environment</h1>
-  <p>This is a Python coding exercise. The code editor on the left contains your Python files.</p>
-  <p><em>Note: Browser-based Python execution is simulated. Check the "Output / Preview" console for results.</em></p>
-</body>
-</html>
-    `,
-    hidden: true,
-  },
-  '/index.js': {
-    code: `// This file is hidden and does nothing to prevent errors in the vanilla template.`,
-    hidden: true,
-  }
-};
-
 const FileExplorerToolbar = () => {
   const { sandpack } = useSandpack();
   const [isCreating, setIsCreating] = useState(false);
@@ -272,7 +244,6 @@ const CodeEditor: React.FC<CodeEditorProps> = ({ files, projectId }) => {
 
   // Initial detection
   const detectTemplate = () => {
-    if (Object.keys(effectiveFiles).some(f => f.endsWith('.py'))) return 'vanilla';
     if (Object.keys(effectiveFiles).some(f => f.endsWith('.tsx') || f.endsWith('.jsx'))) return 'react';
     if (Object.keys(effectiveFiles).some(f => f.endsWith('.vue'))) return 'vue';
     if (Object.keys(effectiveFiles).some(f => f.endsWith('.svelte'))) return 'svelte';
@@ -348,11 +319,9 @@ export class AppComponent {}`,
       },
     },
   };
-
-  const isPython = Object.keys(effectiveFiles).some(file => file.endsWith('.py'));
-
-  // Smart merge: If we are in a specific template but don't have matching files, use defaults.
-  let mergedFiles = isPython ? { ...PYTHON_HIDDEN_FILES, ...effectiveFiles } : { ...effectiveFiles };
+  
+  // Removed isPython variable and its logic
+  let mergedFiles = { ...effectiveFiles };
 
   // If manual switch to React/Svelte/Vue/Angular and no relevant files exist, load defaults
   if (activeTemplate === 'react' && !Object.keys(effectiveFiles).some(f => f.endsWith('.tsx') || f.endsWith('.jsx'))) {
@@ -384,7 +353,7 @@ export class AppComponent {}`,
       <div className={isFullScreen ? "fixed inset-0 z-[100] bg-background flex flex-col" : "h-full flex flex-col relative"}>
         <SandpackLayout className="!flex !flex-col !w-full !h-full !rounded-none !border-0 bg-background">
           {/* Toolbar */}
-          <div className="h-10 border-b border-border flex items-center justify-between px-4 bg-background shrink-0">
+          <div className="h-10 border-b border-border bg-background flex items-center justify-between px-4 shrink-0">
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Env:</span>
