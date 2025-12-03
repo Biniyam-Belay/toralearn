@@ -31,7 +31,10 @@ export default function Navbar({ user: initialUser }: NavbarProps) {
         { name: 'How it Works', href: '/#how-it-works', show: !user },
         { name: 'Dashboard', href: '/dashboard', show: !!user },
         { name: 'New Path', href: '/new-path', show: !!user },
+        { name: 'Explore', href: '/explore', show: !!user },
         { name: 'The Brain', href: '/brain', show: !!user },
+        { name: 'Leaderboard', href: '/leaderboard', show: !!user },
+        { name: 'Pricing', href: '/pricing', show: !!user },
     ];
 
     return (
@@ -85,8 +88,12 @@ export default function Navbar({ user: initialUser }: NavbarProps) {
                                         Sign Out
                                     </button>
                                 </form>
-                                <div className="h-8 w-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold cursor-default">
-                                    {user.email?.[0].toUpperCase() || 'U'}
+                                <div className="h-8 w-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold cursor-default overflow-hidden">
+                                    {user.user_metadata?.avatar_url ? (
+                                        <img src={user.user_metadata.avatar_url} alt={user.user_metadata.full_name || 'User'} className="w-full h-full object-cover" />
+                                    ) : (
+                                        (user.user_metadata?.full_name?.[0] || user.email?.[0] || 'U').toUpperCase()
+                                    )}
                                 </div>
                             </div>
                         ) : (

@@ -27,6 +27,9 @@ export const getProject = async (id: number) => {
   return project;
 };
 
-export const getProjects = async () => {
+export const getProjects = async (userId?: string) => {
+  if (userId) {
+    return await db.select().from(projects).where(eq(projects.userId, userId));
+  }
   return await db.select().from(projects);
 };

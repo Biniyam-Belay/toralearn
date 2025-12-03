@@ -6,21 +6,26 @@ import { generateObject } from 'ai';
 import { z } from 'zod';
 import Quiz from '@/components/gen-ui/Quiz';
 import { db } from '@/lib/db';
-import { projects, geminiCache, projectFiles, chatHistory, spacedRepetitionItems, activityLog, lessonFeedback } from '@/db/schema'; // Import chatHistory
-import { eq, desc, lte } from 'drizzle-orm';
+import { projects, geminiCache, projectFiles, chatHistory, spacedRepetitionItems, activityLog, lessonFeedback, users } from '@/db/schema'; // Import chatHistory
+import { eq, desc, lte, sql } from 'drizzle-orm';
 import { Curriculum } from '@/lib/project-utils';
 import { getOrCreateCache } from '@/lib/gemini-cache'; // Import the caching function
 import { Markdown } from '@/components/Markdown';
 import { executeCode } from '@/lib/code-execution';
+import { createClient } from '@/lib/supabase/server';
 
 // ... (existing code) ...
 
 export async function submitFeedback(projectId: number, moduleIndex: number, lessonIndex: number, isPositive: boolean, comment?: string) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const userId = user ? user.id : 'guest_user';
+
   await db.insert(lessonFeedback).values({
     projectId,
     moduleIndex,
     lessonIndex,
-    userId: 'guest_user', 
+    userId,
     isPositive,
     comment,
   });
@@ -110,15 +115,15 @@ export async function submitChallenge(projectId: number, moduleIndex: number, le
   }
 
   // Heuristic to find the "main" code file based on supported extensions
-  const mainFile = Object.keys(parsedFiles).find(f => 
-    f.endsWith('.js') || f.endsWith('.jsx') || f.endsWith('.ts') || f.endsWith('.tsx') || 
-    f.endsWith('.py') || f.endsWith('.java') || f.endsWith('.cpp') || f.endsWith('.c') || 
+  const mainFile = Object.keys(parsedFiles).find(f =>
+    f.endsWith('.js') || f.endsWith('.jsx') || f.endsWith('.ts') || f.endsWith('.tsx') ||
+    f.endsWith('.py') || f.endsWith('.java') || f.endsWith('.cpp') || f.endsWith('.c') ||
     f.endsWith('.go') || f.endsWith('.rs') || f.endsWith('.vue') || f.endsWith('.svelte')
   ) || Object.keys(parsedFiles)[0];
 
   const code = parsedFiles[mainFile];
   const extension = mainFile.split('.').pop();
-  
+
   let language = 'javascript';
   let usePiston = true;
 
@@ -143,23 +148,23 @@ export async function submitChallenge(projectId: number, moduleIndex: number, le
   const hasESM = /export\s+default|export\s+const|import\s+.*from/.test(code || '');
 
   if (['javascript', 'typescript'].includes(language) || extension === 'tsx' || extension === 'jsx') {
-     if (
-        contentStr.includes('react') || 
-        contentStr.includes('next') || 
-        extension === 'tsx' || 
-        extension === 'jsx' ||
-        hasJSX
-     ) {
-        language = 'react';
-        usePiston = false;
-     } else if (contentStr.includes('@angular')) {
-        language = 'angular';
-        usePiston = false;
-     } else if (hasESM && usePiston) {
-        // It's backend JS but uses ES Modules (import/export). 
-        // Switch to TypeScript runtime on Piston to handle this gracefully without syntax errors.
-        language = 'typescript';
-     }
+    if (
+      contentStr.includes('react') ||
+      contentStr.includes('next') ||
+      extension === 'tsx' ||
+      extension === 'jsx' ||
+      hasJSX
+    ) {
+      language = 'react';
+      usePiston = false;
+    } else if (contentStr.includes('@angular')) {
+      language = 'angular';
+      usePiston = false;
+    } else if (hasESM && usePiston) {
+      // It's backend JS but uses ES Modules (import/export). 
+      // Switch to TypeScript runtime on Piston to handle this gracefully without syntax errors.
+      language = 'typescript';
+    }
   }
 
   console.log(`[submitChallenge] Detected: ${language} (File: ${mainFile}), Execution Mode: ${usePiston ? 'Piston (RCE)' : 'AI Static Analysis'}`);
@@ -197,7 +202,7 @@ export async function submitChallenge(projectId: number, moduleIndex: number, le
   }
 
   // --- Piston Execution (Backend / Algorithmic) ---
-  
+
   // 2. Generate Test Suite via Gemini
   const testGenPrompt = `
     You are a Senior QA Engineer.
@@ -254,8 +259,8 @@ export async function submitChallenge(projectId: number, moduleIndex: number, le
   const output = executionResult.stdout + '\n' + executionResult.stderr;
 
   if (isSuccess) {
-     await toggleLessonCompletion(projectId, moduleIndex, lessonIndex, true);
-     return { passed: true, feedback: "### Tests Passed! 🚀\n\nYour code passed all automated verification checks. Great job!" };
+    await toggleLessonCompletion(projectId, moduleIndex, lessonIndex, true);
+    return { passed: true, feedback: "### Tests Passed! 🚀\n\nYour code passed all automated verification checks. Great job!" };
   } else {
     const analysisPrompt = `
       The user's code failed the automated tests.
@@ -266,7 +271,7 @@ export async function submitChallenge(projectId: number, moduleIndex: number, le
 
       Explain to the user WHY it failed and how to fix it. Be helpful but concise.
     `;
-    
+
     const { object: analysis } = await generateObject({
       model: google('gemini-2.0-flash'),
       schema: z.object({ feedback: z.string() }),
@@ -274,6 +279,30 @@ export async function submitChallenge(projectId: number, moduleIndex: number, le
     });
 
     return { passed: false, feedback: analysis.feedback };
+  }
+}
+
+export async function runCode(language: string, code: string) {
+  console.log(`[runCode] Executing ${language} code...`);
+  try {
+    // For ad-hoc running, we don't have tests to append.
+    // However, for compiled languages like Java/C++, executeCode expects a full file or might need a wrapper.
+    // Our executeCode function in lib/code-execution.ts handles the Piston API call.
+    // It expects (language, code, tests). We'll pass empty string for tests.
+
+    // Note: executeCode logic for compiled languages (Java/C++) assumes "tests" might contain the full file if generated by AI.
+    // But here we are running raw user code.
+    // If the user writes a full Java class Main, it should work if we pass it as 'code' and empty 'tests'.
+
+    const result = await executeCode(language, code, '');
+    return result;
+  } catch (error: any) {
+    console.error("[runCode] Execution failed:", error);
+    return {
+      stdout: '',
+      stderr: `Execution failed: ${error.message}`,
+      exitCode: 1
+    };
   }
 }
 
@@ -517,11 +546,28 @@ export async function toggleLessonCompletion(projectId: number, moduleIndex: num
     .where(eq(projects.id, projectId));
 
   if (isCompleted) {
-    await db.insert(activityLog).values({
-      userId: 'guest_user',
-      actionType: 'lesson_complete',
-      metadata: { projectId, moduleIndex, lessonIndex },
-    });
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+
+    if (user) {
+      // Find the db user
+      const dbUser = await db.query.users.findFirst({
+        where: eq(users.clerkId, user.id)
+      });
+
+      if (dbUser) {
+        await db.insert(activityLog).values({
+          userId: user.id,
+          actionType: 'lesson_complete',
+          metadata: { projectId, moduleIndex, lessonIndex },
+        });
+
+        // Increment XP
+        await db.update(users)
+          .set({ xp: sql`${users.xp} + 100` })
+          .where(eq(users.id, dbUser.id));
+      }
+    }
   }
 
   return isCompleted;
@@ -611,9 +657,12 @@ export async function createProject(
   console.log(`[createProject] Curriculum generated with ${curriculum.modules.length} modules.`);
 
   // Save to DB
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const userId = user ? user.id : 'guest_user';
 
   const [newProject] = await db.insert(projects).values({
-    userId: 'guest_user',
+    userId: userId,
     name: northStar.slice(0, 50),
     northStar: northStar,
     curriculum: curriculum as any, // Cast to any for JSONB
@@ -914,18 +963,25 @@ export async function generateCustomFlashcards(topic: string) {
 
 export async function getUserStats() {
   const logs = await db.select().from(activityLog).orderBy(desc(activityLog.createdAt));
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
 
-  // Calculate XP
-  let totalXp = 0;
+  // Fetch user data for accurate XP
+  const dbUser = user ? await db.query.users.findFirst({
+    where: eq(users.clerkId, user.id)
+  }) : null;
+
+  // Calculate XP (Use DB value as source of truth)
+  let totalXp = dbUser?.xp || 0;
   let lessonsCompleted = 0;
   let cardsReviewed = 0;
 
   logs.forEach(log => {
     if (log.actionType === 'lesson_complete') {
-      totalXp += 100;
+      // totalXp += 100; // Deprecated: Use DB value
       lessonsCompleted++;
     } else if (log.actionType === 'flashcard_review') {
-      totalXp += 10;
+      // totalXp += 10; // Deprecated: Use DB value
       cardsReviewed++;
     }
   });

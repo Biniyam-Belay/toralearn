@@ -2,8 +2,26 @@ import { pgTable, serial, text, timestamp, jsonb, boolean, integer, foreignKey, 
 
 export const users = pgTable('users', {
   id: serial('id').primaryKey(),
-  clerkId: text('clerk_id').unique().notNull(),
-  email: text('email').unique().notNull(),
+  clerkId: text('clerk_id').unique().notNull(), // Using this for Supabase ID now
+  email: text('email').notNull(),
+  name: text('name'),
+  avatarUrl: text('avatar_url'),
+  tier: text('tier').default('free').notNull(), // 'free', 'pro'
+  stripeCustomerId: text('stripe_customer_id').unique(),
+  stripeSubscriptionId: text('stripe_subscription_id').unique(),
+  stripePriceId: text('stripe_price_id'),
+  stripeCurrentPeriodEnd: timestamp('stripe_current_period_end'),
+  xp: integer('xp').default(0).notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+export const comments = pgTable('comments', {
+  id: serial('id').primaryKey(),
+  projectId: integer('project_id').references(() => projects.id).notNull(),
+  moduleIndex: integer('module_index').notNull(),
+  lessonIndex: integer('lesson_index').notNull(),
+  userId: text('user_id').notNull(),
+  content: text('content').notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
@@ -14,6 +32,9 @@ export const projects = pgTable('projects', {
   northStar: text('north_star'),
   rigour: text('rigour'), // Casual, Deep Dive
   curriculum: jsonb('curriculum'), // JSON structure of modules/lessons
+  isPublic: boolean('is_public').default(false).notNull(),
+  clonedFromId: integer('cloned_from_id'),
+  enrollments: integer('enrollments').default(0).notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 

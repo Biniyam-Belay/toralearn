@@ -13,6 +13,10 @@ import SkillTree from '@/components/SkillTree';
 import SplitPaneEditor from '@/components/SplitPaneEditor';
 import QuizLessonView from '@/components/QuizLessonView';
 import LessonFeedback from '@/components/LessonFeedback';
+import { getComments } from '@/app/actions/community';
+import { CommentSection } from '@/components/community/comment-section';
+import { PublishButton } from '@/components/project/PublishButton';
+import { createClient } from '@/lib/supabase/server';
 
 export const dynamic = "force-dynamic";
 
@@ -80,6 +84,7 @@ export default async function ProjectPage({ params, searchParams }: ProjectPageP
             <h1 className="text-2xl font-bold text-foreground">{project.name}</h1>
             <p className="text-muted-foreground">{project.northStar}</p>
           </div>
+          <PublishButton projectId={project.id} initialIsPublic={project.isPublic} clonedFromId={project.clonedFromId} />
         </div>
         <SkillTree
           curriculum={curriculum}
@@ -97,12 +102,12 @@ export default async function ProjectPage({ params, searchParams }: ProjectPageP
 
   if (needsGeneration) {
     return (
-        <LessonGenerator
-          projectId={projectId}
-          moduleIndex={moduleIndex}
-          lessonIndex={lessonIndex}
-          title={lesson.title}
-        />
+      <LessonGenerator
+        projectId={projectId}
+        moduleIndex={moduleIndex}
+        lessonIndex={lessonIndex}
+        title={lesson.title}
+      />
     );
   }
 
@@ -120,36 +125,84 @@ export default async function ProjectPage({ params, searchParams }: ProjectPageP
     }
   }
 
-  const initialFiles = (lesson.files && Object.keys(lesson.files).length > 0) ? lesson.files : (
-    // Default to JavaScript files if no lesson files are provided
-    { '/index.js': "// Playground for lesson: " + lesson.title + "\n// You can write and test code here.\n\nconsole.log(\"Hello, world!\");\n\n// You can also manipulate the DOM\n// document.body.innerHTML = \"<h1>Hello from JS</h1>\";" }
-  );
+  // Determine default files based on lesson/project context
+  let defaultFiles: Record<string, string> = { '/index.js': "// Playground for lesson: " + lesson.title + "\n// You can write and test code here.\n\nconsole.log(\"Hello, world!\");" };
+
+  const titleLower = lesson.title.toLowerCase();
+  const projectLower = project.name.toLowerCase();
+
+  if (titleLower.includes('java') || projectLower.includes('java')) {
+    defaultFiles = {
+      '/Main.java': `public class Main {
+    public static void main(String[] args) {
+        System.out.println("Hello from Java!");
+    }
+}`
+    };
+  } else if (titleLower.includes('python') || projectLower.includes('python')) {
+    defaultFiles = {
+      '/main.py': `print("Hello from Python!")`
+    };
+  } else if (titleLower.includes('c++') || titleLower.includes('cpp') || projectLower.includes('c++')) {
+    defaultFiles = {
+      '/main.cpp': `#include <iostream>
+
+int main() {
+    std::cout << "Hello from C++!" << std::endl;
+    return 0;
+}`
+    };
+  } else if (titleLower.includes('go') || projectLower.includes('go')) {
+    defaultFiles = {
+      '/main.go': `package main
+
+import "fmt"
+
+func main() {
+    fmt.Println("Hello from Go!")
+}`
+    };
+  } else if (titleLower.includes('rust') || projectLower.includes('rust')) {
+    defaultFiles = {
+      '/main.rs': `fn main() {
+    println!("Hello from Rust!");
+}`
+    };
+  }
+
+  const initialFiles = (lesson.files && Object.keys(lesson.files).length > 0) ? lesson.files : defaultFiles;
+
+  const comments = await getComments(projectId, moduleIndex, lessonIndex);
+
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const currentUserId = user ? user.id : 'Guest';
 
   return (
-      <div className="flex-1 flex flex-col min-h-full text-foreground bg-background">
+    <div className="flex-1 flex flex-col min-h-full text-foreground bg-background">
 
-        {/* Main Content Container */}
-        <div className="flex-1 flex flex-col relative">
+      {/* Main Content Container */}
+      <div className="flex-1 flex flex-col relative">
 
-          {/* --- LESSON VIEW --- */}
-          {currentView === 'lesson' && (
-            <div className="flex-1 overflow-y-auto">
-              <article className="max-w-5xl mx-auto px-8 py-16 sm:py-24 animate-in fade-in slide-in-from-bottom-4 duration-700">
-                {/* Header */}
-                <header className="mb-16">
-                  <div className="flex items-center gap-3 mb-8 text-xs font-medium tracking-widest text-muted-foreground uppercase">
-                    <span className="text-primary">Module {moduleIndex + 1}</span>
-                    <span>/</span>
-                    <span>Lesson {lessonIndex + 1}</span>
-                  </div>
-                  <h1 className="text-4xl sm:text-5xl font-medium text-foreground tracking-tight leading-[1.1] mb-8">
-                    {lesson.title}
-                  </h1>
-                  <div className="h-px w-full bg-border" />
-                </header>
+        {/* --- LESSON VIEW --- */}
+        {currentView === 'lesson' && (
+          <div className="flex-1 overflow-y-auto">
+            <article className="max-w-5xl mx-auto px-8 py-16 sm:py-24 animate-in fade-in slide-in-from-bottom-4 duration-700">
+              {/* Header */}
+              <header className="mb-16">
+                <div className="flex items-center gap-3 mb-8 text-xs font-medium tracking-widest text-muted-foreground uppercase">
+                  <span className="text-primary">Module {moduleIndex + 1}</span>
+                  <span>/</span>
+                  <span>Lesson {lessonIndex + 1}</span>
+                </div>
+                <h1 className="text-4xl sm:text-5xl font-medium text-foreground tracking-tight leading-[1.1] mb-8">
+                  {lesson.title}
+                </h1>
+                <div className="h-px w-full bg-border" />
+              </header>
 
-                {/* Content */}
-                <div className="prose prose-lg dark:prose-invert max-w-none 
+              {/* Content */}
+              <div className="prose prose-lg dark:prose-invert max-w-none 
                   prose-headings:font-medium prose-headings:tracking-tight prose-headings:text-foreground 
                   prose-p:text-foreground prose-p:leading-relaxed prose-p:font-normal
                   prose-strong:text-foreground prose-strong:font-semibold
@@ -160,99 +213,108 @@ export default async function ProjectPage({ params, searchParams }: ProjectPageP
                   prose-li:marker:text-muted-foreground
                   prose-blockquote:border-l-2 prose-blockquote:border-primary prose-blockquote:bg-muted/50 prose-blockquote:py-2 prose-blockquote:px-6 prose-blockquote:rounded-r-lg prose-blockquote:not-italic
                 ">
-                  <Markdown content={lesson.content || lesson.description} variant="lesson" title={lesson.title} />
-                </div>
+                <Markdown content={lesson.content || lesson.description} variant="lesson" title={lesson.title} />
+              </div>
 
-                {/* Footer Actions */}
-                <div className="mt-24 pt-12 border-t border-border flex flex-col items-center gap-6">
-                  <div className="text-muted-foreground text-sm font-medium">End of Lesson</div>
-                  <CompleteButton
-                    projectId={projectId}
-                    moduleIndex={moduleIndex}
-                    lessonIndex={lessonIndex}
-                    initialCompleted={(lesson as any).completed || false}
-                    nextLessonUrl={nextLessonUrl}
-                  />
-                  <LessonFeedback projectId={projectId} moduleIndex={moduleIndex} lessonIndex={lessonIndex} />
-                </div>
-              </article>
-            </div>
-          )}
-
-          {/* --- CODE VIEW --- */}
-          {(currentView === 'code' || (lesson.type === 'coding' || lesson.type === 'capstone')) && (
-            <div className="absolute inset-0 flex flex-col bg-background animate-in fade-in duration-500">
-              <div className="flex-1 relative overflow-hidden">
-                <SplitPaneEditor
+              {/* Footer Actions */}
+              <div className="mt-24 pt-12 border-t border-border flex flex-col items-center gap-6">
+                <div className="text-muted-foreground text-sm font-medium">End of Lesson</div>
+                <CompleteButton
                   projectId={projectId}
-                  lesson={lesson}
-                  initialFiles={initialFiles as Record<string, string>}
+                  moduleIndex={moduleIndex}
+                  lessonIndex={lessonIndex}
+                  initialCompleted={(lesson as any).completed || false}
+                  nextLessonUrl={nextLessonUrl}
                 />
-              </div>
-
-              {/* Code Actions Toolbar */}
-              <div className="h-auto py-2 border-t border-border bg-background px-4 flex items-center justify-between shrink-0 z-10">
-                <div className="flex items-center gap-3 text-xs font-medium text-muted-foreground">
-                  <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-green-500/10 text-green-600 dark:text-green-400 border border-green-500/20">
-                    <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-                    <span>Saved</span>
-                  </div>
-                  <span className="text-muted-foreground/50">|</span>
-                  <span>{lesson.title}</span>
-                </div>
-                <div className="flex items-center gap-4">
-                  {(lesson.type === 'coding' || lesson.type === 'capstone') ? (
-                    <CheckCodeClientButton
-                      projectId={projectId}
-                      moduleIndex={moduleIndex}
-                      lessonIndex={lessonIndex}
-                      lessonCriteria={lesson.description}
-                      initialFiles={initialFiles as Record<string, string>}
-                    />
-                  ) : (
-                    <div className="text-xs text-muted-foreground font-medium px-3">Playground Mode</div>
-                  )}
-                  <CompleteButton
+                <LessonFeedback projectId={projectId} moduleIndex={moduleIndex} lessonIndex={lessonIndex} />
+                <div className="w-full">
+                  <CommentSection
                     projectId={projectId}
                     moduleIndex={moduleIndex}
                     lessonIndex={lessonIndex}
-                    initialCompleted={(lesson as any).completed || false}
-                    nextLessonUrl={nextLessonUrl}
+                    initialComments={comments as any} // Type casting for now
+                    currentUserId={currentUserId}
                   />
                 </div>
               </div>
-            </div>
-          )}
+            </article>
+          </div>
+        )}
 
-          {/* --- QUIZ VIEW --- */}
-          {currentView === 'quiz' && (
-            <div className="flex-1 overflow-y-auto bg-muted/30">
-              <div className="w-full max-w-4xl mx-auto px-6 py-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
-                {lesson.questions && Array.isArray(lesson.questions) ? (
-                  <QuizLessonView
-                    questions={lesson.questions as any[]}
+        {/* --- CODE VIEW --- */}
+        {(currentView === 'code' || (lesson.type === 'coding' || lesson.type === 'capstone')) && (
+          <div className="absolute inset-0 flex flex-col bg-background animate-in fade-in duration-500">
+            <div className="flex-1 relative overflow-hidden">
+              <SplitPaneEditor
+                projectId={projectId}
+                lesson={lesson}
+                initialFiles={initialFiles as Record<string, string>}
+              />
+            </div>
+
+            {/* Code Actions Toolbar */}
+            <div className="h-auto py-2 border-t border-border bg-background px-4 flex items-center justify-between shrink-0 z-10">
+              <div className="flex items-center gap-3 text-xs font-medium text-muted-foreground">
+                <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-green-500/10 text-green-600 dark:text-green-400 border border-green-500/20">
+                  <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+                  <span>Saved</span>
+                </div>
+                <span className="text-muted-foreground/50">|</span>
+                <span>{lesson.title}</span>
+              </div>
+              <div className="flex items-center gap-4">
+                {(lesson.type === 'coding' || lesson.type === 'capstone') ? (
+                  <CheckCodeClientButton
                     projectId={projectId}
                     moduleIndex={moduleIndex}
                     lessonIndex={lessonIndex}
-                    initialCompleted={(lesson as any).completed || false}
-                    nextLessonUrl={nextLessonUrl || null}
+                    lessonCriteria={lesson.description}
+                    initialFiles={initialFiles as Record<string, string>}
                   />
                 ) : (
-                  <div className="flex flex-col items-center justify-center h-[50vh] text-center space-y-6">
-                    <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center text-muted-foreground">
-                      <Sparkles size={24} />
-                    </div>
-                    <div>
-                      <h3 className="text-xl font-medium text-foreground mb-2">No Quiz Available</h3>
-                      <p className="text-muted-foreground font-light">This lesson type doesn't have a quiz component.</p>
-                    </div>
-                  </div>
+                  <div className="text-xs text-muted-foreground font-medium px-3">Playground Mode</div>
                 )}
+                <CompleteButton
+                  projectId={projectId}
+                  moduleIndex={moduleIndex}
+                  lessonIndex={lessonIndex}
+                  initialCompleted={(lesson as any).completed || false}
+                  nextLessonUrl={nextLessonUrl}
+                />
               </div>
             </div>
-          )}
+          </div>
+        )}
 
-        </div>
+        {/* --- QUIZ VIEW --- */}
+        {currentView === 'quiz' && (
+          <div className="flex-1 overflow-y-auto bg-muted/30">
+            <div className="w-full max-w-4xl mx-auto px-6 py-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
+              {lesson.questions && Array.isArray(lesson.questions) ? (
+                <QuizLessonView
+                  questions={lesson.questions as any[]}
+                  projectId={projectId}
+                  moduleIndex={moduleIndex}
+                  lessonIndex={lessonIndex}
+                  initialCompleted={(lesson as any).completed || false}
+                  nextLessonUrl={nextLessonUrl || null}
+                />
+              ) : (
+                <div className="flex flex-col items-center justify-center h-[50vh] text-center space-y-6">
+                  <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center text-muted-foreground">
+                    <Sparkles size={24} />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-medium text-foreground mb-2">No Quiz Available</h3>
+                    <p className="text-muted-foreground font-light">This lesson type doesn't have a quiz component.</p>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
       </div>
+    </div>
   );
 }

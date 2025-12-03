@@ -3,9 +3,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { SandpackProvider, SandpackLayout, SandpackCodeEditor, SandpackPreview, SandpackConsole, SandpackFileExplorer, useActiveCode, useSandpack } from '@codesandbox/sandpack-react';
 import { saveProjectFile } from '@/app/actions';
-import { RefreshCw, Play, Terminal, Sidebar, PanelBottom, Maximize2, Minimize2, FilePlus } from 'lucide-react';
+import { RefreshCw, Play, Terminal, Sidebar, PanelBottom, Maximize2, Minimize2, FilePlus, Loader2 } from 'lucide-react';
 import { useEditorContent } from '@/contexts/EditorContentContext';
 import { useTheme } from 'next-themes';
+import { TerminalOutput } from './TerminalOutput';
+import { runCode } from '@/app/actions';
 
 interface CodeEditorProps {
   files?: { [key: string]: string };
@@ -92,35 +94,71 @@ const darkTheme = {
   },
 };
 
-const PreviewHeader = () => {
+const EditorControls = ({ isWeb, onResult, onRunning, isRunning }: { isWeb: boolean, onResult: (res: any) => void, onRunning: (val: boolean) => void, isRunning: boolean }) => {
+  const { sandpack } = useSandpack();
   const { dispatch } = useSandpack();
+  const activeState = useActiveCode();
+
+  const handleRun = async () => {
+    onRunning(true);
+    onResult(null);
+    try {
+      const code = activeState.code;
+      // Map sandpack template to piston language
+      let language = 'python';
+      const currentFile = sandpack.activeFile;
+
+      if (currentFile.endsWith('.py')) language = 'python';
+      else if (currentFile.endsWith('.java')) language = 'java';
+      else if (currentFile.endsWith('.cpp')) language = 'c++';
+      else if (currentFile.endsWith('.c')) language = 'c';
+      else if (currentFile.endsWith('.go')) language = 'go';
+      else if (currentFile.endsWith('.rs')) language = 'rust';
+      else if (currentFile.endsWith('.js') || currentFile.endsWith('.ts')) language = 'typescript'; // Use TS runtime for node
+
+      const result = await runCode(language, code);
+      onResult(result);
+    } catch (e: any) {
+      console.error(e);
+      onResult({ stdout: '', stderr: e.message, exitCode: 1 });
+    } finally {
+      onRunning(false);
+    }
+  };
 
   return (
     <div className="h-10 px-4 border-b border-border bg-muted/50 backdrop-blur-sm flex items-center justify-between shrink-0">
       <div className="flex items-center gap-2 text-[11px] font-bold text-muted-foreground uppercase tracking-widest select-none">
         <Terminal size={14} />
-        <span>Console / Preview</span>
+        <span>{isWeb ? 'Console / Preview' : 'Terminal Output'}</span>
       </div>
       <div className="flex items-center gap-1">
         <button
-          onClick={() => dispatch({ type: 'refresh' })}
-          className="flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold text-primary bg-primary/10 hover:bg-primary/20 rounded-md transition-colors border border-primary/10"
+          onClick={isWeb ? () => dispatch({ type: 'refresh' }) : handleRun}
+          disabled={isRunning}
+          className="flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold text-primary bg-primary/10 hover:bg-primary/20 rounded-md transition-colors border border-primary/10 disabled:opacity-50"
         >
-          <Play size={10} className="fill-current" />
-          RUN
+          {isRunning ? <Loader2 size={10} className="animate-spin" /> : <Play size={10} className="fill-current" />}
+          {isRunning ? 'RUNNING...' : 'RUN'}
         </button>
-        <div className="w-px h-3 bg-border mx-2" />
-        <button
-          onClick={() => dispatch({ type: 'refresh' })}
-          className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors"
-          title="Refresh"
-        >
-          <RefreshCw size={12} />
-        </button>
+        {isWeb && (
+          <>
+            <div className="w-px h-3 bg-border mx-2" />
+            <button
+              onClick={() => dispatch({ type: 'refresh' })}
+              className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors"
+              title="Refresh"
+            >
+              <RefreshCw size={12} />
+            </button>
+          </>
+        )}
       </div>
     </div>
   );
 };
+
+
 
 const FileExplorerToolbar = () => {
   const { sandpack } = useSandpack();
@@ -231,22 +269,59 @@ const TEMPLATES = [
   { id: 'svelte', name: 'Svelte', icon: '🔥' },
   { id: 'angular', name: 'Angular', icon: '🅰️' },
   { id: 'node', name: 'Node.js', icon: '🟢' },
-  { id: 'vanilla-ts', name: 'TypeScript', icon: '📘' }
+  { id: 'vanilla-ts', name: 'TypeScript', icon: '📘' },
+  { id: 'python', name: 'Python', icon: '🐍' },
+  { id: 'java', name: 'Java', icon: '☕' },
+  { id: 'c++', name: 'C++', icon: '🔵' },
+  { id: 'go', name: 'Go', icon: '🐹' },
+  { id: 'rust', name: 'Rust', icon: '🦀' }
 ];
+
+
+
+const AutoSave: React.FC<{ projectId: number }> = ({ projectId }) => {
+  const { sandpack } = useSandpack();
+  const { files } = sandpack;
+  const { setFileContents } = useEditorContent();
+
+  useEffect(() => {
+    const contentOnly = Object.entries(files).reduce((acc, [path, file]) => {
+      acc[path] = file.code;
+      return acc;
+    }, {} as Record<string, string>);
+    setFileContents(JSON.stringify(contentOnly));
+  }, [files, setFileContents]);
+
+  const activeState: any = useActiveCode();
+  const code = activeState?.code ?? '';
+  const activeFile = activeState?.activeFile ?? activeState?.sandpack?.activeFile ?? null;
+
+  const debouncedCode = useDebounce(code, 1000);
+  const debouncedActiveFile = useDebounce(activeFile, 1000);
+
+  useEffect(() => {
+    if (projectId && debouncedActiveFile && debouncedCode) {
+      console.log(`[AutoSave] Debounced save triggered for Project: ${projectId}, File: ${debouncedActiveFile}`);
+      saveProjectFile(projectId, debouncedActiveFile, debouncedCode);
+    }
+  }, [projectId, debouncedActiveFile, debouncedCode]);
+
+  return null;
+};
 
 const CodeEditor: React.FC<CodeEditorProps> = ({ files, projectId }) => {
   const { getCurrentFileContents } = useEditorContent();
-  
+
   // Recover user state from context if available (prevents reset on sidebar toggle)
+  // We only use saved state if it matches the current project/lesson context.
+  // Since we don't have a unique lesson ID in props here (only projectId), we'll rely on projectId.
+  // Ideally, EditorContentContext should handle this, but for now we'll do a simple check.
+
   let effectiveFiles = files || {};
   const saved = getCurrentFileContents();
-  if (saved) {
-    try {
-      effectiveFiles = JSON.parse(saved);
-    } catch (e) {
-      console.error("Failed to restore editor state:", e);
-    }
-  }
+
+
+
 
   const { theme } = useTheme();
   const [mounted, setMounted] = useState(false);
@@ -254,20 +329,26 @@ const CodeEditor: React.FC<CodeEditorProps> = ({ files, projectId }) => {
   useEffect(() => setMounted(true), []);
 
   // Initial detection
-  const detectTemplate = () => {
-    if (Object.keys(effectiveFiles).some(f => f.endsWith('.tsx') || f.endsWith('.jsx'))) return 'react';
-    if (Object.keys(effectiveFiles).some(f => f.endsWith('.vue'))) return 'vue';
-    if (Object.keys(effectiveFiles).some(f => f.endsWith('.svelte'))) return 'svelte';
-    if (Object.keys(effectiveFiles).some(f => f.endsWith('.ts'))) return 'vanilla-ts';
+  const detectTemplate = (filesToCheck: Record<string, string>) => {
+    if (Object.keys(filesToCheck).some(f => f.endsWith('.tsx') || f.endsWith('.jsx'))) return 'react';
+    if (Object.keys(filesToCheck).some(f => f.endsWith('.vue'))) return 'vue';
+    if (Object.keys(filesToCheck).some(f => f.endsWith('.svelte'))) return 'svelte';
+    if (Object.keys(filesToCheck).some(f => f.endsWith('.ts') && !f.endsWith('.d.ts'))) return 'vanilla-ts';
+
+    if (Object.keys(filesToCheck).some(f => f.endsWith('.py'))) return 'python';
+    if (Object.keys(filesToCheck).some(f => f.endsWith('.java'))) return 'java';
+    if (Object.keys(filesToCheck).some(f => f.endsWith('.cpp') || f.endsWith('.cc'))) return 'c++';
+    if (Object.keys(filesToCheck).some(f => f.endsWith('.go'))) return 'go';
+    if (Object.keys(filesToCheck).some(f => f.endsWith('.rs'))) return 'rust';
+
     return 'vanilla';
   };
 
-  const [activeTemplate, setActiveTemplate] = useState<any>(detectTemplate());
+  const [activeTemplate, setActiveTemplate] = useState<any>(detectTemplate(effectiveFiles));
 
   // Update template if files change externally (e.g. new lesson loaded)
-  useEffect(() => {
-    setActiveTemplate(detectTemplate());
-  }, [effectiveFiles]);
+  // We use mergedFiles to ensure we respect manual switches that injected default files
+
 
   // Default boilerplates for manual switching
   const DEFAULT_FILES: Record<string, any> = {
@@ -329,8 +410,50 @@ export default {
 export class AppComponent {}`,
       },
     },
+    python: {
+      '/main.py': {
+        code: `print("Hello from Python!")`
+      }
+    },
+    java: {
+      '/Main.java': {
+        code: `public class Main {
+    public static void main(String[] args) {
+        System.out.println("Hello from Java!");
+    }
+}`
+      }
+    },
+    'c++': {
+      '/main.cpp': {
+        code: `#include <iostream>
+
+int main() {
+    std::cout << "Hello from C++!" << std::endl;
+    return 0;
+}`
+      }
+    },
+    go: {
+      '/main.go': {
+        code: `package main
+
+import "fmt"
+
+func main() {
+    fmt.Println("Hello from Go!")
+}`
+      }
+    },
+    rust: {
+      '/main.rs': {
+        code: `fn main() {
+    println!("Hello from Rust!");
+}`
+      }
+    }
   };
-  
+
   // Removed isPython variable and its logic
   let mergedFiles = { ...effectiveFiles };
 
@@ -343,11 +466,73 @@ export class AppComponent {}`,
     mergedFiles = DEFAULT_FILES.vue;
   } else if (activeTemplate === 'angular' && !Object.keys(effectiveFiles).some(f => f.endsWith('.ts'))) {
     mergedFiles = DEFAULT_FILES.angular;
+  } else if (activeTemplate === 'python' && !Object.keys(effectiveFiles).some(f => f.endsWith('.py'))) {
+    mergedFiles = DEFAULT_FILES.python;
+  } else if (activeTemplate === 'java' && !Object.keys(effectiveFiles).some(f => f.endsWith('.java'))) {
+    mergedFiles = DEFAULT_FILES.java;
+  } else if (activeTemplate === 'c++' && !Object.keys(effectiveFiles).some(f => f.endsWith('.cpp'))) {
+    mergedFiles = DEFAULT_FILES['c++'];
+  } else if (activeTemplate === 'go' && !Object.keys(effectiveFiles).some(f => f.endsWith('.go'))) {
+    mergedFiles = DEFAULT_FILES.go;
+  } else if (activeTemplate === 'rust' && !Object.keys(effectiveFiles).some(f => f.endsWith('.rs'))) {
+    mergedFiles = DEFAULT_FILES.rust;
   }
+
+  // Aggressive cleanup: If active template is a backend language, ensure no web artifacts exist in mergedFiles
+  if (['python', 'java', 'c++', 'go', 'rust'].includes(activeTemplate)) {
+    const WEB_ARTIFACTS = ['/index.js', '/index.html', '/package.json', '/styles.css', '/sandbox.config.json', '/public/index.html', '/App.tsx', '/App.css', '/index.css'];
+    // Create a new object to avoid mutating effectiveFiles if we fell through
+    const cleaned = { ...mergedFiles };
+    let changed = false;
+    WEB_ARTIFACTS.forEach(artifact => {
+      if (cleaned[artifact]) {
+        delete cleaned[artifact];
+        changed = true;
+      }
+    });
+    if (changed) {
+      mergedFiles = cleaned;
+    }
+  }
+
+  // Update template if files change externally (e.g. new lesson loaded)
+  // We use mergedFiles to ensure we respect manual switches that injected default files
+  useEffect(() => {
+    const detected = detectTemplate(mergedFiles);
+    if (detected !== activeTemplate) {
+      setActiveTemplate(detected);
+    }
+  }, [mergedFiles, activeTemplate]);
+
+  // Map our custom backend templates to a valid Sandpack template
+  const sandpackTemplate = ['python', 'java', 'c++', 'go', 'rust'].includes(activeTemplate) ? 'vanilla' : activeTemplate;
 
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [showFileExplorer, setShowFileExplorer] = useState(true);
   const [showPreview, setShowPreview] = useState(true);
+
+  // Terminal State
+  const [isRunning, setIsRunning] = useState(false);
+  const [executionResult, setExecutionResult] = useState<{ stdout: string; stderr: string; exitCode: number } | null>(null);
+
+  const isWebTemplate = React.useMemo(() => {
+    // Check if any backend files exist
+    const hasBackendFiles = Object.keys(effectiveFiles).some(f =>
+      f.endsWith('.py') ||
+      f.endsWith('.java') ||
+      f.endsWith('.cpp') ||
+      f.endsWith('.c') ||
+      f.endsWith('.go') ||
+      f.endsWith('.rs')
+    );
+
+    // If backend files exist, it's NOT a web template, even if activeTemplate is 'vanilla'
+    if (hasBackendFiles) return false;
+
+    return ['react', 'vue', 'svelte', 'angular', 'vanilla', 'vanilla-ts'].includes(activeTemplate);
+  }, [effectiveFiles, activeTemplate]);
+
+
 
   // Toggle Full Screen
   const toggleFullScreen = () => setIsFullScreen(!isFullScreen);
@@ -356,8 +541,8 @@ export class AppComponent {}`,
 
   return (
     <SandpackProvider
-      key={activeTemplate}
-      template={activeTemplate}
+      key={activeTemplate} // Force re-mount on template change to clear internal state
+      template={sandpackTemplate}
       files={mergedFiles}
       theme={currentTheme}
     >
@@ -427,19 +612,33 @@ export class AppComponent {}`,
 
           {showPreview && (
             <div className="h-[300px] bg-background border-t border-border flex flex-col shrink-0 z-10 shadow-[0_-4px_20px_rgba(0,0,0,0.02)] transition-all duration-300">
-              <PreviewHeader />
-              <div className="flex-1 relative flex">
-                <div className="flex-1 border-r border-border relative">
-                  <SandpackPreview
-                    style={{ height: '100%' }}
-                    showOpenInCodeSandbox={false}
-                    showRefreshButton={false}
-                    showNavigator={true}
-                  />
-                </div>
-                <div className="flex-1 relative bg-muted/10">
-                  <SandpackConsole style={{ height: '100%' }} />
-                </div>
+              <EditorControls
+                isWeb={isWebTemplate}
+                onResult={setExecutionResult}
+                onRunning={setIsRunning}
+                isRunning={isRunning}
+              />
+
+              <div className="flex-1 relative flex overflow-hidden">
+                {isWebTemplate ? (
+                  <>
+                    <div className="flex-1 border-r border-border relative">
+                      <SandpackPreview
+                        style={{ height: '100%' }}
+                        showOpenInCodeSandbox={false}
+                        showRefreshButton={false}
+                        showNavigator={true}
+                      />
+                    </div>
+                    <div className="flex-1 relative bg-muted/10">
+                      <SandpackConsole style={{ height: '100%' }} />
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex-1 relative bg-slate-950">
+                    <TerminalOutput output={executionResult} isRunning={isRunning} onClear={() => setExecutionResult(null)} />
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -449,34 +648,8 @@ export class AppComponent {}`,
   );
 };
 
-const AutoSave: React.FC<{ projectId: number }> = ({ projectId }) => {
-  const { sandpack } = useSandpack();
-  const { files } = sandpack;
-  const { setFileContents } = useEditorContent();
 
-  useEffect(() => {
-    const contentOnly = Object.entries(files).reduce((acc, [path, file]) => {
-      acc[path] = file.code;
-      return acc;
-    }, {} as Record<string, string>);
-    setFileContents(JSON.stringify(contentOnly));
-  }, [files, setFileContents]);
 
-  const activeState: any = useActiveCode();
-  const code = activeState?.code ?? '';
-  const activeFile = activeState?.activeFile ?? activeState?.sandpack?.activeFile ?? null;
 
-  const debouncedCode = useDebounce(code, 1000);
-  const debouncedActiveFile = useDebounce(activeFile, 1000);
-
-  useEffect(() => {
-    if (projectId && debouncedActiveFile && debouncedCode) {
-      console.log(`[AutoSave] Debounced save triggered for Project: ${projectId}, File: ${debouncedActiveFile}`);
-      saveProjectFile(projectId, debouncedActiveFile, debouncedCode);
-    }
-  }, [projectId, debouncedActiveFile, debouncedCode]);
-
-  return null;
-};
 
 export default CodeEditor;
