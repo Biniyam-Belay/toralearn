@@ -1,5 +1,4 @@
 import { Markdown } from '@/components/Markdown';
-import EditorContextProvider from '@/components/EditorContextProvider';
 import { submitChallenge } from '@/app/actions';
 import { useEditorContent } from '@/contexts/EditorContentContext';
 import { Loader2, Sparkles } from 'lucide-react';
@@ -74,21 +73,19 @@ export default async function ProjectPage({ params, searchParams }: ProjectPageP
 
   if ((!moduleIndexStr && !lessonIndexStr) || currentView === 'map') {
     return (
-      <EditorContextProvider lessonFiles={undefined} activeView={currentView} lessonType={undefined}>
-        <div className="flex-1 h-full bg-muted/20 p-6 overflow-hidden flex flex-col">
-          <div className="mb-6 flex justify-between items-center">
-            <div>
-              <h1 className="text-2xl font-bold text-foreground">{project.name}</h1>
-              <p className="text-muted-foreground">{project.northStar}</p>
-            </div>
+      <div className="flex-1 h-full bg-muted/20 p-6 overflow-hidden flex flex-col">
+        <div className="mb-6 flex justify-between items-center">
+          <div>
+            <h1 className="text-2xl font-bold text-foreground">{project.name}</h1>
+            <p className="text-muted-foreground">{project.northStar}</p>
           </div>
-          <SkillTree
-            curriculum={curriculum}
-            completedModules={completedModules}
-            currentModuleIndex={moduleIndex}
-          />
         </div>
-      </EditorContextProvider>
+        <SkillTree
+          curriculum={curriculum}
+          completedModules={completedModules}
+          currentModuleIndex={moduleIndex}
+        />
+      </div>
     );
   }
 
@@ -99,14 +96,12 @@ export default async function ProjectPage({ params, searchParams }: ProjectPageP
 
   if (needsGeneration) {
     return (
-      <EditorContextProvider lessonFiles={lesson.files as Record<string, string> | undefined} activeView={currentView} lessonType={lesson.type}>
         <LessonGenerator
           projectId={projectId}
           moduleIndex={moduleIndex}
           lessonIndex={lessonIndex}
           title={lesson.title}
         />
-      </EditorContextProvider>
     );
   }
 
@@ -130,7 +125,6 @@ export default async function ProjectPage({ params, searchParams }: ProjectPageP
   );
 
   return (
-    <EditorContextProvider lessonFiles={lesson.files as Record<string, string> | undefined} activeView={currentView} lessonType={lesson.type}>
       <div className="flex-1 flex flex-col min-h-full text-foreground bg-background">
 
         {/* Main Content Container */}
@@ -258,6 +252,5 @@ export default async function ProjectPage({ params, searchParams }: ProjectPageP
 
         </div>
       </div>
-    </EditorContextProvider>
   );
 }

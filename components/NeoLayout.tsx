@@ -206,7 +206,12 @@ const NeoLayout: React.FC<NeoLayoutProps> = ({
   }
 
   return (
-    <EditorContextProvider lessonFiles={lessonFiles} activeView={activeView} lessonType={lessonType}>
+    <EditorContextProvider 
+      lessonFiles={lessonFiles} 
+      activeView={activeView} 
+      lessonType={lessonType} 
+      lessonId={`${moduleIndex}-${lessonIndex}`}
+    >
       <div className="flex h-screen w-full bg-background font-sans overflow-hidden text-foreground selection:bg-primary selection:text-primary-foreground">
 
         {/* --- LEFT SIDEBAR (Minimal) --- */}

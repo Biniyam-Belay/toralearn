@@ -11,6 +11,7 @@ import { eq, desc, lte } from 'drizzle-orm';
 import { Curriculum } from '@/lib/project-utils';
 import { getOrCreateCache } from '@/lib/gemini-cache'; // Import the caching function
 import { Markdown } from '@/components/Markdown';
+import { executeCode } from '@/lib/code-execution';
 
 // Define schemas for content generation
 const readingContentSchema = z.object({
@@ -85,48 +86,180 @@ export async function saveProjectFile(projectId: number, fileName: string, fileC
 export async function submitChallenge(projectId: number, moduleIndex: number, lessonIndex: number, fileContents: string, lessonCriteria: string) {
   console.log(`[submitChallenge] Submitting challenge for Project: ${projectId}, Module: ${moduleIndex}, Lesson: ${lessonIndex}`);
 
-  const prompt = `
-    You are a Mechanical Code Verification System.
-    You have NO personality. Your ONLY job is to strictly verify if the code meets the requirements.
-    
-    **VERIFICATION ALGORITHM:**
-    1. **Check for TODOs:** Scan the code for "// TODO" or "TODO". If found -> **FAIL** immediately. Report: "You have unimplemented TODOs."
-    2. **Check for Starter Code:** If the code matches the starter template exactly or is empty -> **FAIL**.
-    3. **Verify Implementation:** For EACH requirement in the criteria, you must find the **EXACT LINES OF CODE** that implement it.
-       - If you cannot find the specific lines of code -> **FAIL**.
-       - Do NOT assume functionality exists. Do NOT give credit for comments or intent.
-       - The code must be EXPLICIT.
-    
-    --- User Code ---
-    ${fileContents}
-    --- End User Code ---
-
-    --- Challenge Criteria ---
-    ${lessonCriteria}
-    --- End Challenge Criteria ---
-
-    **OUTPUT INSTRUCTIONS:**
-    - If FAILED: Explain exactly which requirement is missing code. Be blunt.
-    - If PASSED: You may provide ONE single "Pro Tip" for optimization.
-  `;
-
-  console.log(`[submitChallenge] Prompt sent to Gemini: \n${prompt} `);
-
-  const { object: result } = await generateObject({
-    model: google('gemini-2.0-flash'),
-    schema: challengeResponseSchema,
-    prompt: prompt,
-  });
-
-  console.log(`[submitChallenge] Gemini result: `, JSON.stringify(result, null, 2));
-
-  if (result.passed) {
-    // Mark lesson as complete
-    await toggleLessonCompletion(projectId, moduleIndex, lessonIndex, true);
-    console.log(`[submitChallenge] Lesson ${lessonIndex} in Module ${moduleIndex} marked as complete.`);
+  // 1. Parse file contents and identify main file/language
+  let parsedFiles: Record<string, string> = {};
+  try {
+    parsedFiles = JSON.parse(fileContents);
+  } catch (e) {
+    parsedFiles = { 'code.txt': fileContents };
   }
 
-  return result; // Returns { passed: boolean, feedback: string }
+  // Heuristic to find the "main" code file based on supported extensions
+  const mainFile = Object.keys(parsedFiles).find(f => 
+    f.endsWith('.js') || f.endsWith('.jsx') || f.endsWith('.ts') || f.endsWith('.tsx') || 
+    f.endsWith('.py') || f.endsWith('.java') || f.endsWith('.cpp') || f.endsWith('.c') || 
+    f.endsWith('.go') || f.endsWith('.rs') || f.endsWith('.vue') || f.endsWith('.svelte')
+  ) || Object.keys(parsedFiles)[0];
+
+  const code = parsedFiles[mainFile];
+  const extension = mainFile.split('.').pop();
+  
+  let language = 'javascript';
+  let usePiston = true;
+
+  // Language Detection
+  switch (extension) {
+    case 'py': language = 'python'; break;
+    case 'ts': language = 'typescript'; break;
+    case 'java': language = 'java'; break;
+    case 'cpp': language = 'c++'; break;
+    case 'c': language = 'c'; break;
+    case 'go': language = 'go'; break;
+    case 'rs': language = 'rust'; break;
+    case 'vue': language = 'vue'; usePiston = false; break;
+    case 'svelte': language = 'svelte'; usePiston = false; break;
+    case 'tsx': language = 'typescript'; break; // Checked for React below
+    case 'jsx': language = 'javascript'; break; // Checked for React below
+  }
+
+  // Framework Detection (Frontend -> AI Verification)
+  const contentStr = (code || '').toLowerCase();
+  const hasJSX = /<[a-z]+/.test(code || '') || /className=/.test(code || '') || /return\s*\(\s*<[/a-z]+/.test(contentStr);
+  const hasESM = /export\s+default|export\s+const|import\s+.*from/.test(code || '');
+
+  if (['javascript', 'typescript'].includes(language) || extension === 'tsx' || extension === 'jsx') {
+     if (
+        contentStr.includes('react') || 
+        contentStr.includes('next') || 
+        extension === 'tsx' || 
+        extension === 'jsx' ||
+        hasJSX
+     ) {
+        language = 'react';
+        usePiston = false;
+     } else if (contentStr.includes('@angular')) {
+        language = 'angular';
+        usePiston = false;
+     } else if (hasESM && usePiston) {
+        // It's backend JS but uses ES Modules (import/export). 
+        // Switch to TypeScript runtime on Piston to handle this gracefully without syntax errors.
+        language = 'typescript';
+     }
+  }
+
+  console.log(`[submitChallenge] Detected: ${language} (File: ${mainFile}), Execution Mode: ${usePiston ? 'Piston (RCE)' : 'AI Static Analysis'}`);
+
+  if (!usePiston) {
+    // --- AI Static Analysis (Frontend Frameworks) ---
+    const prompt = `
+      You are a Senior Frontend Engineer and Code Reviewer.
+      The user has submitted a solution in **${language.toUpperCase()}**.
+      Since this is a UI/Frontend task, verify the logic, component structure, and syntax statically.
+
+      **Criteria to Verify:**
+      ${lessonCriteria}
+
+      **User Code:**
+      ${JSON.stringify(parsedFiles, null, 2)}
+
+      **Instructions:**
+      - Check if the code meets the functional requirements.
+      - Check for correct syntax and framework-specific best practices (React Hooks, Vue Directives, etc.).
+      - If it looks correct and functional, mark as PASSED.
+      - If there are logical errors, mark as FAILED and explain why.
+    `;
+
+    const { object: result } = await generateObject({
+      model: google('gemini-2.0-flash'),
+      schema: challengeResponseSchema,
+      prompt: prompt,
+    });
+
+    if (result.passed) {
+      await toggleLessonCompletion(projectId, moduleIndex, lessonIndex, true);
+    }
+    return result;
+  }
+
+  // --- Piston Execution (Backend / Algorithmic) ---
+  
+  // 2. Generate Test Suite via Gemini
+  const testGenPrompt = `
+    You are a Senior QA Engineer.
+    Generate an EXECUTABLE test script to verify if the user's code meets the criteria.
+
+    **Language:** ${language}
+    **User Code:**
+    ${code}
+    
+    **Criteria to Verify:**
+    ${lessonCriteria}
+
+    **Instructions:**
+    - **Goal:** Create a script that compiles/runs and prints "SUCCESS" if valid, or throws error/prints FAIL.
+    - **Javascript/Python:** Return ONLY the test code (assertions). It will be appended.
+    - **Java/C++/Go/Rust (Compiled):**
+      - You must return the **FULL COMPLETE FILE** (User code + Test Main Function wrapped together).
+      - **Java:** Class MUST be named \`Main\`.
+      - **C++:** Must have \`int main()\`.
+      - **Go:** Must be package main.
+    - **Do NOT** use Markdown formatting (backticks). Return raw code only.
+  `;
+
+  const { object: testSuite } = await generateObject({
+    model: google('gemini-2.0-flash'),
+    schema: z.object({
+      testCode: z.string().describe('The executable test code (or full file for compiled langs).'),
+    }),
+    prompt: testGenPrompt,
+  });
+
+  // For compiled languages, we replace the code with the full test suite (which includes the user code).
+  // For interpreted (JS/Py), we append.
+  let finalCodeToRun = code;
+  let finalTestsToAppend = testSuite.testCode;
+
+  if (['java', 'c++', 'c', 'go', 'rust'].includes(language)) {
+    finalCodeToRun = testSuite.testCode; // The AI provided the full file
+    finalTestsToAppend = ''; // Nothing to append
+  }
+
+  // 3. Execute on Piston
+  let executionResult;
+  try {
+    executionResult = await executeCode(language, finalCodeToRun, finalTestsToAppend);
+    console.log(`[submitChallenge] Execution Result:`, executionResult);
+  } catch (e: any) {
+    console.error(`[submitChallenge] Execution failed:`, e);
+    return { passed: false, feedback: `System Error: Could not run code. ${e.message}` };
+  }
+
+  // 4. Analyze Results
+  const isSuccess = executionResult.exitCode === 0 && (executionResult.stdout.includes('SUCCESS') || !executionResult.stderr);
+  const output = executionResult.stdout + '\n' + executionResult.stderr;
+
+  if (isSuccess) {
+     await toggleLessonCompletion(projectId, moduleIndex, lessonIndex, true);
+     return { passed: true, feedback: "### Tests Passed! 🚀\n\nYour code passed all automated verification checks. Great job!" };
+  } else {
+    const analysisPrompt = `
+      The user's code failed the automated tests.
+      **Language:** ${language}
+      **Criteria:** ${lessonCriteria}
+      **Execution Output:**
+      ${output}
+
+      Explain to the user WHY it failed and how to fix it. Be helpful but concise.
+    `;
+    
+    const { object: analysis } = await generateObject({
+      model: google('gemini-2.0-flash'),
+      schema: z.object({ feedback: z.string() }),
+      prompt: analysisPrompt,
+    });
+
+    return { passed: false, feedback: analysis.feedback };
+  }
 }
 
 export async function generateLessonContent(projectId: number, moduleIndex: number, lessonIndex: number) {

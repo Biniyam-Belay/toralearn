@@ -235,8 +235,19 @@ const TEMPLATES = [
 ];
 
 const CodeEditor: React.FC<CodeEditorProps> = ({ files, projectId }) => {
-  const { lessonFiles } = useEditorContent() as any;
-  const effectiveFiles = files || lessonFiles || {};
+  const { getCurrentFileContents } = useEditorContent();
+  
+  // Recover user state from context if available (prevents reset on sidebar toggle)
+  let effectiveFiles = files || {};
+  const saved = getCurrentFileContents();
+  if (saved) {
+    try {
+      effectiveFiles = JSON.parse(saved);
+    } catch (e) {
+      console.error("Failed to restore editor state:", e);
+    }
+  }
+
   const { theme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
