@@ -81,3 +81,14 @@ export const activityLog = pgTable('activity_log', {
   metadata: jsonb('metadata'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
+
+export const lessonFeedback = pgTable('lesson_feedback', {
+  id: serial('id').primaryKey(),
+  projectId: integer('project_id').references(() => projects.id).notNull(),
+  moduleIndex: integer('module_index').notNull(),
+  lessonIndex: integer('lesson_index').notNull(),
+  userId: text('user_id').notNull(), // 'guest_user' for now
+  isPositive: boolean('is_positive').notNull(),
+  comment: text('comment'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});

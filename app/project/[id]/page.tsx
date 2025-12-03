@@ -12,6 +12,7 @@ import CheckCodeClientButton from '@/components/CheckCodeClientButton';
 import SkillTree from '@/components/SkillTree';
 import SplitPaneEditor from '@/components/SplitPaneEditor';
 import QuizLessonView from '@/components/QuizLessonView';
+import LessonFeedback from '@/components/LessonFeedback';
 
 export const dynamic = "force-dynamic";
 
@@ -172,6 +173,7 @@ export default async function ProjectPage({ params, searchParams }: ProjectPageP
                     initialCompleted={(lesson as any).completed || false}
                     nextLessonUrl={nextLessonUrl}
                   />
+                  <LessonFeedback projectId={projectId} moduleIndex={moduleIndex} lessonIndex={lessonIndex} />
                 </div>
               </article>
             </div>

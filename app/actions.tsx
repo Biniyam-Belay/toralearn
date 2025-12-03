@@ -6,12 +6,27 @@ import { generateObject } from 'ai';
 import { z } from 'zod';
 import Quiz from '@/components/gen-ui/Quiz';
 import { db } from '@/lib/db';
-import { projects, geminiCache, projectFiles, chatHistory, spacedRepetitionItems, activityLog } from '@/db/schema'; // Import chatHistory
+import { projects, geminiCache, projectFiles, chatHistory, spacedRepetitionItems, activityLog, lessonFeedback } from '@/db/schema'; // Import chatHistory
 import { eq, desc, lte } from 'drizzle-orm';
 import { Curriculum } from '@/lib/project-utils';
 import { getOrCreateCache } from '@/lib/gemini-cache'; // Import the caching function
 import { Markdown } from '@/components/Markdown';
 import { executeCode } from '@/lib/code-execution';
+
+// ... (existing code) ...
+
+export async function submitFeedback(projectId: number, moduleIndex: number, lessonIndex: number, isPositive: boolean, comment?: string) {
+  await db.insert(lessonFeedback).values({
+    projectId,
+    moduleIndex,
+    lessonIndex,
+    userId: 'guest_user', 
+    isPositive,
+    comment,
+  });
+  return { success: true };
+}
+
 
 // Define schemas for content generation
 const readingContentSchema = z.object({
