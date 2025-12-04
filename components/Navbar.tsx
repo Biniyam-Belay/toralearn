@@ -11,10 +11,12 @@ import { ThemeToggle } from './ThemeToggle';
 
 interface NavbarProps {
     user?: any;
+    profile?: any;
 }
 
-export default function Navbar({ user: initialUser }: NavbarProps) {
+export default function Navbar({ user: initialUser, profile }: NavbarProps) {
     const [user, setUser] = useState(initialUser);
+    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const pathname = usePathname();
 
     useEffect(() => {
@@ -36,6 +38,11 @@ export default function Navbar({ user: initialUser }: NavbarProps) {
         { name: 'Leaderboard', href: '/leaderboard', show: !!user },
         { name: 'Pricing', href: '/pricing', show: !!user },
     ];
+
+    // Use profile data if available, otherwise fallback to auth metadata
+    const displayName = profile?.name || user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'User';
+    const avatarUrl = profile?.avatarUrl || user?.user_metadata?.avatar_url;
+    const username = profile?.username;
 
     return (
         <nav className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-md border-b border-border">
@@ -78,23 +85,66 @@ export default function Navbar({ user: initialUser }: NavbarProps) {
                         </a>
 
                         {user ? (
-                            <div className="flex items-center gap-4">
-                                <form action={signout}>
-                                    <button
-                                        type="submit"
-                                        className="text-xs font-medium text-muted-foreground hover:text-destructive transition-colors"
-                                        title="Sign Out"
-                                    >
-                                        Sign Out
-                                    </button>
-                                </form>
-                                <div className="h-8 w-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold cursor-default overflow-hidden">
-                                    {user.user_metadata?.avatar_url ? (
-                                        <img src={user.user_metadata.avatar_url} alt={user.user_metadata.full_name || 'User'} className="w-full h-full object-cover" />
-                                    ) : (
-                                        (user.user_metadata?.full_name?.[0] || user.email?.[0] || 'U').toUpperCase()
-                                    )}
-                                </div>
+                            <div className="relative">
+                                <button
+                                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                                    className="flex items-center gap-2 focus:outline-none"
+                                >
+                                    <div className="h-8 w-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold cursor-pointer overflow-hidden ring-2 ring-transparent hover:ring-primary/20 transition-all">
+                                        {avatarUrl ? (
+                                            <img src={avatarUrl} alt={displayName} className="w-full h-full object-cover" />
+                                        ) : (
+                                            displayName[0].toUpperCase()
+                                        )}
+                                    </div>
+                                </button>
+
+                                {isDropdownOpen && (
+                                    <>
+                                        <div
+                                            className="fixed inset-0 z-40"
+                                            onClick={() => setIsDropdownOpen(false)}
+                                        />
+                                        <div className="absolute right-0 mt-2 w-56 rounded-xl border border-border bg-popover p-2 text-popover-foreground shadow-xl z-50 animate-in fade-in zoom-in-95 duration-200">
+                                            <div className="px-2 py-1.5 text-sm font-semibold border-b border-border mb-1">
+                                                {displayName}
+                                                <div className="text-xs font-normal text-muted-foreground truncate">
+                                                    {user.email}
+                                                </div>
+                                            </div>
+
+                                            {username && (
+                                                <Link
+                                                    href={`/u/${username}`}
+                                                    className="block px-2 py-1.5 text-sm rounded-md hover:bg-accent hover:text-accent-foreground transition-colors"
+                                                    onClick={() => setIsDropdownOpen(false)}
+                                                >
+                                                    Profile
+                                                </Link>
+                                            )}
+
+                                            <Link
+                                                href="/settings/profile"
+                                                className="block px-2 py-1.5 text-sm rounded-md hover:bg-accent hover:text-accent-foreground transition-colors"
+                                                onClick={() => setIsDropdownOpen(false)}
+                                            >
+                                                Settings
+                                            </Link>
+
+                                            <div className="h-px bg-border my-1" />
+
+                                            <form action={signout}>
+                                                <button
+                                                    type="submit"
+                                                    className="w-full text-left px-2 py-1.5 text-sm text-destructive hover:bg-destructive/10 rounded-md transition-colors flex items-center gap-2"
+                                                >
+                                                    <LogOut size={14} />
+                                                    Sign Out
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </>
+                                )}
                             </div>
                         ) : (
                             <div className="flex items-center gap-4">

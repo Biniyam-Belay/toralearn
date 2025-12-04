@@ -1,4 +1,4 @@
-import { pgTable, serial, text, timestamp, jsonb, boolean, integer, foreignKey, unique } from 'drizzle-orm/pg-core';
+import { pgTable, serial, text, timestamp, integer, boolean, jsonb, foreignKey, unique } from 'drizzle-orm/pg-core';
 
 export const users = pgTable('users', {
   id: serial('id').primaryKey(),
@@ -13,6 +13,12 @@ export const users = pgTable('users', {
   stripeCurrentPeriodEnd: timestamp('stripe_current_period_end'),
   xp: integer('xp').default(0).notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
+  // Profile fields
+  username: text('username').unique(),
+  bio: text('bio'),
+  website: text('website'),
+  twitterHandle: text('twitter_handle'),
+  githubHandle: text('github_handle'),
 });
 
 export const comments = pgTable('comments', {
@@ -20,10 +26,14 @@ export const comments = pgTable('comments', {
   projectId: integer('project_id').references(() => projects.id).notNull(),
   moduleIndex: integer('module_index').notNull(),
   lessonIndex: integer('lesson_index').notNull(),
-  userId: text('user_id').notNull(),
+  userId: text('user_id').notNull(), // Clerk ID
   content: text('content').notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
+
+
+
+
 
 export const projects = pgTable('projects', {
   id: serial('id').primaryKey(),

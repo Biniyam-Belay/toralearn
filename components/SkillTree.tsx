@@ -14,9 +14,10 @@ import ReactFlow, {
     MarkerType,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
-import { Lock, CheckCircle, PlayCircle, Star } from 'lucide-react';
+import { Lock, CheckCircle, PlayCircle, Star, Video as VideoIcon, Code2 as CodeIcon, CircleHelp as HelpCircleIcon } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useTheme } from 'next-themes';
+import { ModuleVideoManager } from './project/ModuleVideoManager';
 
 // --- Types ---
 interface Lesson {
@@ -39,11 +40,13 @@ interface SkillTreeProps {
     completedModules: number[]; // Indices of completed modules
     currentModuleIndex: number;
     onModuleClick?: (index: number) => void;
+    projectId: number;
+    isOwner: boolean;
 }
 
 // --- Custom Node Component ---
 const SkillNode = ({ data }: NodeProps) => {
-    const { title, status, lessonCount, description } = data;
+    const { title, status, lessonCount, description, projectId, moduleIndex, isOwner, lessons } = data;
 
     const isLocked = status === 'locked';
     const isCompleted = status === 'completed';
@@ -58,10 +61,19 @@ const SkillNode = ({ data }: NodeProps) => {
                     ? 'bg-green-500/10 border-green-500 shadow-[0_0_20px_rgba(16,185,129,0.2)]'
                     : 'bg-card border-primary shadow-[0_0_30px_rgba(var(--primary),0.3)] scale-105'
             }
+            }
     `}>
+            {isOwner && (
+                <ModuleVideoManager
+                    projectId={projectId}
+                    moduleIndex={moduleIndex}
+                    moduleTitle={title}
+                    lessons={lessons}
+                />
+            )}
             {/* Handles for connections */}
-            <Handle type="target" position={Position.Top} className="!bg-border !w-3 !h-3" />
-            <Handle type="source" position={Position.Bottom} className="!bg-border !w-3 !h-3" />
+            <Handle type="target" position={Position.Left} className="!bg-border !w-3 !h-3" />
+            <Handle type="source" position={Position.Right} className="!bg-border !w-3 !h-3" />
 
             <div className="flex items-start justify-between mb-2">
                 <div className={`
@@ -85,9 +97,24 @@ const SkillNode = ({ data }: NodeProps) => {
             <h3 className={`font-bold text-sm mb-1 ${isLocked ? 'text-muted-foreground' : 'text-card-foreground'}`}>
                 {title}
             </h3>
-            <p className="text-xs text-muted-foreground line-clamp-2 mb-3">
-                {description}
-            </p>
+            <div className="space-y-2 mb-3">
+                {lessons.map((lesson: any, idx: number) => (
+                    <div key={idx} className="flex items-center gap-2 text-xs p-1.5 rounded bg-muted/50 border border-border/50">
+                        <div className={`
+                            w-5 h-5 flex items-center justify-center rounded-full text-[10px] font-bold
+                            ${lesson.completed ? 'bg-green-500 text-white' : 'bg-muted-foreground/20 text-muted-foreground'}
+                        `}>
+                            {lesson.completed ? <CheckCircle size={12} /> : (idx + 1)}
+                        </div>
+                        <span className={`flex-1 truncate ${lesson.completed ? 'text-muted-foreground line-through' : 'text-foreground'}`}>
+                            {lesson.title}
+                        </span>
+                        {lesson.type === 'reading' && <VideoIcon size={12} className="text-blue-500" />}
+                        {lesson.type === 'coding' && <CodeIcon size={12} className="text-orange-500" />}
+                        {lesson.type === 'quiz' && <HelpCircleIcon size={12} className="text-purple-500" />}
+                    </div>
+                ))}
+            </div>
 
             <div className="flex items-center gap-2 text-[10px] font-medium text-muted-foreground bg-muted/30 px-2 py-1 rounded-full w-fit">
                 <span>{lessonCount} Lessons</span>
@@ -105,7 +132,9 @@ const SkillTree: React.FC<SkillTreeProps> = ({
     curriculum,
     completedModules = [],
     currentModuleIndex = 0,
-    onModuleClick
+    onModuleClick,
+    projectId,
+    isOwner
 }) => {
     const { theme } = useTheme();
     const [mounted, setMounted] = useState(false);
@@ -116,28 +145,32 @@ const SkillTree: React.FC<SkillTreeProps> = ({
     const { nodes, edges } = useMemo(() => {
         const newNodes: Node[] = [];
         const newEdges: Edge[] = [];
-        const xPos = 250; // Center X
-        const yGap = 200; // Vertical gap between nodes
+        const centerY = 300; // Center Y
+        const xGap = 350; // Horizontal gap
+        const yOffset = 100; // Vertical zigzag offset
 
         curriculum.modules.forEach((mod, index) => {
             let status = 'locked';
             if (completedModules.includes(index)) status = 'completed';
             if (index === currentModuleIndex) status = 'active';
-            // If previous is completed, this one is unlocked (or active)
-            if (index > 0 && completedModules.includes(index - 1) && status === 'locked') {
-                // This logic might need refinement based on exact app state, 
-                // but 'currentModuleIndex' usually handles the 'active' one.
-            }
+
+            // Horizontal Zigzag: X increases, Y alternates
+            const xPos = index * xGap + 50;
+            const yPos = index % 2 === 0 ? centerY - yOffset : centerY + yOffset;
 
             newNodes.push({
                 id: `module-${index}`,
                 type: 'skill',
-                position: { x: xPos, y: index * yGap + 50 },
+                position: { x: xPos, y: yPos },
                 data: {
                     title: mod.title,
-                    description: mod.lessons[0]?.description || "Master this module to unlock the next.", // Use first lesson desc as placeholder
+                    description: mod.lessons[0]?.description || "Master this module to unlock the next.",
                     lessonCount: mod.lessons.length,
                     status: status,
+                    projectId: projectId,
+                    moduleIndex: index,
+                    isOwner: isOwner,
+                    lessons: mod.lessons,
                 },
             });
 
@@ -148,15 +181,15 @@ const SkillTree: React.FC<SkillTreeProps> = ({
                 // #10b981 is emerald-500. #cbd5e1 is slate-300.
                 // Dark mode slate-300 might be too bright for inactive? No, it's fine.
                 // Ideally we check theme here too, but useMemo dependency on theme might cause re-renders.
-                
+
                 newEdges.push({
                     id: `e-${index - 1}-${index}`,
                     source: `module-${index - 1}`,
                     target: `module-${index}`,
                     animated: isPathActive,
-                    style: { 
-                        stroke: isPathActive ? '#10b981' : (mounted && theme === 'dark' ? '#334155' : '#cbd5e1'), 
-                        strokeWidth: 2 
+                    style: {
+                        stroke: isPathActive ? '#10b981' : (mounted && theme === 'dark' ? '#334155' : '#cbd5e1'),
+                        strokeWidth: 2
                     },
                     markerEnd: {
                         type: MarkerType.ArrowClosed,
@@ -167,7 +200,7 @@ const SkillTree: React.FC<SkillTreeProps> = ({
         });
 
         return { nodes: newNodes, edges: newEdges };
-    }, [curriculum, completedModules, currentModuleIndex, theme, mounted]);
+    }, [curriculum, completedModules, currentModuleIndex, theme, mounted, projectId, isOwner]);
 
     const [nodesState, , onNodesChange] = useNodesState(nodes);
     const [edgesState, , onEdgesChange] = useEdgesState(edges);
@@ -176,7 +209,7 @@ const SkillTree: React.FC<SkillTreeProps> = ({
     const dotColor = mounted && theme === 'dark' ? '#1e293b' : '#e2e8f0'; // slate-800 vs slate-200
 
     return (
-        <div className="w-full h-[600px] bg-background rounded-xl border border-border overflow-hidden">
+        <div className="w-full h-full flex-1 bg-background rounded-xl border border-border overflow-hidden">
             <ReactFlow
                 nodes={nodes}
                 edges={edges}

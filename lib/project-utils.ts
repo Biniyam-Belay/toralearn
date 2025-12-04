@@ -10,6 +10,7 @@ export interface Lesson {
   files?: { [key: string]: string }; // For coding
   questions?: { question: string; options: string[]; answer: string }[]; // For quiz
   completed?: boolean;
+  videoUrl?: string;
 }
 
 export interface Module {

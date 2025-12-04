@@ -13,10 +13,10 @@ import SkillTree from '@/components/SkillTree';
 import SplitPaneEditor from '@/components/SplitPaneEditor';
 import QuizLessonView from '@/components/QuizLessonView';
 import LessonFeedback from '@/components/LessonFeedback';
-import { getComments } from '@/app/actions/community';
-import { CommentSection } from '@/components/community/comment-section';
 import { PublishButton } from '@/components/project/PublishButton';
 import { createClient } from '@/lib/supabase/server';
+import VideoPlayer from '@/components/VideoPlayer';
+import { EditLessonModal } from '@/components/project/EditLessonModal';
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +29,10 @@ interface ProjectPageProps {
 export default async function ProjectPage({ params, searchParams }: ProjectPageProps) {
   const { id } = await params;
   const { module: moduleIndexStr, lesson: lessonIndexStr, view: viewStr } = await searchParams;
+
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const currentUserId = user ? user.id : 'Guest';
 
   const projectId = parseInt(id);
   if (isNaN(projectId)) {
@@ -90,6 +94,8 @@ export default async function ProjectPage({ params, searchParams }: ProjectPageP
           curriculum={curriculum}
           completedModules={completedModules}
           currentModuleIndex={moduleIndex}
+          projectId={projectId}
+          isOwner={project.userId === currentUserId}
         />
       </div>
     );
@@ -172,11 +178,9 @@ func main() {
 
   const initialFiles = (lesson.files && Object.keys(lesson.files).length > 0) ? lesson.files : defaultFiles;
 
-  const comments = await getComments(projectId, moduleIndex, lessonIndex);
 
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  const currentUserId = user ? user.id : 'Guest';
+
+
 
   return (
     <div className="flex-1 flex flex-col min-h-full text-foreground bg-background">
@@ -195,11 +199,29 @@ func main() {
                   <span>/</span>
                   <span>Lesson {lessonIndex + 1}</span>
                 </div>
-                <h1 className="text-4xl sm:text-5xl font-medium text-foreground tracking-tight leading-[1.1] mb-8">
-                  {lesson.title}
-                </h1>
+                <div className="flex items-center justify-between mb-8">
+                  <h1 className="text-4xl sm:text-5xl font-medium text-foreground tracking-tight leading-[1.1]">
+                    {lesson.title}
+                  </h1>
+                  {project.userId === currentUserId && (
+                    <EditLessonModal
+                      projectId={projectId}
+                      moduleIndex={moduleIndex}
+                      lessonIndex={lessonIndex}
+                      initialVideoUrl={lesson.videoUrl}
+                      lessonType={lesson.type}
+                    />
+                  )}
+                </div>
                 <div className="h-px w-full bg-border" />
               </header>
+
+              {/* Video Player */}
+              {lesson.videoUrl && (
+                <div className="mb-8">
+                  <VideoPlayer url={lesson.videoUrl} key={lesson.videoUrl} />
+                </div>
+              )}
 
               {/* Content */}
               <div className="prose prose-lg dark:prose-invert max-w-none 
@@ -227,15 +249,6 @@ func main() {
                   nextLessonUrl={nextLessonUrl}
                 />
                 <LessonFeedback projectId={projectId} moduleIndex={moduleIndex} lessonIndex={lessonIndex} />
-                <div className="w-full">
-                  <CommentSection
-                    projectId={projectId}
-                    moduleIndex={moduleIndex}
-                    lessonIndex={lessonIndex}
-                    initialComments={comments as any} // Type casting for now
-                    currentUserId={currentUserId}
-                  />
-                </div>
               </div>
             </article>
           </div>

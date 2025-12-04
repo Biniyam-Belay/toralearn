@@ -1,4 +1,4 @@
-import { PistonResponse } from "@/types/piston"; // We'll define this type or just use any for now if lazy, but let's be safe
+// import { PistonResponse } from "@/types/piston"; 
 
 export async function executeCode(language: string, code: string, tests: string) {
   const PISTON_API = 'https://emkc.org/api/v2/piston/execute';

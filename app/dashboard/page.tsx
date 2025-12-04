@@ -7,12 +7,24 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { getUserStats } from "@/app/actions";
 import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
+import { users } from "@/db/schema";
+import { eq } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
 export default async function Dashboard() {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
+
+    // Fetch user profile from DB
+    let dbUser = null;
+    if (user) {
+        // @ts-ignore - Drizzle types
+        dbUser = await db.query.users.findFirst({
+            where: (users, { eq }) => eq(users.clerkId, user.id),
+        });
+    }
 
     const projects = await getProjects(user?.id);
     const stats = await getUserStats();
@@ -22,14 +34,15 @@ export default async function Dashboard() {
 
     const hour = new Date().getHours();
     const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
-    const displayName = user?.email?.split('@')[0] || "Learner";
+    // Use DB name, then DB username, then email part
+    const displayName = dbUser?.name || dbUser?.username || user?.email?.split('@')[0] || "Learner";
 
     // Prioritize enrolled projects for "Current Focus"
     const latestProject = enrolledProjects[0] || createdProjects[0];
 
     return (
         <div className="min-h-screen bg-background text-foreground font-sans selection:bg-primary selection:text-primary-foreground flex flex-col">
-            <Navbar user={user} />
+            <Navbar user={user} profile={dbUser} />
 
             <main className="flex-1 w-full max-w-5xl mx-auto px-6 py-16">
 
@@ -158,7 +171,7 @@ export default async function Dashboard() {
                                     <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider hidden sm:block">
                                         {project.createdAt ? new Date(project.createdAt).toLocaleDateString() : 'Recent'}
                                     </span>
-                                    <EditProjectModal projectId={project.id} initialName={project.name} initialNorthStar={project.northStar} />
+                                    <EditProjectModal projectId={project.id} initialName={project.name} initialNorthStar={project.northStar || ''} />
                                     <DeleteProjectButton projectId={project.id} projectName={project.name} isCloned={false} />
                                     <ArrowRight size={18} className="text-muted group-hover:text-primary group-hover:translate-x-1 transition-all" />
                                 </div>
