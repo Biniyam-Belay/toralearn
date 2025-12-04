@@ -19,6 +19,18 @@ export const users = pgTable('users', {
   website: text('website'),
   twitterHandle: text('twitter_handle'),
   githubHandle: text('github_handle'),
+  isVerified: boolean('is_verified').default(false).notNull(),
+});
+
+export const reports = pgTable('reports', {
+  id: serial('id').primaryKey(),
+  reporterId: text('reporter_id').notNull(), // Clerk ID
+  targetId: text('target_id').notNull(), // ID of the reported item (user ID, project ID, etc.)
+  targetType: text('target_type').notNull(), // 'user', 'project'
+  reason: text('reason').notNull(),
+  details: text('details'),
+  status: text('status').default('pending').notNull(), // 'pending', 'resolved', 'dismissed'
+  createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
 export const comments = pgTable('comments', {
