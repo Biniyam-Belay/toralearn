@@ -50,7 +50,7 @@ export default function Navbar({ user: initialUser, profile }: NavbarProps) {
                 <div className="flex h-20 items-center justify-between">
 
                     {/* Logo - Minimal Text */}
-                    <Link href="/" className="flex items-center gap-2 group">
+                    <Link href="/" className="flex items-center gap-2 group" aria-label="ToraLearn Home">
                         <span className="font-bold text-xl tracking-tight text-foreground">
                             ToraLearn
                         </span>
@@ -80,7 +80,7 @@ export default function Navbar({ user: initialUser, profile }: NavbarProps) {
                     {/* Right Side / User */}
                     <div className="flex items-center gap-6">
                         <ThemeToggle />
-                        <a href="https://github.com" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-foreground transition-colors hidden sm:block">
+                        <a href="https://github.com" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-foreground transition-colors hidden sm:block" aria-label="GitHub">
                             <Github size={18} />
                         </a>
 
@@ -89,6 +89,8 @@ export default function Navbar({ user: initialUser, profile }: NavbarProps) {
                                 <button
                                     onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                                     className="flex items-center gap-2 focus:outline-none"
+                                    aria-label="User menu"
+                                    aria-expanded={isDropdownOpen}
                                 >
                                     <div className="h-8 w-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold cursor-pointer overflow-hidden ring-2 ring-transparent hover:ring-primary/20 transition-all">
                                         {avatarUrl ? (

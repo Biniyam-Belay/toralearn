@@ -25,6 +25,7 @@ export function ThemeToggle() {
       onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
       className="p-2 text-muted-foreground transition-colors rounded-lg hover:bg-muted hover:text-foreground"
       title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+      aria-label={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
     >
       {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
       <span className="sr-only">Toggle theme</span>

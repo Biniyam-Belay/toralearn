@@ -54,8 +54,8 @@ export default function Footer() {
                         &copy; {new Date().getFullYear()} ToraLearn. All rights reserved.
                     </p>
                     <div className="flex items-center gap-6">
-                        <a href="#" className="text-muted-foreground hover:text-foreground transition-colors"><Github size={20} /></a>
-                        <a href="#" className="text-muted-foreground hover:text-foreground transition-colors"><Twitter size={20} /></a>
+                        <a href="#" className="text-muted-foreground hover:text-foreground transition-colors" aria-label="GitHub"><Github size={20} /></a>
+                        <a href="#" className="text-muted-foreground hover:text-foreground transition-colors" aria-label="Twitter"><Twitter size={20} /></a>
                     </div>
                 </div>
             </div>
