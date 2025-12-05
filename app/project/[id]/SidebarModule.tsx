@@ -16,28 +16,36 @@ export function SidebarModule({ module, moduleIndex, projectId, isActiveModule =
     const [isOpen, setIsOpen] = useState(isActiveModule || moduleIndex === 0);
 
     return (
-        <div className="mb-2">
+        <div className="relative pl-4">
+            {/* Vertical Timeline Line */}
+            <div className="absolute left-[29px] top-0 bottom-0 w-0.5 bg-white/5" />
+
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="w-full flex items-center justify-between px-3 py-2 text-left group"
+                className="relative w-full flex items-center gap-4 py-4 text-left group z-10"
             >
-                <div className="flex items-center gap-2 overflow-hidden">
-                    <div className={`
-            w-5 h-5 rounded-md flex items-center justify-center text-[9px] font-bold shrink-0 transition-colors
-            ${isOpen ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20' : 'bg-slate-100 text-slate-500 group-hover:bg-slate-200'}
-          `}>
-                        {moduleIndex + 1}
-                    </div>
+                {/* Module Node (Hexagon/Circle) */}
+                <div className={`
+                    w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 transition-all duration-300 z-10 border-2
+                    ${isOpen
+                        ? 'bg-[#0A0A0A] border-[#FF4D29] text-[#FF4D29] shadow-[0_0_15px_rgba(255,77,41,0.4)] scale-110'
+                        : 'bg-[#0A0A0A] border-white/10 text-gray-500 group-hover:border-white/30 group-hover:text-gray-300'}
+                `}>
+                    {moduleIndex + 1}
+                </div>
+
+                <div className="flex-1 min-w-0">
                     <h3 className={`
-            text-xs font-bold uppercase tracking-wider truncate transition-colors
-            ${isOpen ? 'text-slate-900' : 'text-slate-500 group-hover:text-slate-700'}
-          `}>
+                        text-sm font-bold uppercase tracking-wider truncate transition-colors
+                        ${isOpen ? 'text-white' : 'text-gray-500 group-hover:text-gray-300'}
+                    `}>
                         {module.title}
                     </h3>
                 </div>
+
                 <ChevronDown
-                    size={14}
-                    className={`text-slate-400 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}
+                    size={16}
+                    className={`text-gray-600 transition-transform duration-300 mr-2 ${isOpen ? 'rotate-180 text-[#FF4D29]' : 'group-hover:text-gray-400'}`}
                 />
             </button>
 
@@ -50,7 +58,10 @@ export function SidebarModule({ module, moduleIndex, projectId, isActiveModule =
                         transition={{ duration: 0.3, ease: [0.04, 0.62, 0.23, 0.98] }}
                         className="overflow-hidden"
                     >
-                        <div className="pl-2 pr-2 pb-2 space-y-0.5">
+                        <div className="pl-2.5 pb-4 space-y-0 relative">
+                            {/* Connector Line for Lessons */}
+                            <div className="absolute left-[19px] top-0 bottom-4 w-0.5 bg-gradient-to-b from-[#FF4D29]/50 to-transparent opacity-50" />
+
                             {module.lessons && Array.isArray(module.lessons) && module.lessons.map((lesson: any, lessonIndex: number) => {
                                 const isCompleted = lesson.completed;
                                 return (

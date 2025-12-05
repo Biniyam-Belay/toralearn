@@ -10,6 +10,7 @@ export async function getLeaderboard() {
         limit: 10,
         columns: {
             id: true,
+            clerkId: true,
             email: true, // We might want to mask this or use a username if available
             name: true,
             avatarUrl: true,

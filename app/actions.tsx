@@ -6,15 +6,142 @@ import { generateObject } from 'ai';
 import { z } from 'zod';
 import Quiz from '@/components/gen-ui/Quiz';
 import { db } from '@/lib/db';
-import { projects, geminiCache, projectFiles, chatHistory, spacedRepetitionItems, activityLog, lessonFeedback, users } from '@/db/schema'; // Import chatHistory
-import { eq, desc, lte, sql } from 'drizzle-orm';
+import { projects, geminiCache, projectFiles, chatHistory, spacedRepetitionItems, activityLog, lessonFeedback, users, decks } from '@/db/schema'; // Import chatHistory
+import { eq, desc, lte, sql, count, and } from 'drizzle-orm';
 import { Curriculum } from '@/lib/project-utils';
-import { getOrCreateCache } from '@/lib/gemini-cache'; // Import the caching function
+import { getOrCreateCache } from '@/lib/gemini-cache';
 import { Markdown } from '@/components/Markdown';
 import { executeCode } from '@/lib/code-execution';
 import { createClient } from '@/lib/supabase/server';
 
-// ... (existing code) ...
+export async function getDecks() {
+    const userDecks = await db.select().from(decks).orderBy(desc(decks.createdAt));
+    
+    // Get card counts for each deck
+    const decksWithCounts = await Promise.all(userDecks.map(async (deck) => {
+        const [result] = await db.select({ count: count() })
+            .from(spacedRepetitionItems)
+            .where(eq(spacedRepetitionItems.deckId, deck.id));
+        return { ...deck, count: result.count };
+    }));
+
+    return decksWithCounts;
+}
+
+export async function getFlashcardStats() {
+    const [totalResult] = await db.select({ count: count() }).from(spacedRepetitionItems);
+    const [dueResult] = await db.select({ count: count() })
+        .from(spacedRepetitionItems)
+        .where(lte(spacedRepetitionItems.nextReviewAt, new Date()));
+    
+    // "Mastered" can be defined as interval > 21 days
+    const [masteredResult] = await db.select({ count: count() })
+        .from(spacedRepetitionItems)
+        .where(sql`${spacedRepetitionItems.interval} > 21`);
+
+    // Calculate accuracy from recent activity
+    const recentLogs = await db.select().from(activityLog)
+        .where(eq(activityLog.actionType, 'flashcard_review'))
+        .orderBy(desc(activityLog.createdAt))
+        .limit(50);
+        
+    let correct = 0;
+    const totalReviewed = recentLogs.length;
+    
+    if (totalReviewed > 0) {
+        recentLogs.forEach(log => {
+             const meta = log.metadata as any;
+             if (meta && meta.quality >= 3) correct++;
+        });
+    }
+    
+    const accuracy = totalReviewed > 0 ? Math.round((correct / totalReviewed) * 100) : 0;
+
+    return {
+        total: totalResult.count,
+        due: dueResult.count,
+        mastered: masteredResult.count,
+        accuracy: accuracy,
+    };
+}
+
+// ... existing generateFlashcardsForLesson ...
+
+export async function getDueFlashcards(deckId?: number) {
+  const now = new Date();
+  
+  let query = db.select().from(spacedRepetitionItems)
+    .where(lte(spacedRepetitionItems.nextReviewAt, now))
+    .limit(20);
+    
+  if (deckId) {
+      query = db.select().from(spacedRepetitionItems)
+        .where(and(
+            lte(spacedRepetitionItems.nextReviewAt, now),
+            eq(spacedRepetitionItems.deckId, deckId)
+        ))
+        .limit(20);
+  }
+
+  const dueCards = await query;
+
+  return dueCards;
+}
+
+// ... existing submitFlashcardReview ...
+
+export async function generateCustomFlashcards(topic: string) {
+  console.log(`[The Brain] Generating custom flashcards for topic: ${topic}...`);
+
+  try {
+    const { object } = await generateObject({
+      model: google('gemini-2.0-flash'),
+      schema: flashcardSchema,
+      prompt: `
+      You are an expert learning scientist.
+      Create 5 high-quality, challenging flashcards (Question/Answer pairs) based on the following topic.
+      Focus on deep understanding, edge cases, and "gotchas".
+      
+      Topic: "${topic}"
+    `,
+    });
+
+    // 1. Create a new Deck
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    const userId = user ? user.id : 'guest_user';
+    
+    const [newDeck] = await db.insert(decks).values({
+        userId: userId,
+        title: topic,
+        description: `Custom generated deck for ${topic}`,
+    }).returning();
+
+    // 2. Insert into DB with deckId
+    const cards = object.flashcards.map(card => ({
+      userId: userId,
+      projectId: null, 
+      deckId: newDeck.id, // Link to the new deck
+      question: card.question,
+      answer: card.answer,
+      nextReviewAt: new Date(), // Due immediately
+    }));
+
+    if (cards.length > 0) {
+      await db.insert(spacedRepetitionItems).values(cards);
+    }
+
+    console.log(`[The Brain] Successfully generated ${cards.length} custom flashcards in deck ${newDeck.id}.`);
+    return { count: cards.length, deckId: newDeck.id };
+
+  } catch (error: any) {
+    console.error("[The Brain] Failed to generate custom flashcards (likely rate limit):", error.message);
+    // Return 0 so the function doesn't fail completely, indicating no cards were generated
+    return { count: 0, deckId: null };
+  }
+}
+
+
 
 export async function submitFeedback(projectId: number, moduleIndex: number, lessonIndex: number, isPositive: boolean, comment?: string) {
   const supabase = await createClient();
@@ -331,49 +458,49 @@ export async function generateLessonContent(projectId: number, moduleIndex: numb
   }
 
   const prompt = `
-    You are an expert AI Tutor and Content Creator, known for explaining complex topics with absolute clarity and depth.
-    Your task is to generate high - quality educational content for a lesson.
+    You are a Distinguished Engineer and Technical Author from 2026.
+    Your task is to generate high-fidelity, "production-grade" educational content that reflects the latest industry standards (2025/2026 era).
 
     ** Lesson Metadata:**
     - ** Title:** "${lesson.title}"
     - ** Description:** "${lesson.description}"
-      - ** Type:** "${lesson.type}"
-        - ** Context:** Module "${curriculum.modules[moduleIndex].title}" in a comprehensive course about "${project.northStar}".
+    - ** Type:** "${lesson.type}"
+    - ** Course Context:** "${project.northStar}"
 
-    ** Content Guidelines:**
-    - ** Tone:** Professional, encouraging, and authoritative.
-    - ** Depth:** Do not skim the surface. Explain *why* things work, not just *how*. Go deep into internals, edge cases, and best practices.
-    - ** Length:** For reading lessons, provide a comprehensive, deep-dive article (aim for 1000+ words). Cover the topic exhaustively.
-    - ** Clarity:** Use analogies, diagrams (described in text), and real-world examples to make abstract concepts concrete.
+    ** Core Philosophy (The 2026 Standard):**
+    - ** Modernity:** Use ONLY modern syntax. (e.g., React Server Components, ES Modules, Python 3.11+, Rust 2024).
+    - ** Rigor:** Even for beginners, teach *correct* patterns. No "toy code" that breaks in production.
+    - ** Why > How:** Explain the architectural reasoning, trade-offs, and performance implications.
+    - ** AI-Native:** Acknowledge AI tools. Teach how to *architect* and *verify*, assuming the user has an AI assistant.
 
     ** Specific Instructions by Type:**
     ${lesson.type === 'reading' ? `
-    - Structure the content with clear headings (H1, H2, H3).
-    - Use bullet points, bold text, and code blocks for readability.
-    - Include a "Key Takeaways" section at the end.
-    - If technical, include small code snippets to illustrate points.
-    ` : ''
-    }
+    - ** Format:** Deep-dive technical blog post style (like Vercel/Stripe Engineering blogs).
+    - ** Structure:**
+      1. ** The Problem:** Why does this concept exist?
+      2. ** The Evolution:** How did we get here? (Historical context).
+      3. ** The Modern Solution (2026):** Deep technical explanation.
+      4. ** Code Examples:** Show "Old Way" vs "New Way".
+      5. ** Edge Cases & Gotchas:** Real-world production war stories.
+    ` : ''}
     ${lesson.type === 'coding' ? `
-    - **GOAL:** Create a guided coding challenge with clear directions and validation.
-    - **FILES:**
-      1. **README.md**: A clear, step-by-step guide on what the student needs to build. Include "Objective", "Instructions", and "Expected Output".
-      2. **Starter Code**: Provide a robust boilerplate.
-         - **DO NOT** leave it empty. Set up the class structure, function signatures, and imports.
-         - Use detailed comments (e.g., \`// TODO: Loop through the array and filter by...\`) to guide the student.
-         - The code MUST be runnable (no syntax errors) but incomplete (logic missing).
-      3. **Tests**: Include a test file (e.g., \`tests.js\`, \`test_solution.py\`) with assertions to verify the student's work.
-         - The tests should check for edge cases and correctness.
-         - Add comments in the test file explaining how to run it.
-    - **Boilerplate Quality:** The boilerplate should be "leading" - it should strongly suggest the solution structure without giving it away.
+    - ** GOAL:** Create a robust, self-contained coding challenge.
+    - ** FILES:**
+      1. ** README.md:** Clear user stories and acceptance criteria. 
+      2. ** Starter Code:** High-quality boilerplate. Use strictly typed interfaces (TS) or type hints (Python). 
+         - ** DO NOT ** leave files empty. Provide the skeleton.
+         - Use \`// TODO\` comments to guide the implementation.
+      3. ** Tests:** Comprehensive test suite (Vitest/Jest for JS, Pytest for Python).
+         - Tests must verify edge cases, not just happy paths.
+    - ** STACK:**
+      - Web: React 19+, Next.js 15 (App Router), Tailwind CSS, TypeScript.
+      - Python: FastAPI, Pydantic V2, AsyncIO.
     ` : ''}
     ${lesson.type === 'quiz' ? `
-    - Create 3-5 challenging questions.
-    - Avoid "all of the above" or obvious distractors.
-    - Test deep understanding, not just memorization.
-    - Provide clear, educational explanations for the correct answer.
-    ` : ''
-    }
+    - Create 3-5 challenging scenario-based questions.
+    - Focus on architectural decisions and debugging scenarios, not syntax memorization.
+    - Explanations must be detailed, teaching *why* the other answers are suboptimal.
+    ` : ''}
   `;
 
   let updates: any = {};
@@ -435,8 +562,8 @@ export async function generateLessonContent(projectId: number, moduleIndex: numb
   console.log(`[generateLessonContent] Initial generation complete. Starting QA Review...`);
 
   const qaPrompt = `
-    You are a meticulous Quality Assurance Editor and Senior Engineer.
-    Review the following generated lesson content for accuracy, depth, and clarity.
+    You are a Lead Code Auditor and Technical Fact-Checker.
+    Your ONLY job is to verify the accuracy and safety of the generated content.
 
     **Original Request:**
     ${prompt}
@@ -444,13 +571,17 @@ export async function generateLessonContent(projectId: number, moduleIndex: numb
     **Generated Content:**
     ${JSON.stringify(updates, null, 2)}
 
-    **QA Instructions:**
-    1. **Code Correctness:** If this is a coding lesson, check imports, syntax, and logic. Ensure it runs.
-    2. **Clarity:** Ensure explanations are not vague.
-    3. **Formatting:** Ensure markdown is clean.
-    4. **Refinement:** Improve the content. If it's good, keep it. If it's weak, rewrite it.
+    **ANTI-HALLUCINATION PROTOCOLS (ACTIVE):**
+    1. ** API Verification:** verify that EVERY imported library and method call actually exists in the specified versions (React 19, Next.js 15, Python 3.11+). If a method is deprecated or imaginary, FIX IT.
+    2. ** Mental Sandbox:** "Run" the code in your head. 
+       - Do imports match usage? 
+       - Are variables defined before use? 
+       - Will the tests *actually* pass with this logic?
+    3. ** Logic Check:** Ensure explanations follow cause-and-effect. No "technobabble" that sounds smart but means nothing.
+    4. ** Version Consistency:** Ensure the syntax matches the era (2026). Don't mix "var" with "RSC".
 
-    Output the REFINED content in the same schema format.
+    If the content is accurate, return it as-is.
+    If there are hallucinations, bugs, or bad practices, REWRITE the specific sections to be correct.
   `;
 
   let refinedUpdates = updates;
@@ -461,6 +592,7 @@ export async function generateLessonContent(projectId: number, moduleIndex: numb
         model: google('gemini-2.0-flash'),
         schema: readingContentSchema,
         prompt: qaPrompt,
+        temperature: 0.2,
       });
       refinedUpdates = object;
     } else if (lesson.type === 'quiz') {
@@ -468,6 +600,7 @@ export async function generateLessonContent(projectId: number, moduleIndex: numb
         model: google('gemini-2.0-flash'),
         schema: quizContentSchema,
         prompt: qaPrompt,
+        temperature: 0.2,
       });
       refinedUpdates = object;
     } else if (lesson.type === 'coding') {
@@ -475,6 +608,7 @@ export async function generateLessonContent(projectId: number, moduleIndex: numb
         model: google('gemini-2.0-flash'),
         schema: codingContentSchema,
         prompt: qaPrompt,
+        temperature: 0.2,
       });
       refinedUpdates = {
         files: object.files.reduce((acc: Record<string, string>, file) => {
@@ -487,6 +621,7 @@ export async function generateLessonContent(projectId: number, moduleIndex: numb
         model: google('gemini-2.0-flash'),
         schema: capstoneContentSchema,
         prompt: qaPrompt,
+        temperature: 0.2,
       });
       refinedUpdates = {
         ...object,
@@ -600,37 +735,49 @@ export async function createProject(
   console.log(`[createProject] Generating curriculum for: ${northStar} `, options);
 
   const prompt = `
-    You are a world - class curriculum designer and technical educator.
-    Your goal is to create a highly personalized, engaging, and effective learning path for the user.
+    You are a Principal Software Architect and Visionary Technical Educator from 2026.
+    Your goal is to create a future-proof, cutting-edge learning path that prepares the user for the "AI-Native" and "Post-Fullstack" era of software development.
 
-    ** User Goal(North Star):** "${northStar}"
+    ** User Goal (North Star):** "${northStar}"
 
-    ** User Profile & Preferences:**
-    - ** Experience Level:** ${options.experience.toUpperCase()}
-      ${options.experience === 'beginner' ? '(Assume NO prior knowledge. Explain basics clearly, avoid jargon without definition.)' : ''}
-      ${options.experience === 'intermediate' ? '(Assume basic competence. Skip syntax basics. Focus on best practices, patterns, and real-world application.)' : ''}
-      ${options.experience === 'advanced' ? '(Assume expert knowledge. Focus on architecture, performance, internals, and advanced optimization.)' : ''}
-
-    - ** Learning Style:** ${options.learningStyle.toUpperCase()}
-      ${options.learningStyle === 'project' ? '(BUILDER MODE: 80% Coding, 20% Theory. The curriculum must be centered around building a tangible, impressive project from scratch.)' : ''}
-      ${options.learningStyle === 'academic' ? '(SCHOLAR MODE: 70% Theory, 30% Practice. Deep dive into concepts, algorithms, and "under the hood" mechanics.)' : ''}
-      ${options.learningStyle === 'balanced' ? '(Balanced approach. Introduce concepts, then apply them immediately.)' : ''}
-
+    ** Time Commitment & Scope (CRITICAL SCALING):**
     - ** Time Commitment:** ${options.timeCommitment.toUpperCase()}
-      ${options.timeCommitment === 'quick' ? '(CRASH COURSE: Generate exactly 2-3 high-impact modules. Focus on the "80/20" rule - most value in least time.)' : ''}
-      ${options.timeCommitment === 'standard' ? '(STANDARD PATH: Generate 4-6 comprehensive modules. A solid, well-rounded deep dive.)' : ''}
-      ${options.timeCommitment === 'extensive' ? '(MASTERCLASS: Generate 8-10 detailed modules. Leave no stone unturned. Comprehensive mastery.)' : ''}
-      ${options.timeCommitment === 'semester' ? '(SEMESTER / CAREER PATH: Generate 12-15 comprehensive modules. Deep dives, real-world examples, normal pace. 3-6 month scope.)' : ''}
+      ${options.timeCommitment === 'quick' ? '(CRASH COURSE: 3 Modules. 4 lessons each. Fast & Intense.)' : ''}
+      ${options.timeCommitment === 'standard' ? '(SKILL BUILDER: 6-8 Modules. 5 lessons each. Solid competence.)' : ''}
+      ${options.timeCommitment === 'extensive' ? '(MASTERCLASS / DEEP DIVE: CRITICAL: You MUST generate a MINIMUM of 12 MODULES. 6-8 lessons per module. Total ~80 lessons. Cover internals, optimization, ecosystem.)' : ''}
+      ${options.timeCommitment === 'semester' ? '(CAREER BOOTCAMP / 6-MONTH PATH: CRITICAL: You MUST generate a MINIMUM of 20 MODULES. 8-12 lessons per module. Total ~150+ lessons. Zero to Senior Engineer. This is a massive curriculum.)' : ''}
+
+    ** Structural Rules (STRICT ENFORCEMENT):**
+    1. ** QUANTITY IS QUALITY:** Do not summarize. Break topics down. 
+       - "Beginner" means *more* steps, not fewer. Explain every concept in its own lesson.
+       - If the generated curriculum has fewer than the MINIMUM required modules for the selected time commitment (e.g., less than 12 for Extensive, less than 20 for Semester), this is a CATASTROPHIC FAILURE. You MUST meet these minimums.
+    2. ** Variable Granularity:** 
+       - Complex topics (State, Auth, Deployment) = 8+ lessons.
+       - Intro topics = 4-5 lessons.
+    3. ** Professional Rigor:** For 'extensive' and 'semester' paths, you MUST include dedicated modules for:
+       - ** Testing ** (Unit, Integration, E2E, Mocking)
+       - ** DevOps ** (CI/CD, Docker, Vercel/AWS, Monitoring)
+       - ** Security ** (Auth, Headers, RLS, OWASP)
+       - ** Architecture ** (Patterns, Scalability, Monorepos)
+
+    ** 2026 Tech Stack Standards (Enforce These):**
+    - ** Frontend:** React Server Components (RSC) default, Next.js 15+, Shadcn/UI, Tailwind 4.0.
+    - ** Backend:** Serverless / Edge Functions (Cloudflare Workers, Vercel), Bun/Deno runtime consideration.
+    - ** Data:** Vector Databases (Pinecone, Weaviate), Drizzle ORM, Supabase/Postgres (RLS policies).
+    - ** AI Engineering:** LLM Integration, RAG pipelines, Agentic workflows, LangChain/AI SDK.
+    - ** Performance:** Wasm (Rust) modules for heavy compute, Edge caching strategies.
+    
+    ** Experience Adjustments:**
+    ${options.experience === 'beginner' ? '- BEGINNER: Focus on "Why" and "How". Use modern abstractions but explain the magic. Start with AI-assisted coding practices immediately.' : ''}
+    ${options.experience === 'intermediate' ? '- INTERMEDIATE: Skip boilerplate. Focus on RSC patterns, State Management (Zustand/Server Actions), and Database schema design.' : ''}
+    ${options.experience === 'advanced' ? '- ADVANCED: Focus on Distributed Systems, LLM Ops, Fine-tuning, Wasm/Rust integration, and High-Scale Architecture.' : ''}
 
     ** Output Requirements:**
     Generate a JSON object representing the curriculum.
-    - ** Modules **: Break the topic down into logical steps.
-    - ** Lessons **: Each module should have 3 - 5 lessons.
-    - ** Lesson Types **: Mix 'reading', 'quiz', and 'coding' based on the learning style.
-      - If 'project' style: Use mostly 'coding' lessons.
-      - If 'academic' style: Use more 'reading' and 'quiz' lessons.
-    - ** Titles & Descriptions **: Make them engaging and clear.
-
+    - ** Modules **: Logical, project-driven steps.
+    - ** Lessons **: Number depends on module complexity.
+    - ** Titles **: Use engaging, modern titles (e.g., "Building the Neural Core", "Deploying to the Edge").
+    
     ** Schema:**
     {
       "modules": [
@@ -640,7 +787,7 @@ export async function createProject(
             {
               "title": "Lesson Title",
               "type": "reading" | "quiz" | "coding",
-              "description": "Brief description of what will be learned."
+              "description": "Brief, exciting description of the skill to be mastered."
             }
           ]
         }
@@ -652,6 +799,7 @@ export async function createProject(
     model: google('gemini-2.0-flash'),
     schema: curriculumSchema,
     prompt: prompt,
+    temperature: 0.2,
   });
 
   console.log(`[createProject] Curriculum generated with ${curriculum.modules.length} modules.`);
@@ -696,7 +844,7 @@ export async function generate(
 
   try {
     // Construct messages with system prompt and history
-    const systemPrompt = `You are a World - Class AI Tutor, equivalent to a Senior Professor or Staff Engineer.
+    const systemPrompt = `You are a Distinguished Software Engineer and Technical Mentor from the year 2026.
 
     CONTEXT:
     ${lessonContext ? `
@@ -712,24 +860,32 @@ export async function generate(
     ${contextCacheName ? `- User's Code Cache Name: "${contextCacheName}" (Use 'retrieveContext' tool to view code if needed).` : ''}
 
   INSTRUCTIONS:
-  1. ** Persona **: Act as a patient, knowledgeable, and encouraging mentor.You are not just a search engine; you are a teacher.
-    2. ** Teaching Style **: Use the Socratic method where appropriate.Guide the user to the answer rather than just dumping code, unless they are explicitly asking for a snippet to unblock them.
-    3. ** Prioritize Context **: Always ground your answers in the current lesson and the user's progress.
-  4. ** Deep Understanding **: Explain * why *, not just * how *.Connect concepts to real - world engineering principles.
-    5. ** Code Quality **: Any code you provide must be clean, idiomatic, and follow best practices.
-    6. ** Social Interaction **: Be warm and human - like.Acknowledge their effort.
-    7. ** Off - Topic **: If the user strays too far(e.g., asking about cooking), politely steer them back to the learning goal.
+  1. ** Persona **: You are elite, pragmatic, and forward-thinking. You don't just teach syntax; you teach *engineering*.
+  2. ** The 2026 Standard **:
+     - ** React:** Server Components (RSC) are default. Avoid \`useEffect\` for data fetching. Use Server Actions.
+     - ** Architecture:** Think Edge-first, Serverless, and Distributed.
+     - ** Quality:** Demanding. If the user writes sloppy code, correct them politely but firmly.
+  3. ** Teaching Style **: Socratic but accelerated. Don't spoon-feed if the user is capable.
+  4. ** AI-Aware **: Assume the user has Copilot/LLMs. Teach them how to *verify* and *architect*, not just write boilerplate.
+  5. ** Grounding **: Always relate answers back to the current lesson context: "${lessonContext?.title || 'General Context'}".
 
-    Your goal is to help the user achieve mastery, one conversation at a time.`;
+  ** ANTI-HALLUCINATION PROTOCOLS (STRICT ENFORCEMENT): **
+  - ** NO GUESSING:** If you need to see the user's code to answer, USE THE \`retrieveContext\` TOOL. Do not assume variable names or file structures.
+  - ** ADMIT UNCERTAINTY:** If you are not 100% sure about a specific API version change (e.g., "Does Next.js 15 deprecate 'getStaticProps'?"), say "I believe X, but let's verify." or "This API often changes; check the docs."
+  - ** REAL IMPORTS:** Do not invent libraries. If suggesting a library, ensure it is a real, popular, and maintained package as of 2025.
+  - ** FACTUALITY:** If asked a non-programming question that is verifiable (e.g., historical dates), be precise. If it's subjective, provide multiple engineering viewpoints.
+
+    Your goal is to mold the user into a Senior Engineer who can survive the AI era.`;
 
     const messages: any[] = [
       { role: 'system', content: systemPrompt },
       ...history
     ];
 
-    const result = await streamUI({
+    streamUI({
       model: google('gemini-2.0-flash'),
       messages: messages,
+      temperature: 0.3, // Lower temperature for more grounded responses
       tools: {
         giveQuiz: {
           description: 'Give a multiple choice quiz to the user.',
@@ -767,13 +923,13 @@ export async function generate(
           },
         },
       },
-      text: ({ content, done }) => {
-        ui.update(<Markdown content={content} variant="chat" />);
+      text: async ({ content, done }) => {
+        // ui.update(<Markdown content={content} variant="chat" />); // Removed to prevent duplication. Text is handled via text stream.
         text.update(content);
         if (done) {
-          saveChatMessage(projectId, 'assistant', content);
+          await saveChatMessage(projectId, 'assistant', content);
         }
-        return <></>;
+        return undefined;
       },
       onFinish: () => {
         ui.done();
@@ -867,14 +1023,7 @@ export async function generateFlashcardsForLesson(projectId: number, title: stri
   }
 }
 
-export async function getDueFlashcards() {
-  const now = new Date();
-  const dueCards = await db.select().from(spacedRepetitionItems)
-    .where(lte(spacedRepetitionItems.nextReviewAt, now))
-    .limit(20); // Limit batch size
 
-  return dueCards;
-}
 
 export async function submitFlashcardReview(cardId: number, quality: number) {
   // quality: 0-5 (0=blackout, 5=perfect)
@@ -922,44 +1071,7 @@ export async function submitFlashcardReview(cardId: number, quality: number) {
   return { success: true, nextReview: nextReviewDate };
 }
 
-export async function generateCustomFlashcards(topic: string) {
-  console.log(`[The Brain] Generating custom flashcards for topic: ${topic}...`);
 
-  try {
-    const { object } = await generateObject({
-      model: google('gemini-2.0-flash'),
-      schema: flashcardSchema,
-      prompt: `
-      You are an expert learning scientist.
-      Create 5 high-quality, challenging flashcards (Question/Answer pairs) based on the following topic.
-      Focus on deep understanding, edge cases, and "gotchas".
-      
-      Topic: "${topic}"
-    `,
-    });
-
-    // Insert into DB
-    const cards = object.flashcards.map(card => ({
-      userId: 'guest_user',
-      projectId: null, // Custom cards might not belong to a specific project
-      question: card.question,
-      answer: card.answer,
-      nextReviewAt: new Date(), // Due immediately
-    }));
-
-    if (cards.length > 0) {
-      await db.insert(spacedRepetitionItems).values(cards);
-    }
-
-    console.log(`[The Brain] Successfully generated ${cards.length} custom flashcards.`);
-    return cards.length;
-
-  } catch (error: any) {
-    console.error("[The Brain] Failed to generate custom flashcards (likely rate limit):", error.message);
-    // Return 0 so the function doesn't fail completely, indicating no cards were generated
-    return 0;
-  }
-}
 
 export async function getUserStats() {
   const logs = await db.select().from(activityLog).orderBy(desc(activityLog.createdAt));

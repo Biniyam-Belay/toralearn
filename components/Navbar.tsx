@@ -3,11 +3,12 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { useEffect, useState } from 'react';
-import { Sparkles, Github, LogOut } from 'lucide-react';
-import clsx from 'clsx';
+import { useEffect, useState, useRef } from 'react';
+import { LogOut, Menu, X, ArrowUpRight } from 'lucide-react';
 import { signout } from '@/app/actions/auth';
 import { ThemeToggle } from './ThemeToggle';
+import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'framer-motion';
+import { cn } from '@/lib/utils';
 
 interface NavbarProps {
     user?: any;
@@ -17,6 +18,10 @@ interface NavbarProps {
 export default function Navbar({ user: initialUser, profile }: NavbarProps) {
     const [user, setUser] = useState(initialUser);
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+    const [hidden, setHidden] = useState(false);
+    const { scrollY } = useScroll();
+    const lastScrollY = useRef(0);
     const pathname = usePathname();
 
     useEffect(() => {
@@ -27,6 +32,16 @@ export default function Navbar({ user: initialUser, profile }: NavbarProps) {
             });
         }
     }, [initialUser]);
+
+    useMotionValueEvent(scrollY, "change", (latest) => {
+        const previous = lastScrollY.current;
+        if (latest > previous && latest > 150) {
+            setHidden(true);
+        } else {
+            setHidden(false);
+        }
+        lastScrollY.current = latest;
+    });
 
     const navItems = [
         { name: 'Features', href: '/#features', show: !user },
@@ -42,125 +57,114 @@ export default function Navbar({ user: initialUser, profile }: NavbarProps) {
     // Use profile data if available, otherwise fallback to auth metadata
     const displayName = profile?.name || user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'User';
     const avatarUrl = profile?.avatarUrl || user?.user_metadata?.avatar_url;
-    const username = profile?.username;
 
     return (
-        <nav className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-md border-b border-border">
-            <div className="mx-auto max-w-5xl px-6">
-                <div className="flex h-20 items-center justify-between">
+        <motion.nav
+            variants={{
+                visible: { y: 0 },
+                hidden: { y: "-100%" },
+            }}
+            animate={hidden ? "hidden" : "visible"}
+            transition={{ duration: 0.35, ease: "easeInOut" }}
+            className="fixed top-0 left-0 right-0 z-50 pt-6 pointer-events-none"
+        >
+            <div className="container mx-auto px-4 md:px-6 pointer-events-auto">
+                <div className="flex items-center justify-between h-14 bg-[#050505]/30 backdrop-blur-sm border-b border-white/5 px-6">
 
-                    {/* Logo - Minimal Text */}
+                    {/* Logo */}
                     <Link href="/" className="flex items-center gap-2 group" aria-label="ToraLearn Home">
-                        <span className="font-bold text-xl tracking-tight text-foreground">
+                        <div className="w-8 h-8 bg-[#FF4D29] rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <span className="text-white font-bold text-lg">T</span>
+                        </div>
+                        <span className="font-bold text-lg tracking-tight text-white hidden sm:block">
                             ToraLearn
                         </span>
                     </Link>
 
-                    {/* Desktop Nav - Clean Text Links */}
-                    <div className="hidden md:flex items-center gap-8">
-                        {navItems.filter(item => item.show).map((item) => {
-                            const isActive = pathname === item.href;
-                            return (
-                                <Link
-                                    key={item.name}
-                                    href={item.href}
-                                    className={clsx(
-                                        "text-sm font-medium transition-colors",
-                                        isActive
-                                            ? "text-foreground"
-                                            : "text-muted-foreground hover:text-foreground"
-                                    )}
-                                >
-                                    {item.name}
-                                </Link>
-                            );
-                        })}
+                    {/* Desktop Nav */}
+                    <div className="hidden md:flex items-center gap-1">
+                        {navItems.filter(item => item.show).map((item) => (
+                            <Link
+                                key={item.name}
+                                href={item.href}
+                                className={cn(
+                                    "px-4 py-2 text-sm font-medium rounded-full transition-all",
+                                    pathname === item.href
+                                        ? "bg-white/10 text-white"
+                                        : "text-white/60 hover:text-white hover:bg-white/5"
+                                )}
+                            >
+                                {item.name}
+                            </Link>
+                        ))}
                     </div>
 
-                    {/* Right Side / User */}
-                    <div className="flex items-center gap-6">
-                        <ThemeToggle />
-                        <a href="https://github.com" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-foreground transition-colors hidden sm:block" aria-label="GitHub">
-                            <Github size={18} />
-                        </a>
+                    {/* Right Side */}
+                    <div className="flex items-center gap-2">
+                        <div className="hidden sm:block opacity-50 hover:opacity-100 transition-opacity">
+                            <ThemeToggle />
+                        </div>
 
                         {user ? (
-                            <div className="relative">
+                            <div className="relative ml-2">
                                 <button
                                     onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                                     className="flex items-center gap-2 focus:outline-none"
-                                    aria-label="User menu"
-                                    aria-expanded={isDropdownOpen}
                                 >
-                                    <div className="h-8 w-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold cursor-pointer overflow-hidden ring-2 ring-transparent hover:ring-primary/20 transition-all">
+                                    <div className="h-10 w-10 rounded-full bg-white/10 flex items-center justify-center overflow-hidden border border-white/10 hover:border-[#FF4D29] transition-colors">
                                         {avatarUrl ? (
                                             <img src={avatarUrl} alt={displayName} className="w-full h-full object-cover" />
                                         ) : (
-                                            displayName[0].toUpperCase()
+                                            <span className="font-bold text-sm text-white">{displayName[0].toUpperCase()}</span>
                                         )}
                                     </div>
                                 </button>
 
-                                {isDropdownOpen && (
-                                    <>
-                                        <div
-                                            className="fixed inset-0 z-40"
-                                            onClick={() => setIsDropdownOpen(false)}
-                                        />
-                                        <div className="absolute right-0 mt-2 w-56 rounded-xl border border-border bg-popover p-2 text-popover-foreground shadow-xl z-50 animate-in fade-in zoom-in-95 duration-200">
-                                            <div className="px-2 py-1.5 text-sm font-semibold border-b border-border mb-1">
-                                                {displayName}
-                                                <div className="text-xs font-normal text-muted-foreground truncate">
-                                                    {user.email}
-                                                </div>
-                                            </div>
-
-                                            {username && (
-                                                <Link
-                                                    href={`/u/${username}`}
-                                                    className="block px-2 py-1.5 text-sm rounded-md hover:bg-accent hover:text-accent-foreground transition-colors"
-                                                    onClick={() => setIsDropdownOpen(false)}
-                                                >
-                                                    Profile
-                                                </Link>
-                                            )}
-
-                                            <Link
-                                                href="/settings/profile"
-                                                className="block px-2 py-1.5 text-sm rounded-md hover:bg-accent hover:text-accent-foreground transition-colors"
-                                                onClick={() => setIsDropdownOpen(false)}
+                                <AnimatePresence>
+                                    {isDropdownOpen && (
+                                        <>
+                                            <div className="fixed inset-0 z-40" onClick={() => setIsDropdownOpen(false)} />
+                                            <motion.div
+                                                initial={{ opacity: 0, scale: 0.95, y: 10 }}
+                                                animate={{ opacity: 1, scale: 1, y: 0 }}
+                                                exit={{ opacity: 0, scale: 0.95, y: 10 }}
+                                                className="absolute right-0 mt-2 w-56 rounded-2xl border border-white/10 bg-[#111] p-2 shadow-xl z-50 text-white"
                                             >
-                                                Settings
-                                            </Link>
-
-                                            <div className="h-px bg-border my-1" />
-
-                                            <form action={signout}>
-                                                <button
-                                                    type="submit"
-                                                    className="w-full text-left px-2 py-1.5 text-sm text-destructive hover:bg-destructive/10 rounded-md transition-colors flex items-center gap-2"
-                                                >
-                                                    <LogOut size={14} />
-                                                    Sign Out
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </>
-                                )}
+                                                <div className="px-3 py-2 border-b border-white/10 mb-1">
+                                                    <div className="font-medium">{displayName}</div>
+                                                </div>
+                                                <Link href="/settings/profile" className="block px-3 py-2 text-sm rounded-xl hover:bg-white/10 transition-colors">Settings</Link>
+                                                <form action={signout}>
+                                                    <button className="w-full text-left px-3 py-2 text-sm text-red-400 hover:bg-red-500/10 rounded-xl flex items-center gap-2 transition-colors">
+                                                        <LogOut size={14} /> Sign Out
+                                                    </button>
+                                                </form>
+                                            </motion.div>
+                                        </>
+                                    )}
+                                </AnimatePresence>
                             </div>
                         ) : (
-                            <div className="flex items-center gap-4">
-                                <Link href="/login" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+                            <div className="flex items-center gap-2 pl-2">
+                                <Link href="/login" className="hidden lg:inline-flex h-10 items-center justify-center rounded-full px-5 text-sm font-medium text-white hover:text-[#FF4D29] transition-colors">
                                     Log in
                                 </Link>
-                                <Link href="/login" className="text-sm font-medium text-primary-foreground bg-primary hover:bg-primary/90 transition-colors px-5 py-2.5 rounded-full">
-                                    Get Started
+                                <Link href="/login" className="inline-flex h-10 items-center justify-center rounded-full bg-[#FF4D29] px-6 text-sm font-bold text-white hover:bg-[#FF4D29]/90 transition-colors shadow-lg shadow-[#FF4D29]/20 group">
+                                    Get Started <ArrowUpRight size={16} className="ml-1 group-hover:rotate-45 transition-transform" />
                                 </Link>
                             </div>
                         )}
+
+                        {/* Mobile Menu Toggle */}
+                        <button
+                            className="md:hidden text-white ml-2"
+                            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                        >
+                            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+                        </button>
                     </div>
                 </div>
             </div>
-        </nav>
+        </motion.nav>
     );
 }

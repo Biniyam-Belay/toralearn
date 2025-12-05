@@ -89,7 +89,7 @@ const NeoLayout: React.FC<NeoLayoutProps> = ({
   }, []);
 
   // Chat Resizing Logic
-  const [chatWidth, setChatWidth] = useState(800);
+  const [chatWidth, setChatWidth] = useState(800); // Default wider for better reading
   const [isResizing, setIsResizing] = useState(false);
   const sidebarRef = useRef<HTMLDivElement>(null);
 
@@ -110,7 +110,7 @@ const NeoLayout: React.FC<NeoLayoutProps> = ({
     (mouseMoveEvent: MouseEvent) => {
       if (isResizing) {
         const newWidth = window.innerWidth - mouseMoveEvent.clientX;
-        if (newWidth > 320 && newWidth < 1200) {
+        if (newWidth > 320 && newWidth < 1040) {
           setChatWidth(newWidth);
         }
       }
@@ -206,64 +206,67 @@ const NeoLayout: React.FC<NeoLayoutProps> = ({
   }
 
   return (
-    <EditorContextProvider 
-      lessonFiles={lessonFiles} 
-      activeView={activeView} 
-      lessonType={lessonType} 
+    <EditorContextProvider
+      lessonFiles={lessonFiles}
+      activeView={activeView}
+      lessonType={lessonType}
       lessonId={`${moduleIndex}-${lessonIndex}`}
     >
-      <div className="flex h-screen w-full bg-background font-sans overflow-hidden text-foreground selection:bg-primary selection:text-primary-foreground">
+      <div className="flex h-screen w-full bg-[#050505] font-sans overflow-hidden text-white selection:bg-[#FF4D29]/30 selection:text-white">
 
         {/* --- LEFT SIDEBAR (Minimal) --- */}
         <AnimatePresence mode="wait">
           {isSidebarOpen && (
             <motion.aside
-              initial={{ x: -260, opacity: 0 }}
+              initial={{ x: -280, opacity: 0 }}
               animate={{ x: 0, opacity: 1 }}
-              exit={{ x: -260, opacity: 0 }}
+              exit={{ x: -280, opacity: 0 }}
               transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="w-[260px] bg-muted/20 flex flex-col z-30 h-full shrink-0 hidden xl:flex border-r border-border"
+              className="w-[300px] bg-[#0A0A0A] flex flex-col z-30 h-full shrink-0 hidden xl:flex border-r border-white/5 relative"
             >
+              {/* Noise Overlay */}
+              <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-5 pointer-events-none mix-blend-overlay" />
+
               {/* Brand Header */}
-              <div className="h-16 px-6 flex items-center gap-3 shrink-0">
-                <div className="w-6 h-6 bg-primary rounded-lg flex items-center justify-center text-primary-foreground">
-                  <Sparkles size={14} />
+              <div className="h-20 px-6 flex items-center gap-3 shrink-0 border-b border-white/5 relative z-10">
+                <div className="w-10 h-10 bg-[#FF4D29]/10 rounded-xl flex items-center justify-center text-[#FF4D29] border border-[#FF4D29]/20 shadow-[0_0_15px_rgba(255,77,41,0.1)]">
+                  <Sparkles size={20} />
                 </div>
-                <span className="font-medium text-sm tracking-tight text-foreground">ToraLearn</span>
+                <span className="font-bold text-lg tracking-tight text-white">ToraLearn</span>
               </div>
 
               {/* Project Info */}
-              <div className="px-6 pb-6 pt-2">
-                <div className="mb-3 flex items-center justify-between">
-                  <h1 className="font-medium text-sm text-foreground truncate max-w-[160px]" title={projectName}>{projectName}</h1>
-                  <span className="text-[10px] font-mono text-muted-foreground">{progress}%</span>
+              <div className="px-6 pb-6 pt-8 relative z-10">
+                <div className="mb-4 flex items-center justify-between">
+                  <h1 className="font-bold text-sm text-white truncate max-w-[180px] tracking-wide uppercase opacity-80" title={projectName}>{projectName}</h1>
+                  <span className="text-[10px] font-mono text-[#FF4D29] bg-[#FF4D29]/10 px-2 py-1 rounded border border-[#FF4D29]/20">{progress}%</span>
                 </div>
-                <div className="h-1 w-full bg-muted rounded-full overflow-hidden mb-6">
+                <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden mb-8">
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${progress}%` }}
                     transition={{ duration: 1, delay: 0.5 }}
-                    className="h-full bg-primary rounded-full"
+                    className="h-full bg-[#FF4D29] rounded-full shadow-[0_0_10px_rgba(255,77,41,0.5)]"
                   />
                 </div>
 
                 <Link
                   href={`/project/${projectId}?view=map`}
-                  className="flex items-center gap-3 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors bg-background border border-border hover:border-ring/50 rounded-xl p-3 shadow-sm group"
+                  className="flex items-center gap-3 text-xs font-medium text-white/40 hover:text-white transition-all bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/10 rounded-xl p-3 group"
                 >
-                  <Layout size={16} className="text-muted-foreground group-hover:text-foreground transition-colors" />
+                  <Layout size={16} className="text-white/40 group-hover:text-[#FF4D29] transition-colors" />
                   <span>Curriculum Map</span>
                 </Link>
               </div>
 
               {/* Navigation Tree */}
-              <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-1 no-scrollbar">
+              <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-1 no-scrollbar relative z-10">
                 {sidebarContent}
               </div>
 
               {/* Footer */}
-              <div className="p-4 border-t border-border">
-                <Link href="/" className="flex items-center gap-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors px-3 py-2 rounded-lg hover:bg-background hover:shadow-sm">
+              <div className="p-4 border-t border-white/5 bg-[#0A0A0A] relative z-10">
+                <Link href="/" className="flex items-center gap-2 text-xs font-medium text-white/40 hover:text-white transition-colors px-3 py-2 rounded-lg hover:bg-white/5">
                   <ChevronRight className="rotate-180 w-3 h-3" />
                   Back to Dashboard
                 </Link>
@@ -273,13 +276,13 @@ const NeoLayout: React.FC<NeoLayoutProps> = ({
         </AnimatePresence>
 
         {/* --- CENTER STAGE (Content) --- */}
-        <main className="flex-1 flex flex-col min-w-0 relative h-full bg-background">
+        <main className="flex-1 flex flex-col min-w-0 relative h-full bg-[#050505]">
           {/* Floating Header */}
-          <header className="h-16 px-6 flex items-center justify-between shrink-0 z-20 bg-background/80 backdrop-blur-md sticky top-0 border-b border-border">
+          <header className="h-16 px-6 flex items-center justify-between shrink-0 z-20 bg-[#050505]/80 backdrop-blur-md sticky top-0 border-b border-white/5">
             <div className="flex items-center gap-4">
               <button
                 onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-                className="p-2 -ml-2 hover:bg-muted rounded-lg transition-colors text-muted-foreground hover:text-foreground hidden xl:block"
+                className="p-2 -ml-2 hover:bg-white/5 rounded-lg transition-colors text-gray-400 hover:text-white hidden xl:block"
                 title="Toggle Sidebar"
               >
                 {isSidebarOpen ? <SidebarClose size={18} /> : <SidebarOpen size={18} />}
@@ -287,21 +290,21 @@ const NeoLayout: React.FC<NeoLayoutProps> = ({
 
               <button
                 onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-                className="p-2 -ml-2 hover:bg-muted rounded-lg transition-colors text-muted-foreground hover:text-foreground xl:hidden"
+                className="p-2 -ml-2 hover:bg-white/5 rounded-lg transition-colors text-gray-400 hover:text-white xl:hidden"
               >
                 <Menu size={18} />
               </button>
             </div>
 
             <div className="flex items-center gap-3">
-              <ThemeToggle />
+              {/* <ThemeToggle /> Removed theme toggle to enforce dark mode */}
               <button
                 onClick={() => setIsChatOpen(!isChatOpen)}
                 className={`
                   px-3 py-2 rounded-lg transition-all flex items-center gap-2 text-xs font-medium border
                   ${isChatOpen
-                    ? 'bg-primary text-primary-foreground border-primary'
-                    : 'bg-background text-muted-foreground border-border hover:border-ring/50'
+                    ? 'bg-[#FF4D29] text-white border-[#FF4D29] shadow-lg shadow-[#FF4D29]/20'
+                    : 'bg-[#111] text-gray-400 border-white/10 hover:border-[#FF4D29]/50 hover:text-white'
                   }
                 `}
                 title="Toggle AI Tutor"
@@ -339,7 +342,7 @@ const NeoLayout: React.FC<NeoLayoutProps> = ({
                   }}
                   onMouseLeave={showNavWithTimeout}
                 >
-                  <div className="flex items-center gap-2 p-2 bg-background/90 backdrop-blur-md border border-border shadow-2xl rounded-2xl ring-1 ring-primary/5">
+                  <div className="flex items-center gap-2 p-2 bg-[#111]/90 backdrop-blur-md border border-white/10 shadow-2xl rounded-2xl ring-1 ring-white/5">
                     {[
                       { name: "Lesson", view: "lesson", icon: BookOpen, show: true },
                       { name: "Code", view: "code", icon: Code2, show: true },
@@ -355,13 +358,13 @@ const NeoLayout: React.FC<NeoLayoutProps> = ({
                             className={`
                             group flex items-center justify-center gap-0 hover:gap-2 px-3 h-10 rounded-xl transition-all duration-300 ease-out overflow-hidden
                             ${isActive
-                                ? "bg-primary text-primary-foreground shadow-md w-auto ring-2 ring-primary ring-offset-2"
-                                : "text-muted-foreground hover:text-foreground hover:bg-muted/50 w-10 hover:w-auto"
+                                ? "bg-[#FF4D29] text-white shadow-lg shadow-[#FF4D29]/20 w-auto"
+                                : "text-gray-400 hover:text-white hover:bg-white/5 w-10 hover:w-auto"
                               }
                           `}
                             title={tab.name}
                           >
-                            <tab.icon size={18} className={`shrink-0 ${isActive ? "text-primary-foreground" : "text-muted-foreground group-hover:text-foreground"}`} />
+                            <tab.icon size={18} className={`shrink-0 ${isActive ? "text-white" : "text-gray-400 group-hover:text-white"}`} />
                             <span className={`whitespace-nowrap text-sm font-medium ${isActive ? "inline-block" : "hidden group-hover:inline-block"}`}>
                               {tab.name}
                             </span>
@@ -383,15 +386,15 @@ const NeoLayout: React.FC<NeoLayoutProps> = ({
               animate={{ width: chatWidth, opacity: 1 }}
               exit={{ width: 0, opacity: 0 }}
               transition={isResizing ? { duration: 0 } : { duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="bg-background border-l border-border flex flex-col shrink-0 hidden xl:flex shadow-[-4px_0_24px_rgba(0,0,0,0.02)] z-30 relative"
+              className="bg-[#0A0A0A] border-l border-white/5 flex flex-col shrink-0 hidden xl:flex shadow-[-4px_0_24px_rgba(0,0,0,0.2)] z-30 relative"
               style={{ width: chatWidth }}
             >
               {/* Resize Handle */}
               <div
                 onMouseDown={startResizing}
-                className="absolute left-0 top-0 bottom-0 w-1 cursor-col-resize hover:bg-primary/10 active:bg-primary/20 z-50 transition-colors group flex items-center justify-center -ml-[2px]"
+                className="absolute left-0 top-0 bottom-0 w-1 cursor-col-resize hover:bg-[#FF4D29]/50 active:bg-[#FF4D29] z-50 transition-colors group flex items-center justify-center -ml-[2px]"
               >
-                <div className="h-8 w-0.5 rounded-full bg-border opacity-0 group-hover:opacity-100 transition-opacity" />
+                <div className="h-8 w-0.5 rounded-full bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity" />
               </div>
 
               <ChatInterface
@@ -414,7 +417,7 @@ const NeoLayout: React.FC<NeoLayoutProps> = ({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/20 backdrop-blur-sm z-50 xl:hidden"
+              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 xl:hidden"
               onClick={() => setIsSidebarOpen(false)}
             >
               <motion.div
@@ -422,17 +425,17 @@ const NeoLayout: React.FC<NeoLayoutProps> = ({
                 animate={{ x: 0 }}
                 exit={{ x: '-100%' }}
                 transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                className="absolute left-0 top-0 bottom-0 w-[85%] max-w-[320px] bg-background shadow-2xl flex flex-col"
+                className="absolute left-0 top-0 bottom-0 w-[85%] max-w-[320px] bg-[#0A0A0A] shadow-2xl flex flex-col border-r border-white/10"
                 onClick={(e) => e.stopPropagation()}
               >
-                <div className="h-16 px-6 border-b border-border flex items-center justify-between shrink-0">
+                <div className="h-16 px-6 border-b border-white/5 flex items-center justify-between shrink-0">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 bg-primary rounded-lg flex items-center justify-center text-primary-foreground">
-                      <Sparkles size={14} />
+                    <div className="w-8 h-8 bg-[#FF4D29] rounded-lg flex items-center justify-center text-white">
+                      <Sparkles size={16} />
                     </div>
-                    <span className="font-bold text-lg text-foreground">ToraLearn</span>
+                    <span className="font-bold text-lg text-white">ToraLearn</span>
                   </div>
-                  <button onClick={() => setIsSidebarOpen(false)} className="p-2 text-muted-foreground hover:text-foreground"><X size={20} /></button>
+                  <button onClick={() => setIsSidebarOpen(false)} className="p-2 text-gray-400 hover:text-white"><X size={20} /></button>
                 </div>
                 <div className="flex-1 overflow-y-auto p-4 no-scrollbar">
                   {sidebarContent}
@@ -450,11 +453,11 @@ const NeoLayout: React.FC<NeoLayoutProps> = ({
               animate={{ y: '0%' }}
               exit={{ y: '100%' }}
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="fixed inset-x-0 bottom-0 h-[85%] bg-background rounded-t-3xl z-50 xl:hidden shadow-[0_-10px_40px_rgba(0,0,0,0.1)] flex flex-col overflow-hidden"
+              className="fixed inset-x-0 bottom-0 h-[85%] bg-[#0A0A0A] rounded-t-3xl z-50 xl:hidden shadow-[0_-10px_40px_rgba(0,0,0,0.5)] flex flex-col overflow-hidden border-t border-white/10"
             >
-              <div className="h-14 px-6 border-b border-border flex items-center justify-between shrink-0 bg-background">
-                <span className="font-semibold text-foreground">AI Tutor</span>
-                <button onClick={() => setIsChatOpen(false)} className="p-2 bg-muted rounded-full text-muted-foreground"><X size={18} /></button>
+              <div className="h-14 px-6 border-b border-white/5 flex items-center justify-between shrink-0 bg-[#0A0A0A]">
+                <span className="font-semibold text-white">AI Tutor</span>
+                <button onClick={() => setIsChatOpen(false)} className="p-2 bg-white/5 rounded-full text-gray-400 hover:text-white"><X size={18} /></button>
               </div>
               <div className="flex-1 overflow-hidden">
                 <ChatInterface

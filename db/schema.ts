@@ -109,11 +109,19 @@ export const spacedRepetitionItems = pgTable('spaced_repetition_items', {
   id: serial('id').primaryKey(),
   userId: text('user_id').notNull(),
   projectId: integer('project_id').references(() => projects.id),
+  deckId: integer('deck_id').references(() => decks.id),
   question: text('question').notNull(),
   answer: text('answer').notNull(),
   nextReviewAt: timestamp('next_review_at').notNull(),
-  interval: integer('interval').default(1).notNull(), // In days
+  interval: integer('interval').default(0).notNull(), // In days, 0 = new card
   easeFactor: integer('ease_factor').default(250).notNull(), // Multiplied by 100 (2.5 = 250)
+  repetitions: integer('repetitions').default(0).notNull(), // Number of successful reviews
+  lastReviewedAt: timestamp('last_reviewed_at'),
+  totalReviews: integer('total_reviews').default(0).notNull(),
+  easyCount: integer('easy_count').default(0).notNull(),
+  goodCount: integer('good_count').default(0).notNull(),
+  hardCount: integer('hard_count').default(0).notNull(),
+  againCount: integer('again_count').default(0).notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
@@ -133,5 +141,13 @@ export const lessonFeedback = pgTable('lesson_feedback', {
   userId: text('user_id').notNull(), // 'guest_user' for now
   isPositive: boolean('is_positive').notNull(),
   comment: text('comment'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+export const decks = pgTable('decks', {
+  id: serial('id').primaryKey(),
+  userId: text('user_id').notNull(),
+  title: text('title').notNull(),
+  description: text('description'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });

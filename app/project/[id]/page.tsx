@@ -49,9 +49,9 @@ export default async function ProjectPage({ params, searchParams }: ProjectPageP
   if (!curriculum || !curriculum.modules || !Array.isArray(curriculum.modules)) {
     console.error(`Project ${projectId} has invalid curriculum:`, curriculum);
     return (
-      <div className="flex-1 flex flex-col items-center justify-center text-foreground p-8 text-center h-full bg-background">
+      <div className="flex-1 flex flex-col items-center justify-center text-white p-8 text-center h-full bg-[#050505]">
         <h1 className="text-2xl font-bold mb-4">Curriculum Error</h1>
-        <p>The curriculum for this project seems to be missing or invalid.</p>
+        <p className="text-gray-400">The curriculum for this project seems to be missing or invalid.</p>
       </div>
     );
   }
@@ -82,13 +82,15 @@ export default async function ProjectPage({ params, searchParams }: ProjectPageP
 
   if ((!moduleIndexStr && !lessonIndexStr) || currentView === 'map') {
     return (
-      <div className="flex-1 h-full bg-muted/20 p-6 overflow-hidden flex flex-col">
-        <div className="mb-6 flex justify-between items-center">
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">{project.name}</h1>
-            <p className="text-muted-foreground">{project.northStar}</p>
+      <div className="flex-1 h-full bg-[#050505] overflow-hidden flex flex-col relative">
+        <div className="absolute top-0 left-0 right-0 z-10 p-6 flex justify-between items-start bg-gradient-to-b from-black/80 to-transparent pointer-events-none">
+          <div className="pointer-events-auto">
+            <h1 className="text-2xl font-bold text-white">{project.name}</h1>
+            <p className="text-gray-400">{project.northStar}</p>
           </div>
-          <PublishButton projectId={project.id} initialIsPublic={project.isPublic} clonedFromId={project.clonedFromId} />
+          <div className="pointer-events-auto">
+            <PublishButton projectId={project.id} initialIsPublic={project.isPublic} clonedFromId={project.clonedFromId} />
+          </div>
         </div>
         <SkillTree
           curriculum={curriculum}
@@ -178,12 +180,8 @@ func main() {
 
   const initialFiles = (lesson.files && Object.keys(lesson.files).length > 0) ? lesson.files : defaultFiles;
 
-
-
-
-
   return (
-    <div className="flex-1 flex flex-col min-h-full text-foreground bg-background">
+    <div className="flex-1 flex flex-col min-h-full text-white bg-[#050505]">
 
       {/* Main Content Container */}
       <div className="flex-1 flex flex-col relative">
@@ -193,14 +191,15 @@ func main() {
           <div className="flex-1 overflow-y-auto">
             <article className="max-w-5xl mx-auto px-8 py-16 sm:py-24 animate-in fade-in slide-in-from-bottom-4 duration-700">
               {/* Header */}
-              <header className="mb-16">
-                <div className="flex items-center gap-3 mb-8 text-xs font-medium tracking-widest text-muted-foreground uppercase">
-                  <span className="text-primary">Module {moduleIndex + 1}</span>
+              <header className="mb-16 relative">
+                <div className="absolute -left-12 top-0 bottom-0 w-1 bg-gradient-to-b from-[#FF4D29] to-transparent opacity-20 hidden xl:block" />
+                <div className="flex items-center gap-3 mb-8 text-xs font-bold tracking-widest text-white/40 uppercase">
+                  <span className="text-[#FF4D29]">Module {moduleIndex + 1}</span>
                   <span>/</span>
                   <span>Lesson {lessonIndex + 1}</span>
                 </div>
                 <div className="flex items-center justify-between mb-8">
-                  <h1 className="text-4xl sm:text-5xl font-medium text-foreground tracking-tight leading-[1.1]">
+                  <h1 className="text-4xl sm:text-5xl font-bold text-white tracking-tight leading-[1.1]">
                     {lesson.title}
                   </h1>
                   {project.userId === currentUserId && (
@@ -213,34 +212,35 @@ func main() {
                     />
                   )}
                 </div>
-                <div className="h-px w-full bg-border" />
+                <div className="h-px w-full bg-gradient-to-r from-[#FF4D29]/50 to-transparent" />
               </header>
 
               {/* Video Player */}
               {lesson.videoUrl && (
-                <div className="mb-8">
+                <div className="mb-12 rounded-2xl overflow-hidden border border-white/10 shadow-2xl relative group">
+                  <div className="absolute inset-0 bg-[#FF4D29]/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10" />
                   <VideoPlayer url={lesson.videoUrl} key={lesson.videoUrl} />
                 </div>
               )}
 
               {/* Content */}
-              <div className="prose prose-lg dark:prose-invert max-w-none 
-                  prose-headings:font-medium prose-headings:tracking-tight prose-headings:text-foreground 
-                  prose-p:text-foreground prose-p:leading-relaxed prose-p:font-normal
-                  prose-strong:text-foreground prose-strong:font-semibold
-                  prose-code:text-primary prose-code:bg-primary/10 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded-md prose-code:font-normal prose-code:before:content-none prose-code:after:content-none
-                  prose-pre:bg-muted/80 prose-pre:shadow-2xl prose-pre:border prose-pre:border-white/10 prose-pre:rounded-2xl
-                  prose-img:rounded-2xl prose-img:shadow-xl prose-img:border prose-img:border-border
-                  prose-a:text-primary prose-a:no-underline hover:prose-a:text-primary/80 hover:prose-a:underline transition-colors
-                  prose-li:marker:text-muted-foreground
-                  prose-blockquote:border-l-2 prose-blockquote:border-primary prose-blockquote:bg-muted/50 prose-blockquote:py-2 prose-blockquote:px-6 prose-blockquote:rounded-r-lg prose-blockquote:not-italic
+              <div className="prose prose-lg prose-invert max-w-none 
+                  prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-white 
+                  prose-p:text-gray-300 prose-p:leading-relaxed prose-p:font-normal
+                  prose-strong:text-white prose-strong:font-bold
+                  prose-code:text-[#FF4D29] prose-code:bg-[#FF4D29]/10 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded-md prose-code:font-mono prose-code:text-sm prose-code:before:content-none prose-code:after:content-none
+                  prose-pre:bg-[#0A0A0A] prose-pre:shadow-2xl prose-pre:border prose-pre:border-white/10 prose-pre:rounded-2xl
+                  prose-img:rounded-2xl prose-img:shadow-xl prose-img:border prose-img:border-white/10
+                  prose-a:text-[#FF4D29] prose-a:no-underline hover:prose-a:text-[#FF4D29]/80 hover:prose-a:underline transition-colors
+                  prose-li:marker:text-[#FF4D29]
+                  prose-blockquote:border-l-2 prose-blockquote:border-[#FF4D29] prose-blockquote:bg-[#FF4D29]/5 prose-blockquote:py-4 prose-blockquote:px-6 prose-blockquote:rounded-r-xl prose-blockquote:not-italic prose-blockquote:text-white/80
                 ">
                 <Markdown content={lesson.content || lesson.description} variant="lesson" title={lesson.title} />
               </div>
 
               {/* Footer Actions */}
-              <div className="mt-24 pt-12 border-t border-border flex flex-col items-center gap-6">
-                <div className="text-muted-foreground text-sm font-medium">End of Lesson</div>
+              <div className="mt-24 pt-12 border-t border-white/10 flex flex-col items-center gap-6">
+                <div className="text-white/20 text-xs font-bold tracking-widest uppercase">End of Lesson</div>
                 <CompleteButton
                   projectId={projectId}
                   moduleIndex={moduleIndex}
@@ -256,7 +256,7 @@ func main() {
 
         {/* --- CODE VIEW --- */}
         {(currentView === 'code' || (lesson.type === 'coding' || lesson.type === 'capstone')) && (
-          <div className="absolute inset-0 flex flex-col bg-background animate-in fade-in duration-500">
+          <div className="absolute inset-0 flex flex-col bg-[#050505] animate-in fade-in duration-500">
             <div className="flex-1 relative overflow-hidden">
               <SplitPaneEditor
                 projectId={projectId}
@@ -266,13 +266,13 @@ func main() {
             </div>
 
             {/* Code Actions Toolbar */}
-            <div className="h-auto py-2 border-t border-border bg-background px-4 flex items-center justify-between shrink-0 z-10">
-              <div className="flex items-center gap-3 text-xs font-medium text-muted-foreground">
-                <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-green-500/10 text-green-600 dark:text-green-400 border border-green-500/20">
+            <div className="h-auto py-2 border-t border-white/10 bg-[#050505] px-4 flex items-center justify-between shrink-0 z-10">
+              <div className="flex items-center gap-3 text-xs font-medium text-gray-500">
+                <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-green-500/10 text-green-400 border border-green-500/20">
                   <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
                   <span>Saved</span>
                 </div>
-                <span className="text-muted-foreground/50">|</span>
+                <span className="text-gray-600">|</span>
                 <span>{lesson.title}</span>
               </div>
               <div className="flex items-center gap-4">
@@ -285,7 +285,7 @@ func main() {
                     initialFiles={initialFiles as Record<string, string>}
                   />
                 ) : (
-                  <div className="text-xs text-muted-foreground font-medium px-3">Playground Mode</div>
+                  <div className="text-xs text-gray-500 font-medium px-3">Playground Mode</div>
                 )}
                 <CompleteButton
                   projectId={projectId}
@@ -301,7 +301,7 @@ func main() {
 
         {/* --- QUIZ VIEW --- */}
         {currentView === 'quiz' && (
-          <div className="flex-1 overflow-y-auto bg-muted/30">
+          <div className="flex-1 overflow-y-auto bg-[#050505]">
             <div className="w-full max-w-4xl mx-auto px-6 py-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
               {lesson.questions && Array.isArray(lesson.questions) ? (
                 <QuizLessonView
@@ -314,12 +314,12 @@ func main() {
                 />
               ) : (
                 <div className="flex flex-col items-center justify-center h-[50vh] text-center space-y-6">
-                  <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center text-muted-foreground">
+                  <div className="w-16 h-16 bg-[#111] rounded-full flex items-center justify-center text-gray-500">
                     <Sparkles size={24} />
                   </div>
                   <div>
-                    <h3 className="text-xl font-medium text-foreground mb-2">No Quiz Available</h3>
-                    <p className="text-muted-foreground font-light">This lesson type doesn't have a quiz component.</p>
+                    <h3 className="text-xl font-medium text-white mb-2">No Quiz Available</h3>
+                    <p className="text-gray-500 font-light">This lesson type doesn't have a quiz component.</p>
                   </div>
                 </div>
               )}

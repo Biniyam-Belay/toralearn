@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Play, Plus, Activity, Zap, Brain } from "lucide-react";
+import { ArrowRight, Play, Plus, Activity, Zap, Brain, TrendingUp, Target } from "lucide-react";
 import { DeleteProjectButton } from "@/components/project/DeleteProjectButton";
 import { EditProjectModal } from "@/components/project/EditProjectModal";
 import { getProjects } from "@/lib/project-utils";
@@ -9,7 +9,6 @@ import { getUserStats } from "@/app/actions";
 import { createClient } from "@/lib/supabase/server";
 import { db } from "@/lib/db";
 import { users } from "@/db/schema";
-import { eq } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
@@ -17,10 +16,9 @@ export default async function Dashboard() {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
-    // Fetch user profile from DB
     let dbUser = null;
     if (user) {
-        // @ts-ignore - Drizzle types
+        // @ts-ignore
         dbUser = await db.query.users.findFirst({
             where: (users, { eq }) => eq(users.clerkId, user.id),
         });
@@ -34,181 +32,204 @@ export default async function Dashboard() {
 
     const hour = new Date().getHours();
     const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
-    // Use DB name, then DB username, then email part
     const displayName = dbUser?.name || dbUser?.username || user?.email?.split('@')[0] || "Learner";
 
-    // Prioritize enrolled projects for "Current Focus"
     const latestProject = enrolledProjects[0] || createdProjects[0];
 
     return (
-        <div className="min-h-screen bg-background text-foreground font-sans selection:bg-primary selection:text-primary-foreground flex flex-col">
+        <div className="min-h-screen bg-[#050505] text-white font-sans selection:bg-[#FF4D29] selection:text-white flex flex-col">
             <Navbar user={user} profile={dbUser} />
 
-            <main className="flex-1 w-full max-w-5xl mx-auto px-6 py-16">
+            <main className="flex-1 w-full max-w-7xl mx-auto px-6 py-32">
 
-                {/* Header - Minimal & Typography Focused */}
-                <header className="mb-20 animate-in fade-in slide-in-from-bottom-4 duration-700">
-                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
-                        <div>
-                            <h1 className="text-5xl md:text-6xl font-medium tracking-tighter text-foreground mb-2">
-                                {greeting}, <span className="text-muted-foreground">{displayName}</span>.
-                            </h1>
-                            <div className="flex items-center gap-6 text-sm font-medium text-muted-foreground mt-4">
-                                <div className="flex items-center gap-2">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-orange-500" />
-                                    <span>{stats.currentStreak} Day Streak</span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
-                                    <span>{stats.totalXp.toLocaleString()} XP</span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                                    <span>Level {Math.floor(stats.totalXp / 1000)}</span>
-                                </div>
+                {/* Header with Stats Grid */}
+                <header className="mb-16">
+                    <h1 className="text-5xl md:text-6xl font-medium tracking-tighter text-white mb-2">
+                        {greeting}, <span className="text-white/60">{displayName}</span>.
+                    </h1>
+
+                    {/* Stats Bento */}
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-12">
+                        <div className="bg-[#111] rounded-2xl p-6 border border-white/5 hover:border-[#FF4D29]/30 transition-all hover:scale-[1.02]">
+                            <div className="flex items-center gap-2 mb-2">
+                                <TrendingUp size={16} className="text-[#FF4D29]" />
+                                <span className="text-xs uppercase tracking-wider text-white/40">Streak</span>
                             </div>
+                            <div className="text-3xl font-bold text-white">{stats.currentStreak}</div>
+                            <div className="text-xs text-white/60 mt-1">Days</div>
                         </div>
 
-                        <Link href="/new-path" className="group flex items-center gap-2 text-sm font-bold uppercase tracking-widest hover:text-primary transition-colors">
-                            <Plus size={16} />
-                            <span>New Project</span>
+                        <div className="bg-[#111] rounded-2xl p-6 border border-white/5 hover:border-[#FF4D29]/30 transition-all hover:scale-[1.02]">
+                            <div className="flex items-center gap-2 mb-2">
+                                <Zap size={16} className="text-[#FF4D29]" />
+                                <span className="text-xs uppercase tracking-wider text-white/40">Total XP</span>
+                            </div>
+                            <div className="text-3xl font-bold text-white">{stats.totalXp.toLocaleString()}</div>
+                            <div className="text-xs text-white/60 mt-1">Points</div>
+                        </div>
+
+                        <div className="bg-[#111] rounded-2xl p-6 border border-white/5 hover:border-[#FF4D29]/30 transition-all hover:scale-[1.02]">
+                            <div className="flex items-center gap-2 mb-2">
+                                <Target size={16} className="text-[#FF4D29]" />
+                                <span className="text-xs uppercase tracking-wider text-white/40">Level</span>
+                            </div>
+                            <div className="text-3xl font-bold text-white">{Math.floor(stats.totalXp / 1000)}</div>
+                            <div className="text-xs text-white/60 mt-1">Current</div>
+                        </div>
+
+                        <Link href="/new-path" className="bg-[#FF4D29] rounded-2xl p-6 border border-[#FF4D29] hover:bg-[#FF4D29]/90 transition-all hover:scale-[1.02] group flex flex-col justify-center items-center shadow-lg shadow-[#FF4D29]/20">
+                            <Plus size={24} className="text-white mb-2 group-hover:rotate-90 transition-transform duration-300" />
+                            <span className="text-sm font-bold text-white">New Path</span>
                         </Link>
                     </div>
                 </header>
 
-                {/* Active Project - Heroic, no card borders */}
+                {/* Active Project - Hero Card */}
                 {latestProject && (
-                    <section className="mb-24 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-100">
-                        <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-6">Current Focus</p>
+                    <section className="mb-16">
+                        <div className="flex items-center gap-2 mb-6">
+                            <span className="text-xs font-bold uppercase tracking-widest text-white/40">Current Focus</span>
+                            <div className="h-px flex-1 bg-white/10" />
+                        </div>
                         <Link href={`/project/${latestProject.id}`} className="group block">
-                            <div className="relative overflow-hidden rounded-2xl bg-primary text-primary-foreground p-10 md:p-16 transition-transform duration-500 hover:scale-[1.01]">
+                            <div className="relative overflow-hidden rounded-3xl bg-[#FF4D29] text-white p-12 transition-all duration-500 hover:scale-[1.02] shadow-2xl shadow-[#FF4D29]/20">
                                 <div className="relative z-10 max-w-2xl">
                                     <h2 className="text-4xl md:text-5xl font-medium tracking-tight mb-6 group-hover:underline decoration-1 underline-offset-8">
                                         {latestProject.name}
                                     </h2>
-                                    <p className="text-lg text-primary-foreground/80 font-light leading-relaxed mb-8">
+                                    <p className="text-lg text-white/80 font-light leading-relaxed mb-8">
                                         {latestProject.northStar}
                                     </p>
                                     <div className="flex items-center gap-3 text-sm font-medium">
-                                        <span className="flex items-center justify-center w-8 h-8 rounded-full bg-primary-foreground text-primary">
-                                            <Play size={12} fill="currentColor" />
+                                        <span className="flex items-center justify-center w-10 h-10 rounded-full bg-white text-[#FF4D29]">
+                                            <Play size={14} fill="currentColor" />
                                         </span>
                                         <span>Continue Learning</span>
+                                        <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
                                     </div>
                                 </div>
-                                {/* Subtle Abstract Art */}
-                                <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-accent/20 rounded-full blur-[120px] -mr-20 -mt-20 pointer-events-none" />
-
-                                <div className="absolute top-6 right-6 z-20 opacity-0 group-hover:opacity-100 transition-opacity">
-                                    <div className="bg-background/20 backdrop-blur-md rounded-full p-1 hover:bg-background/40 transition-colors">
-                                        <DeleteProjectButton
-                                            projectId={latestProject.id}
-                                            projectName={latestProject.name}
-                                            isCloned={!!latestProject.clonedFromId}
-                                            className="text-white/70 hover:text-white hover:bg-white/20"
-                                        />
-                                    </div>
-                                </div>
+                                <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-black/10 rounded-full blur-[100px] -mr-20 -mt-20" />
                             </div>
                         </Link>
                     </section>
                 )}
 
-                {/* Enrolled Projects (Learning Path) */}
-                <section className="mb-16 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-200">
-                    <div className="flex items-end justify-between mb-8 border-b border-border pb-4">
-                        <h3 className="text-xl font-medium tracking-tight">My Learning Path</h3>
-                        <span className="text-sm text-muted-foreground">{enrolledProjects.length} Courses</span>
+                {/* Learning Path - Bento Grid */}
+                <section className="mb-16">
+                    <div className="flex items-center justify-between mb-6">
+                        <div className="flex items-center gap-2">
+                            <span className="text-xs font-bold uppercase tracking-widest text-white/40">My Learning Path</span>
+                            <div className="h-px w-20 bg-white/10" />
+                            <span className="text-xs text-white/40">{enrolledProjects.length} Courses</span>
+                        </div>
                     </div>
 
-                    <div className="space-y-0">
-                        {enrolledProjects.map((project) => (
-                            <Link
-                                key={project.id}
-                                href={`/project/${project.id}`}
-                                className="group flex items-center justify-between py-6 border-b border-border hover:border-ring transition-colors"
-                            >
-                                <div className="flex-1">
-                                    <h4 className="text-lg font-medium text-foreground group-hover:text-primary transition-colors">{project.name}</h4>
-                                    <p className="text-sm text-muted-foreground mt-1 line-clamp-1 max-w-md">{project.northStar}</p>
-                                </div>
-                                <div className="flex items-center gap-8">
-                                    <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider hidden sm:block">
-                                        {project.createdAt ? new Date(project.createdAt).toLocaleDateString() : 'Recent'}
-                                    </span>
-                                    <DeleteProjectButton projectId={project.id} projectName={project.name} isCloned={true} />
-                                    <ArrowRight size={18} className="text-muted group-hover:text-primary group-hover:translate-x-1 transition-all" />
-                                </div>
-                            </Link>
-                        ))}
-                        {enrolledProjects.length === 0 && (
-                            <div className="py-12 text-center text-muted-foreground italic">
-                                You haven't enrolled in any courses yet. <Link href="/explore" className="text-primary hover:underline">Explore courses</Link>.
-                            </div>
-                        )}
-                    </div>
+                    {enrolledProjects.length > 0 ? (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {enrolledProjects.map((project) => (
+                                <Link
+                                    key={project.id}
+                                    href={`/project/${project.id}`}
+                                    className="group block"
+                                >
+                                    <div className="bg-[#111] rounded-2xl p-6 border border-white/5 hover:border-[#FF4D29]/30 transition-all h-full">
+                                        <div className="flex justify-between items-start mb-4">
+                                            <div className="w-10 h-10 rounded-full bg-[#FF4D29]/20 flex items-center justify-center">
+                                                <Target size={20} className="text-[#FF4D29]" />
+                                            </div>
+                                            <DeleteProjectButton projectId={project.id} projectName={project.name} isCloned={true} />
+                                        </div>
+                                        <h3 className="text-lg font-medium text-white group-hover:text-[#FF4D29] transition-colors mb-2 line-clamp-1">
+                                            {project.name}
+                                        </h3>
+                                        <p className="text-sm text-white/60 line-clamp-2 mb-4">
+                                            {project.northStar}
+                                        </p>
+                                        <div className="flex items-center justify-between text-xs text-white/40 pt-4 border-t border-white/5">
+                                            <span>{project.createdAt ? new Date(project.createdAt).toLocaleDateString() : 'Recent'}</span>
+                                            <ArrowRight size={14} className="group-hover:translate-x-1 group-hover:text-[#FF4D29] transition-all" />
+                                        </div>
+                                    </div>
+                                </Link>
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="bg-[#111] rounded-2xl p-12 border border-white/5 text-center">
+                            <p className="text-white/60 mb-4">You haven't enrolled in any courses yet.</p>
+                            <Link href="/explore" className="text-[#FF4D29] hover:underline font-medium">Explore courses</Link>
+                        </div>
+                    )}
                 </section>
 
                 {/* Created Projects */}
-                <section className="mb-24 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-300">
-                    <div className="flex items-end justify-between mb-8 border-b border-border pb-4">
-                        <h3 className="text-xl font-medium tracking-tight">Created Courses</h3>
-                        <span className="text-sm text-muted-foreground">{createdProjects.length} Projects</span>
-                    </div>
-
-                    <div className="space-y-0">
-                        {createdProjects.map((project) => (
-                            <Link
-                                key={project.id}
-                                href={`/project/${project.id}`}
-                                className="group flex items-center justify-between py-6 border-b border-border hover:border-ring transition-colors"
-                            >
-                                <div className="flex-1">
-                                    <h4 className="text-lg font-medium text-foreground group-hover:text-primary transition-colors">{project.name}</h4>
-                                    <p className="text-sm text-muted-foreground mt-1 line-clamp-1 max-w-md">{project.northStar}</p>
-                                </div>
-                                <div className="flex items-center gap-8">
-                                    <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider hidden sm:block">
-                                        {project.createdAt ? new Date(project.createdAt).toLocaleDateString() : 'Recent'}
-                                    </span>
-                                    <EditProjectModal projectId={project.id} initialName={project.name} initialNorthStar={project.northStar || ''} />
-                                    <DeleteProjectButton projectId={project.id} projectName={project.name} isCloned={false} />
-                                    <ArrowRight size={18} className="text-muted group-hover:text-primary group-hover:translate-x-1 transition-all" />
-                                </div>
-                            </Link>
-                        ))}
-                        {createdProjects.length === 0 && (
-                            <div className="py-12 text-center text-muted-foreground italic">
-                                You haven't created any courses yet.
+                {createdProjects.length > 0 && (
+                    <section className="mb-16">
+                        <div className="flex items-center justify-between mb-6">
+                            <div className="flex items-center gap-2">
+                                <span className="text-xs font-bold uppercase tracking-widest text-white/40">Created Courses</span>
+                                <div className="h-px w-20 bg-white/10" />
+                                <span className="text-xs text-white/40">{createdProjects.length} Projects</span>
                             </div>
-                        )}
-                    </div>
-                </section>
-
-                {/* Quick Links - Minimal Grid */}
-                <section className="grid grid-cols-1 md:grid-cols-3 gap-8 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-300">
-                    <Link href="/brain" className="group block">
-                        <div className="mb-4 w-12 h-12 rounded-full bg-muted flex items-center justify-center text-foreground group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-                            <Brain size={20} />
                         </div>
-                        <h4 className="text-lg font-medium mb-1 text-foreground">The Brain</h4>
-                        <p className="text-sm text-muted-foreground">Review your knowledge base.</p>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {createdProjects.map((project) => (
+                                <Link
+                                    key={project.id}
+                                    href={`/project/${project.id}`}
+                                    className="group block"
+                                >
+                                    <div className="bg-[#111] rounded-2xl p-6 border border-white/5 hover:border-[#FF4D29]/30 transition-all h-full">
+                                        <div className="flex justify-between items-start mb-4">
+                                            <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
+                                                <Brain size={20} className="text-white" />
+                                            </div>
+                                            <div className="flex gap-2">
+                                                <EditProjectModal projectId={project.id} initialName={project.name} initialNorthStar={project.northStar || ''} />
+                                                <DeleteProjectButton projectId={project.id} projectName={project.name} isCloned={false} />
+                                            </div>
+                                        </div>
+                                        <h3 className="text-lg font-medium text-white group-hover:text-[#FF4D29] transition-colors mb-2 line-clamp-1">
+                                            {project.name}
+                                        </h3>
+                                        <p className="text-sm text-white/60 line-clamp-2 mb-4">
+                                            {project.northStar}
+                                        </p>
+                                        <div className="flex items-center justify-between text-xs text-white/40 pt-4 border-t border-white/5">
+                                            <span>{project.createdAt ? new Date(project.createdAt).toLocaleDateString() : 'Recent'}</span>
+                                            <ArrowRight size={14} className="group-hover:translate-x-1 group-hover:text-[#FF4D29] transition-all" />
+                                        </div>
+                                    </div>
+                                </Link>
+                            ))}
+                        </div>
+                    </section>
+                )}
+
+                {/* Quick Links */}
+                <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <Link href="/brain" className="group block bg-[#111] rounded-2xl p-8 border border-white/5 hover:border-[#FF4D29]/30 transition-all hover:scale-[1.02]">
+                        <div className="mb-4 w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-white group-hover:bg-[#FF4D29] transition-all">
+                            <Brain size={24} />
+                        </div>
+                        <h4 className="text-lg font-medium mb-2 text-white">The Brain</h4>
+                        <p className="text-sm text-white/60">Review your knowledge base</p>
                     </Link>
 
-                    <Link href="/stats" className="group block">
-                        <div className="mb-4 w-12 h-12 rounded-full bg-muted flex items-center justify-center text-foreground group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-                            <Activity size={20} />
+                    <Link href="/stats" className="group block bg-[#111] rounded-2xl p-8 border border-white/5 hover:border-[#FF4D29]/30 transition-all hover:scale-[1.02]">
+                        <div className="mb-4 w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-white group-hover:bg-[#FF4D29] transition-all">
+                            <Activity size={24} />
                         </div>
-                        <h4 className="text-lg font-medium mb-1 text-foreground">Analytics</h4>
-                        <p className="text-sm text-muted-foreground">Check your learning velocity.</p>
+                        <h4 className="text-lg font-medium mb-2 text-white">Analytics</h4>
+                        <p className="text-sm text-white/60">Check learning velocity</p>
                     </Link>
 
-                    <Link href="/new-path" className="group block">
-                        <div className="mb-4 w-12 h-12 rounded-full bg-muted flex items-center justify-center text-foreground group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-                            <Zap size={20} />
+                    <Link href="/explore" className="group block bg-[#111] rounded-2xl p-8 border border-white/5 hover:border-[#FF4D29]/30 transition-all hover:scale-[1.02]">
+                        <div className="mb-4 w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-white group-hover:bg-[#FF4D29] transition-all">
+                            <Zap size={24} />
                         </div>
-                        <h4 className="text-lg font-medium mb-1 text-foreground">New Path</h4>
-                        <p className="text-sm text-muted-foreground">Start something new.</p>
+                        <h4 className="text-lg font-medium mb-2 text-white">Explore</h4>
+                        <p className="text-sm text-white/60">Discover new paths</p>
                     </Link>
                 </section>
 

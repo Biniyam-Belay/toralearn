@@ -14,8 +14,8 @@ import ReactFlow, {
     MarkerType,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
-import { Lock, CheckCircle, PlayCircle, Star, Video as VideoIcon, Code2 as CodeIcon, CircleHelp as HelpCircleIcon } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { Lock, CheckCircle, PlayCircle, Star, Video as VideoIcon, Code2 as CodeIcon, CircleHelp as HelpCircleIcon, Sparkles } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from 'next-themes';
 import { ModuleVideoManager } from './project/ModuleVideoManager';
 
@@ -47,78 +47,101 @@ interface SkillTreeProps {
 // --- Custom Node Component ---
 const SkillNode = ({ data }: NodeProps) => {
     const { title, status, lessonCount, description, projectId, moduleIndex, isOwner, lessons } = data;
+    const [isHovered, setIsHovered] = useState(false);
 
     const isLocked = status === 'locked';
     const isCompleted = status === 'completed';
     const isActive = status === 'active';
 
     return (
-        <div className={`
-      relative w-64 p-4 rounded-xl border-2 transition-all duration-300
-      ${isLocked
-                ? 'bg-muted border-border text-muted-foreground grayscale'
-                : isCompleted
-                    ? 'bg-green-500/10 border-green-500 shadow-[0_0_20px_rgba(16,185,129,0.2)]'
-                    : 'bg-card border-primary shadow-[0_0_30px_rgba(var(--primary),0.3)] scale-105'
-            }
-            }
-    `}>
-            {isOwner && (
-                <ModuleVideoManager
-                    projectId={projectId}
-                    moduleIndex={moduleIndex}
-                    moduleTitle={title}
-                    lessons={lessons}
-                />
-            )}
-            {/* Handles for connections */}
-            <Handle type="target" position={Position.Left} className="!bg-border !w-3 !h-3" />
-            <Handle type="source" position={Position.Right} className="!bg-border !w-3 !h-3" />
-
-            <div className="flex items-start justify-between mb-2">
+        <div
+            className="relative flex items-center justify-center"
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+        >
+            {/* The Orb */}
+            <motion.div
+                className={`
+                    w-24 h-24 rounded-full flex items-center justify-center relative z-10 transition-all duration-500
+                    ${isLocked
+                        ? 'bg-[#111] border border-white/5 grayscale opacity-50'
+                        : isCompleted
+                            ? 'bg-[#050505] border-2 border-emerald-500 shadow-[0_0_30px_rgba(16,185,129,0.3)]'
+                            : 'bg-[#050505] border-2 border-[#FF4D29] shadow-[0_0_40px_rgba(255,77,41,0.4)]'
+                    }
+                `}
+                animate={isActive ? { scale: [1, 1.05, 1] } : {}}
+                transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+            >
+                {/* Inner Core */}
                 <div className={`
-          p-2 rounded-lg 
-          ${isLocked ? 'bg-muted-foreground/20' : isCompleted ? 'bg-green-500/20 text-green-600 dark:text-green-400' : 'bg-primary/20 text-primary'}
-        `}>
-                    {isLocked && <Lock size={18} />}
-                    {isCompleted && <CheckCircle size={18} />}
-                    {isActive && <PlayCircle size={18} />}
+                    w-16 h-16 rounded-full flex items-center justify-center
+                    ${isLocked ? 'bg-white/5' : isCompleted ? 'bg-emerald-500/10' : 'bg-[#FF4D29]/10'}
+                `}>
+                    {isLocked && <Lock size={24} className="text-gray-600" />}
+                    {isCompleted && <CheckCircle size={24} className="text-emerald-500" />}
+                    {isActive && <Sparkles size={24} className="text-[#FF4D29]" />}
                 </div>
+
+                {/* Orbiting Particles (Active Only) */}
                 {isActive && (
                     <motion.div
+                        className="absolute inset-0 rounded-full border border-[#FF4D29]/30"
                         animate={{ rotate: 360 }}
-                        transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
+                        transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
                     >
-                        <Star size={16} className="text-yellow-400 fill-yellow-400" />
+                        <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 bg-[#FF4D29] rounded-full shadow-[0_0_10px_#FF4D29]" />
                     </motion.div>
                 )}
+            </motion.div>
+
+            {/* Label (Always Visible) */}
+            <div className="absolute -bottom-12 left-1/2 -translate-x-1/2 whitespace-nowrap text-center">
+                <h3 className={`text-xs font-bold uppercase tracking-widest ${isLocked ? 'text-gray-600' : 'text-white'}`}>
+                    {title}
+                </h3>
+                <p className="text-[10px] text-gray-500 font-mono mt-1">{lessonCount} Nodes</p>
             </div>
 
-            <h3 className={`font-bold text-sm mb-1 ${isLocked ? 'text-muted-foreground' : 'text-card-foreground'}`}>
-                {title}
-            </h3>
-            <div className="space-y-2 mb-3">
-                {lessons.map((lesson: any, idx: number) => (
-                    <div key={idx} className="flex items-center gap-2 text-xs p-1.5 rounded bg-muted/50 border border-border/50">
-                        <div className={`
-                            w-5 h-5 flex items-center justify-center rounded-full text-[10px] font-bold
-                            ${lesson.completed ? 'bg-green-500 text-white' : 'bg-muted-foreground/20 text-muted-foreground'}
-                        `}>
-                            {lesson.completed ? <CheckCircle size={12} /> : (idx + 1)}
+            {/* Holographic Data Card (Hover Only) */}
+            <AnimatePresence>
+                {isHovered && !isLocked && (
+                    <motion.div
+                        initial={{ opacity: 0, y: 10, scale: 0.9 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 10, scale: 0.9 }}
+                        className="absolute top-0 left-28 w-64 bg-[#0A0A0A]/90 backdrop-blur-xl border border-white/10 rounded-xl p-4 z-50 shadow-2xl"
+                    >
+                        <div className="absolute -left-1 top-10 w-2 h-2 bg-[#0A0A0A] border-l border-t border-white/10 rotate-45" />
+
+                        <h4 className="text-sm font-bold text-white mb-1">{title}</h4>
+                        <p className="text-xs text-gray-400 mb-3 leading-relaxed">{description}</p>
+
+                        <div className="space-y-1">
+                            {lessons.slice(0, 3).map((lesson: any, idx: number) => (
+                                <div key={idx} className="flex items-center gap-2 text-[10px] text-gray-400">
+                                    <div className={`w-1.5 h-1.5 rounded-full ${lesson.completed ? 'bg-emerald-500' : 'bg-gray-700'}`} />
+                                    <span className={lesson.completed ? 'text-gray-500 line-through' : ''}>{lesson.title}</span>
+                                </div>
+                            ))}
+                            {lessons.length > 3 && (
+                                <div className="text-[10px] text-[#FF4D29] mt-1">+{lessons.length - 3} more nodes</div>
+                            )}
                         </div>
-                        <span className={`flex-1 truncate ${lesson.completed ? 'text-muted-foreground line-through' : 'text-foreground'}`}>
-                            {lesson.title}
-                        </span>
-                        {lesson.type === 'reading' && <VideoIcon size={12} className="text-blue-500" />}
-                        {lesson.type === 'coding' && <CodeIcon size={12} className="text-orange-500" />}
-                        {lesson.type === 'quiz' && <HelpCircleIcon size={12} className="text-purple-500" />}
-                    </div>
-                ))}
-            </div>
 
-            <div className="flex items-center gap-2 text-[10px] font-medium text-muted-foreground bg-muted/30 px-2 py-1 rounded-full w-fit">
-                <span>{lessonCount} Lessons</span>
-            </div>
+                        {isOwner && (
+                            <div className="mt-3 pt-3 border-t border-white/5">
+                                <ModuleVideoManager
+                                    projectId={projectId}
+                                    moduleIndex={moduleIndex}
+                                    moduleTitle={title}
+                                    lessons={lessons}
+                                />
+                            </div>
+                        )}
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     );
 };
@@ -146,8 +169,8 @@ const SkillTree: React.FC<SkillTreeProps> = ({
         const newNodes: Node[] = [];
         const newEdges: Edge[] = [];
         const centerY = 300; // Center Y
-        const xGap = 350; // Horizontal gap
-        const yOffset = 100; // Vertical zigzag offset
+        const xGap = 250; // Horizontal gap (tighter for constellation feel)
+        const yOffset = 120; // Vertical zigzag offset
 
         curriculum.modules.forEach((mod, index) => {
             let status = 'locked';
@@ -155,7 +178,7 @@ const SkillTree: React.FC<SkillTreeProps> = ({
             if (index === currentModuleIndex) status = 'active';
 
             // Horizontal Zigzag: X increases, Y alternates
-            const xPos = index * xGap + 50;
+            const xPos = index * xGap + 100;
             const yPos = index % 2 === 0 ? centerY - yOffset : centerY + yOffset;
 
             newNodes.push({
@@ -176,11 +199,6 @@ const SkillTree: React.FC<SkillTreeProps> = ({
 
             if (index > 0) {
                 const isPathActive = completedModules.includes(index - 1);
-                // Colors need to be hex for React Flow styles usually, or we can use vars if supported. 
-                // Let's use generic colors that work on both or specifically targeted ones.
-                // #10b981 is emerald-500. #cbd5e1 is slate-300.
-                // Dark mode slate-300 might be too bright for inactive? No, it's fine.
-                // Ideally we check theme here too, but useMemo dependency on theme might cause re-renders.
 
                 newEdges.push({
                     id: `e-${index - 1}-${index}`,
@@ -188,12 +206,9 @@ const SkillTree: React.FC<SkillTreeProps> = ({
                     target: `module-${index}`,
                     animated: isPathActive,
                     style: {
-                        stroke: isPathActive ? '#10b981' : (mounted && theme === 'dark' ? '#334155' : '#cbd5e1'),
-                        strokeWidth: 2
-                    },
-                    markerEnd: {
-                        type: MarkerType.ArrowClosed,
-                        color: isPathActive ? '#10b981' : (mounted && theme === 'dark' ? '#334155' : '#cbd5e1'),
+                        stroke: isPathActive ? '#10b981' : '#333',
+                        strokeWidth: isPathActive ? 2 : 1,
+                        opacity: isPathActive ? 1 : 0.3
                     },
                 });
             }
@@ -205,11 +220,12 @@ const SkillTree: React.FC<SkillTreeProps> = ({
     const [nodesState, , onNodesChange] = useNodesState(nodes);
     const [edgesState, , onEdgesChange] = useEdgesState(edges);
 
-    const bgColor = mounted && theme === 'dark' ? '#020617' : '#f8fafc'; // slate-950 vs slate-50
-    const dotColor = mounted && theme === 'dark' ? '#1e293b' : '#e2e8f0'; // slate-800 vs slate-200
-
     return (
-        <div className="w-full h-full flex-1 bg-background rounded-xl border border-border overflow-hidden">
+        <div className="w-full h-full flex-1 bg-[#02040a] overflow-hidden relative">
+            {/* Starry Background */}
+            <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 pointer-events-none mix-blend-overlay" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#1a1a2e] via-[#02040a] to-[#000000] opacity-80" />
+
             <ReactFlow
                 nodes={nodes}
                 edges={edges}
@@ -220,9 +236,10 @@ const SkillTree: React.FC<SkillTreeProps> = ({
                 attributionPosition="bottom-right"
                 minZoom={0.5}
                 maxZoom={1.5}
+                proOptions={{ hideAttribution: true }}
             >
-                <Background color={dotColor} gap={16} style={{ backgroundColor: bgColor }} />
-                <Controls showInteractive={false} className="fill-foreground text-foreground" />
+                <Background color="#ffffff" gap={50} size={1} style={{ opacity: 0.05 }} />
+                <Controls showInteractive={false} className="!bg-[#111] !border-white/10 !text-white [&>button]:!fill-white" />
             </ReactFlow>
         </div>
     );

@@ -1,0 +1,59 @@
+/**
+ * Get flashcard statistics for the current user
+ */
+export async function getFlashcardStats() {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    const userId = user ? user.id : 'guest_user';
+
+    // Get all cards for this user
+    const allCards = await db.select().from(spacedRepetitionItems)
+        .where(eq(spacedRepetitionItems.userId, userId));
+
+    // Calculate totals
+    const totalCards = allCards.length;
+    const totalReviews = allCards.reduce((sum, card) => sum + (card.totalReviews || 0), 0);
+
+    // Response distribution
+    const easyCount = allCards.reduce((sum, card) => sum + (card.easyCount || 0), 0);
+    const goodCount = allCards.reduce((sum, card) => sum + (card.goodCount || 0), 0);
+    const hardCount = allCards.reduce((sum, card) => sum + (card.hardCount || 0), 0);
+    const againCount = allCards.reduce((sum, card) => sum + (card.againCount || 0), 0);
+
+    // Calculate accuracy (Good + Easy) / Total Reviews
+    const accuracy = totalReviews > 0
+        ? Math.round(((easyCount + goodCount) / totalReviews) * 100)
+        : 0;
+
+    // Cards due today
+    const now = new Date();
+    now.setHours(23, 59, 59, 999); // End of today
+    const dueToday = allCards.filter(card =>
+        new Date(card.nextReviewAt) <= now
+    ).length;
+
+    // Mastery levels
+    const newCards = allCards.filter(card => (card.repetitions || 0) === 0).length;
+    const learningCards = allCards.filter(card =>
+        (card.repetitions || 0) > 0 && (card.repetitions || 0) < 3
+    ).length;
+    const masteredCards = allCards.filter(card => (card.repetitions || 0) >= 3).length;
+
+    return {
+        totalCards,
+        totalReviews,
+        accuracy,
+        dueToday,
+        responseDistribution: {
+            easy: easyCount,
+            good: goodCount,
+            hard: hardCount,
+            again: againCount,
+        },
+        mastery: {
+            new: newCards,
+            learning: learningCards,
+            mastered: masteredCards,
+        }
+    };
+}

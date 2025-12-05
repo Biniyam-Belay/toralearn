@@ -2,47 +2,94 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Brain, Check, X, RotateCcw, ThumbsUp, Loader2, Plus, Sparkles, Code2, ArrowRight } from 'lucide-react';
-import { getDueFlashcards, submitFlashcardReview, generateCustomFlashcards } from '../actions';
+import { Brain, Loader2, Plus, Sparkles, X, Check } from 'lucide-react';
+import { getDueFlashcards, submitFlashcardReview, generateCustomFlashcards, getFlashcardStats, getDecks } from '../actions';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
-import ReactMarkdown from 'react-markdown';
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
-import { prism, vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
-import { useTheme } from 'next-themes';
+import { BrainSidebar } from '@/components/brain/BrainSidebar';
+import { FlashcardFocus } from '@/components/brain/FlashcardFocus';
 
 interface Flashcard {
     id: number;
     question: string;
     answer: string;
     projectId: number | null;
+    deckId: number | null;
 }
 
 export default function BrainPage() {
     const [cards, setCards] = useState<Flashcard[]>([]);
     const [loading, setLoading] = useState(true);
     const [currentIndex, setCurrentIndex] = useState(0);
-    const [isFlipped, setIsFlipped] = useState(false);
     const [sessionComplete, setSessionComplete] = useState(false);
     const [isGeneratingCustom, setIsGeneratingCustom] = useState(false);
     const [customTopic, setCustomTopic] = useState('');
     const [isGenerating, setIsGenerating] = useState(false);
+    const [stats, setStats] = useState<any>(null);
+    const [userStats, setUserStats] = useState<any>(null);
+
+    // Deck State
+    const [decks, setDecks] = useState<any[]>([]);
+    const [selectedDeckId, setSelectedDeckId] = useState<number | null>(null);
 
     useEffect(() => {
-        loadCards();
+        loadInitialData();
     }, []);
 
-    const loadCards = async () => {
+    const loadInitialData = async () => {
         setLoading(true);
         try {
-            const due = await getDueFlashcards();
-            setCards(due);
+            await Promise.all([loadCards(selectedDeckId), loadStats(), loadDecks(), loadUserStats()]);
         } catch (e) {
-            console.error("Failed to load cards", e);
+            console.error("Failed to load initial data", e);
         } finally {
             setLoading(false);
         }
+    };
+
+    const loadDecks = async () => {
+        try {
+            const userDecks = await getDecks();
+            setDecks(userDecks);
+        } catch (e) {
+            console.error("Failed to load decks", e);
+        }
+    };
+
+    const loadUserStats = async () => {
+        try {
+            const { getUserStats } = await import('../actions');
+            const uStats = await getUserStats();
+            setUserStats(uStats);
+        } catch (e) {
+            console.error("Failed to load user stats", e);
+        }
+    };
+
+    const loadCards = async (deckId: number | null) => {
+        // Don't set global loading here to avoid flickering when switching decks
+        try {
+            const due = await getDueFlashcards(deckId || undefined);
+            setCards(due);
+            setCurrentIndex(0);
+            setSessionComplete(false);
+        } catch (e) {
+            console.error("Failed to load cards", e);
+        }
+    };
+
+    const loadStats = async () => {
+        try {
+            const flashcardStats = await getFlashcardStats();
+            setStats(flashcardStats);
+        } catch (e) {
+            console.error("Failed to load stats", e);
+        }
+    };
+
+    const handleSelectDeck = (deckId: number | null) => {
+        setSelectedDeckId(deckId);
+        loadCards(deckId);
     };
 
     const handleRate = async (quality: number) => {
@@ -50,13 +97,13 @@ export default function BrainPage() {
 
         if (currentIndex < cards.length - 1) {
             setCurrentIndex(prev => prev + 1);
-            setIsFlipped(false);
         } else {
             setSessionComplete(true);
         }
 
         try {
             await submitFlashcardReview(currentCard.id, quality);
+            loadStats();
         } catch (e) {
             console.error("Failed to submit review", e);
         }
@@ -66,8 +113,18 @@ export default function BrainPage() {
         if (!customTopic.trim()) return;
         setIsGenerating(true);
         try {
-            await generateCustomFlashcards(customTopic);
-            window.location.reload();
+            const result = await generateCustomFlashcards(customTopic);
+
+            // Refresh decks and select the new one
+            await loadDecks();
+            if (result.deckId) {
+                handleSelectDeck(result.deckId);
+            } else {
+                await loadCards(selectedDeckId);
+            }
+
+            setIsGeneratingCustom(false);
+            setCustomTopic('');
         } catch (e) {
             console.error(e);
         } finally {
@@ -75,258 +132,143 @@ export default function BrainPage() {
         }
     };
 
-    const renderContent = () => {
-        if (loading) {
-            return (
-                <div className="flex-1 flex items-center justify-center">
-                    <Loader2 className="animate-spin text-primary" size={24} />
-                </div>
-            );
-        }
-
-        if (cards.length === 0) {
-            return (
-                <div className="flex-1 flex flex-col items-center justify-center p-6 relative">
-                    <AnimatePresence>
-                        {isGeneratingCustom && (
-                            <motion.div
-                                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                                className="absolute inset-0 bg-background/90 backdrop-blur-md z-50 flex items-center justify-center p-6"
-                            >
-                                <motion.div
-                                    initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }}
-                                    className="w-full max-w-lg"
-                                >
-                                    <div className="flex justify-between items-center mb-8">
-                                        <h2 className="text-2xl font-medium tracking-tight text-foreground">Generate Cards</h2>
-                                        <button onClick={() => setIsGeneratingCustom(false)} className="text-muted-foreground hover:text-foreground transition-colors">
-                                            <X size={24} />
-                                        </button>
-                                    </div>
-                                    <p className="text-muted-foreground mb-6 font-light">
-                                        Enter a topic or paste code. AI will generate 5 flashcards.
-                                    </p>
-                                    <textarea
-                                        value={customTopic}
-                                        onChange={(e) => setCustomTopic(e.target.value)}
-                                        placeholder="e.g. React useEffect dependency array..."
-                                        className="w-full h-40 p-6 rounded-2xl bg-muted border-0 focus:ring-2 focus:ring-primary outline-none resize-none mb-8 text-lg font-medium placeholder:text-muted-foreground/50 text-foreground"
-                                    />
-                                    <button
-                                        onClick={handleGenerateCustom}
-                                        disabled={isGenerating || !customTopic.trim()}
-                                        className="w-full py-4 bg-primary text-primary-foreground rounded-full font-bold hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                                    >
-                                        {isGenerating ? <Loader2 className="animate-spin" size={20} /> : <Sparkles size={20} />}
-                                        {isGenerating ? 'Generating...' : 'Generate'}
-                                    </button>
-                                </motion.div>
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
-
-                    <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-6 text-foreground">
-                        <Brain size={32} />
-                    </div>
-                    <h1 className="text-2xl font-medium text-foreground mb-2">All Caught Up</h1>
-                    <p className="text-muted-foreground mb-8 text-center max-w-md font-light">
-                        No cards due for review. Keep your memory sharp.
-                    </p>
-                    <button
-                        onClick={() => setIsGeneratingCustom(true)}
-                        className="px-8 py-3 bg-primary text-primary-foreground rounded-full font-medium hover:bg-primary/90 transition-colors flex items-center gap-2"
-                    >
-                        <Plus size={18} />
-                        Generate Custom Cards
-                    </button>
-                </div>
-            );
-        }
-
-        if (sessionComplete) {
-            return (
-                <div className="flex-1 flex flex-col items-center justify-center p-6">
-                    <motion.div
-                        initial={{ scale: 0.8, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        className="w-16 h-16 bg-emerald-500/20 rounded-full flex items-center justify-center mb-6 text-emerald-600 dark:text-emerald-400"
-                    >
-                        <Check size={32} />
-                    </motion.div>
-                    <h1 className="text-3xl font-medium text-foreground mb-2">Session Complete</h1>
-                    <p className="text-muted-foreground mb-10 font-light">
-                        You reviewed {cards.length} cards.
-                    </p>
-                    <div className="flex gap-4">
-                        <button
-                            onClick={() => window.location.reload()}
-                            className="px-8 py-3 bg-muted text-foreground rounded-full font-medium hover:bg-muted/80 transition-colors"
-                        >
-                            Review More
-                        </button>
-                        <Link
-                            href="/dashboard"
-                            className="px-8 py-3 bg-primary text-primary-foreground rounded-full font-medium hover:bg-primary/90 transition-colors"
-                        >
-                            Dashboard
-                        </Link>
-                    </div>
-                </div>
-            );
-        }
-
-        const currentCard = cards[currentIndex];
-
+    if (loading) {
         return (
-            <div className="flex-1 flex flex-col items-center justify-center p-6 w-full max-w-4xl mx-auto">
-
-                {/* Progress */}
-                <div className="w-full flex justify-between items-center mb-8 px-4">
-                    <div className="text-sm font-medium text-muted-foreground uppercase tracking-widest">
-                        Card {currentIndex + 1} / {cards.length}
-                    </div>
-                </div>
-
-                {/* Card Container */}
-                <div className="w-full relative perspective-1000 min-h-[500px]">
-                    <AnimatePresence mode="wait">
-                        <motion.div
-                            key={currentCard.id}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -20 }}
-                            transition={{ duration: 0.4, ease: "easeOut" }}
-                            className="w-full h-full"
-                        >
-                            <div
-                                className="w-full h-full min-h-[500px] bg-card rounded-[32px] border border-border shadow-xl shadow-muted/50 p-8 md:p-16 flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:shadow-2xl hover:shadow-muted/60 relative overflow-hidden group"
-                                onClick={() => !isFlipped && setIsFlipped(true)}
-                            >
-                                {/* Subtle Grid Background */}
-                                <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-10 pointer-events-none" />
-
-                                {!isFlipped ? (
-                                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="relative z-10 max-w-2xl w-full">
-                                        <div className="w-12 h-12 bg-muted rounded-2xl flex items-center justify-center mx-auto mb-8 text-muted-foreground">
-                                            <Brain size={24} />
-                                        </div>
-
-                                        <div className="text-2xl md:text-4xl font-medium text-card-foreground leading-tight mb-8">
-                                            <MarkdownContent content={currentCard.question} />
-                                        </div>
-
-                                        <div className="text-sm font-medium text-muted-foreground flex items-center justify-center gap-2 group-hover:text-primary transition-colors">
-                                            <span>Tap to reveal</span>
-                                            <ArrowRight size={14} />
-                                        </div>
-                                    </motion.div>
-                                ) : (
-                                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="relative z-10 w-full text-left">
-                                        <div className="w-full max-w-3xl mx-auto">
-                                            <MarkdownContent content={currentCard.answer} />
-                                        </div>
-                                    </motion.div>
-                                )}
-                            </div>
-                        </motion.div>
-                    </AnimatePresence>
-                </div>
-
-                {/* Controls */}
-                <div className="mt-12 h-20 w-full max-w-2xl">
-                    {isFlipped && (
-                        <motion.div
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            className="grid grid-cols-4 gap-4"
-                        >
-                            <RatingButton label="Again" color="rose" onClick={() => handleRate(1)} />
-                            <RatingButton label="Hard" color="orange" onClick={() => handleRate(3)} />
-                            <RatingButton label="Good" color="blue" onClick={() => handleRate(4)} />
-                            <RatingButton label="Easy" color="emerald" onClick={() => handleRate(5)} />
-                        </motion.div>
-                    )}
-                </div>
+            <div className="min-h-screen bg-[#050505] flex items-center justify-center">
+                <Loader2 className="animate-spin text-[#FF4D29]" size={32} />
             </div>
         );
-    };
+    }
 
     return (
-        <div className="min-h-screen bg-background flex flex-col font-sans text-foreground selection:bg-primary selection:text-primary-foreground">
+        <div className="h-screen bg-[#050505] flex flex-col font-sans text-white selection:bg-[#FF4D29] selection:text-white overflow-hidden">
             <Navbar />
-            <main className="flex-1 flex flex-col relative">
-                {renderContent()}
-            </main>
-            <Footer />
-        </div>
-    );
-}
 
-function RatingButton({ label, color, onClick }: { label: string, color: string, onClick: () => void }) {
-    const colors: any = {
-        rose: "hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400 border-rose-100 dark:border-rose-900/20",
-        orange: "hover:bg-orange-500/10 hover:text-orange-600 dark:hover:text-orange-400 border-orange-100 dark:border-orange-900/20",
-        blue: "hover:bg-blue-500/10 hover:text-blue-600 dark:hover:text-blue-400 border-blue-100 dark:border-blue-900/20",
-        emerald: "hover:bg-emerald-500/10 hover:text-emerald-600 dark:hover:text-emerald-400 border-emerald-100 dark:border-emerald-900/20",
-    };
+            <main className="flex-1 container max-w-[1600px] mx-auto pt-24 pb-6 px-4 md:px-6 h-full min-h-0">
+                <div className="grid grid-cols-1 lg:grid-cols-[3.5fr_5.5fr] gap-6 h-full">
 
-    return (
-        <button
-            onClick={onClick}
-            className={`flex flex-col items-center justify-center py-4 rounded-2xl bg-card border border-border shadow-sm transition-all hover:scale-105 hover:shadow-md ${colors[color]}`}
-        >
-            <span className="text-sm font-bold">{label}</span>
-        </button>
-    );
-}
+                    {/* --- LEFT COLUMN: STATS & DECKS --- */}
+                    <div className="hidden lg:block h-full min-h-0">
+                        <BrainSidebar
+                            stats={stats}
+                            userStats={userStats}
+                            sessionProgress={cards.length > 0 ? currentIndex / cards.length : 1}
+                            onGenerateCustom={() => setIsGeneratingCustom(true)}
+                            decks={decks}
+                            selectedDeckId={selectedDeckId}
+                            onSelectDeck={handleSelectDeck}
+                        />
+                    </div>
 
-function MarkdownContent({ content }: { content: string }) {
-    const { theme } = useTheme();
-    const [mounted, setMounted] = useState(false);
-
-    useEffect(() => setMounted(true), []);
-    const syntaxTheme = mounted && theme === 'dark' ? vscDarkPlus : prism;
-
-    return (
-        <div className="prose prose-lg max-w-none dark:prose-invert prose-headings:font-medium prose-p:text-muted-foreground prose-code:text-primary prose-pre:bg-muted prose-pre:border prose-pre:border-border prose-pre:shadow-sm prose-pre:rounded-2xl prose-pre:p-0">
-            <ReactMarkdown
-                components={{
-                    code({ node, inline, className, children, ...props }: any) {
-                        const match = /language-(\w+)/.exec(className || '')
-                        return !inline && match ? (
-                            <div className="relative group">
-                                <div className="absolute top-3 right-3 flex gap-1.5 z-10">
-                                    <div className="w-2.5 h-2.5 rounded-full bg-muted-foreground/20" />
-                                    <div className="w-2.5 h-2.5 rounded-full bg-muted-foreground/20" />
-                                    <div className="w-2.5 h-2.5 rounded-full bg-muted-foreground/20" />
+                    {/* --- CENTER COLUMN: FOCUS ZONE --- */}
+                    <div className="h-full min-h-0 flex flex-col">
+                        {cards.length === 0 ? (
+                            // Empty State
+                            <div className="flex-1 flex flex-col items-center justify-center bg-[#111] border border-white/5 rounded-3xl p-8 text-center relative overflow-hidden">
+                                <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-5 pointer-events-none" />
+                                <div className="w-24 h-24 bg-[#FF4D29]/10 rounded-full flex items-center justify-center mb-6">
+                                    <Brain size={48} className="text-[#FF4D29]" />
                                 </div>
-                                <SyntaxHighlighter
-                                    style={syntaxTheme}
-                                    language={match[1]}
-                                    PreTag="div"
-                                    customStyle={{
-                                        background: 'transparent',
-                                        padding: '1.5rem',
-                                        fontSize: '0.9rem',
-                                        lineHeight: '1.5',
-                                        borderRadius: '1rem',
-                                        margin: 0
-                                    }}
-                                    {...props}
+                                <h2 className="text-3xl font-bold mb-2">
+                                    {selectedDeckId ? 'Deck Complete!' : 'All Caught Up!'}
+                                </h2>
+                                <p className="text-white/40 max-w-md mb-8">
+                                    {selectedDeckId
+                                        ? "You've reviewed all cards in this deck for now."
+                                        : "Your neural network is optimized. Check back later or generate a custom deck."}
+                                </p>
+                                <button
+                                    onClick={() => setIsGeneratingCustom(true)}
+                                    className="px-8 py-4 bg-[#FF4D29] text-white rounded-full font-bold hover:bg-[#FF4D29]/90 transition-all hover:scale-105 shadow-lg shadow-[#FF4D29]/20 flex items-center gap-2"
                                 >
-                                    {String(children).replace(/\n$/, '')}
-                                </SyntaxHighlighter>
+                                    <Plus size={20} />
+                                    Generate Custom Deck
+                                </button>
+                            </div>
+                        ) : sessionComplete ? (
+                            // Complete State
+                            <div className="flex-1 flex flex-col items-center justify-center bg-[#111] border border-white/5 rounded-3xl p-8 text-center relative overflow-hidden">
+                                <div className="w-24 h-24 bg-emerald-500/10 rounded-full flex items-center justify-center mb-6">
+                                    <Check size={48} className="text-emerald-500" />
+                                </div>
+                                <h2 className="text-3xl font-bold mb-2">Session Complete</h2>
+                                <p className="text-white/40 max-w-md mb-8">You've successfully reviewed {cards.length} cards. Neural pathways strengthened.</p>
+                                <div className="flex gap-4">
+                                    <button
+                                        onClick={() => loadCards(selectedDeckId)}
+                                        className="px-6 py-3 bg-white/5 hover:bg-white/10 rounded-full font-medium transition-colors"
+                                    >
+                                        Review More
+                                    </button>
+                                    <Link
+                                        href="/dashboard"
+                                        className="px-6 py-3 bg-[#FF4D29] text-white rounded-full font-medium hover:bg-[#FF4D29]/90 transition-colors shadow-lg shadow-[#FF4D29]/20"
+                                    >
+                                        Return to Base
+                                    </Link>
+                                </div>
                             </div>
                         ) : (
-                            <code className={`${className} bg-muted text-muted-foreground px-1.5 py-0.5 rounded-md font-mono text-[0.9em]`} {...props}>
-                                {children}
-                            </code>
-                        )
-                    }
-                }}
-            >
-                {content}
-            </ReactMarkdown>
+                            // Active Card
+                            <FlashcardFocus
+                                card={cards[currentIndex]}
+                                onRate={handleRate}
+                            />
+                        )}
+                    </div>
+
+                </div>
+            </main>
+
+            {/* Custom Generator Modal */}
+            <AnimatePresence>
+                {isGeneratingCustom && (
+                    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-6">
+                        <motion.div
+                            initial={{ scale: 0.9, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0.9, opacity: 0 }}
+                            className="bg-[#111] border border-white/10 w-full max-w-lg rounded-3xl p-8 relative overflow-hidden"
+                        >
+                            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#FF4D29] to-transparent" />
+                            <button
+                                onClick={() => setIsGeneratingCustom(false)}
+                                className="absolute top-4 right-4 p-2 hover:bg-white/5 rounded-full transition-colors"
+                            >
+                                <X size={20} className="text-white/40" />
+                            </button>
+
+                            <div className="flex items-center gap-3 mb-6">
+                                <div className="w-10 h-10 bg-[#FF4D29]/10 rounded-xl flex items-center justify-center text-[#FF4D29]">
+                                    <Sparkles size={20} />
+                                </div>
+                                <h2 className="text-xl font-bold">Generate Custom Deck</h2>
+                            </div>
+
+                            <p className="text-white/60 mb-6 text-sm">
+                                Enter a topic, code snippet, or concept. Our AI will generate 5 high-quality flashcards for you instantly.
+                            </p>
+
+                            <textarea
+                                value={customTopic}
+                                onChange={(e) => setCustomTopic(e.target.value)}
+                                placeholder="e.g. Advanced React Hooks patterns..."
+                                className="w-full h-32 bg-[#0A0A0A] border border-white/10 rounded-xl p-4 text-white placeholder:text-white/20 focus:outline-none focus:border-[#FF4D29]/50 transition-colors resize-none mb-6"
+                            />
+
+                            <button
+                                onClick={handleGenerateCustom}
+                                disabled={isGenerating || !customTopic.trim()}
+                                className="w-full py-4 bg-[#FF4D29] text-white rounded-xl font-bold hover:bg-[#FF4D29]/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                            >
+                                {isGenerating ? <Loader2 className="animate-spin" size={20} /> : <Sparkles size={20} />}
+                                {isGenerating ? 'Generating Neural Links...' : 'Generate Deck'}
+                            </button>
+                        </motion.div>
+                    </div>
+                )}
+            </AnimatePresence>
         </div>
     );
 }
+
