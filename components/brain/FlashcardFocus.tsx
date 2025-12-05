@@ -89,7 +89,11 @@ export function FlashcardFocus({ card, onRate }: FlashcardFocusProps) {
                                             <div className="text-xs font-bold text-[#FF4D29] uppercase tracking-wider mb-4 flex items-center gap-2">
                                                 <Check size={14} /> Answer
                                             </div>
-                                            <div className="prose prose-invert prose-sm max-w-none">
+                                            <div className={`prose prose-invert max-w-none ${card.answer.length < 100 ? 'prose-xl leading-relaxed' :
+                                                    card.answer.length < 300 ? 'prose-lg leading-relaxed' :
+                                                        card.answer.length < 600 ? 'prose-base' :
+                                                            'prose-sm'
+                                                }`}>
                                                 <MarkdownContent content={card.answer} />
                                             </div>
                                         </div>

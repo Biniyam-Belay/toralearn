@@ -156,54 +156,6 @@ const NeoLayout: React.FC<NeoLayoutProps> = ({
     router.push(`?${params.toString()}`);
   };
 
-  // Floating Nav Visibility Logic
-  const [isNavVisible, setIsNavVisible] = useState(true);
-  const lastScrollY = useRef(0);
-  const hideTimer = useRef<NodeJS.Timeout | null>(null);
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-
-  const showNavWithTimeout = useCallback(() => {
-    setIsNavVisible(true);
-    if (hideTimer.current) clearTimeout(hideTimer.current);
-    hideTimer.current = setTimeout(() => {
-      setIsNavVisible(false);
-    }, 10000);
-  }, []);
-
-  const handleScroll = useCallback(() => {
-    if (!scrollContainerRef.current) return;
-
-    const currentScrollY = scrollContainerRef.current.scrollTop;
-    const isScrollingUp = currentScrollY < lastScrollY.current;
-    const isScrollingDown = currentScrollY > lastScrollY.current;
-
-    if (isScrollingUp) {
-      showNavWithTimeout();
-    } else if (isScrollingDown && currentScrollY > 50) {
-      // Hide immediately on scroll down (if not at very top)
-      setIsNavVisible(false);
-      if (hideTimer.current) clearTimeout(hideTimer.current);
-    }
-
-    lastScrollY.current = currentScrollY;
-  }, [showNavWithTimeout]);
-
-  // Initial 10s visibility on mount
-  useEffect(() => {
-    showNavWithTimeout();
-    return () => {
-      if (hideTimer.current) clearTimeout(hideTimer.current);
-    };
-  }, [showNavWithTimeout]);
-
-  // Check if current lesson has a quiz
-  let hasQuiz = false;
-  if (curriculum?.modules?.[moduleIndex]?.lessons?.[lessonIndex]) {
-    const lesson = curriculum.modules[moduleIndex].lessons[lessonIndex];
-    if (lesson.questions && lesson.questions.length > 0) {
-      hasQuiz = true;
-    }
-  }
 
   return (
     <EditorContextProvider
@@ -318,63 +270,12 @@ const NeoLayout: React.FC<NeoLayoutProps> = ({
           {/* Main Content Scroll Area */}
           <div className="flex-1 flex overflow-hidden relative">
             <div
-              ref={scrollContainerRef}
-              onScroll={handleScroll}
               className="flex-1 relative overflow-y-auto no-scrollbar pb-24"
             >
               <div className="w-full h-full">
                 {children}
               </div>
             </div>
-
-            {/* Floating Bottom Navigation */}
-            <AnimatePresence>
-              {isNavVisible && (
-                <motion.div
-                  initial={{ y: 100, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: 100, opacity: 0 }}
-                  transition={{ type: "spring", damping: 20, stiffness: 300 }}
-                  className="absolute bottom-8 left-8 z-[100]"
-                  onMouseEnter={() => {
-                    setIsNavVisible(true);
-                    if (hideTimer.current) clearTimeout(hideTimer.current);
-                  }}
-                  onMouseLeave={showNavWithTimeout}
-                >
-                  <div className="flex items-center gap-2 p-2 bg-[#111]/90 backdrop-blur-md border border-white/10 shadow-2xl rounded-2xl ring-1 ring-white/5">
-                    {[
-                      { name: "Lesson", view: "lesson", icon: BookOpen, show: true },
-                      { name: "Code", view: "code", icon: Code2, show: true },
-                      { name: "Quiz", view: "quiz", icon: Zap, show: hasQuiz || currentLessonType === 'quiz' }
-                    ]
-                      .filter(tab => tab.show)
-                      .map(tab => {
-                        const isActive = activeView === tab.view;
-                        return (
-                          <button
-                            key={tab.view}
-                            onClick={() => handleTabClick(tab.view)}
-                            className={`
-                            group flex items-center justify-center gap-0 hover:gap-2 px-3 h-10 rounded-xl transition-all duration-300 ease-out overflow-hidden
-                            ${isActive
-                                ? "bg-[#FF4D29] text-white shadow-lg shadow-[#FF4D29]/20 w-auto"
-                                : "text-gray-400 hover:text-white hover:bg-white/5 w-10 hover:w-auto"
-                              }
-                          `}
-                            title={tab.name}
-                          >
-                            <tab.icon size={18} className={`shrink-0 ${isActive ? "text-white" : "text-gray-400 group-hover:text-white"}`} />
-                            <span className={`whitespace-nowrap text-sm font-medium ${isActive ? "inline-block" : "hidden group-hover:inline-block"}`}>
-                              {tab.name}
-                            </span>
-                          </button>
-                        );
-                      })}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
           </div>
         </main>
 

@@ -6,7 +6,6 @@ import { createClient } from '@/lib/supabase/client';
 import { useEffect, useState, useRef } from 'react';
 import { LogOut, Menu, X, ArrowUpRight } from 'lucide-react';
 import { signout } from '@/app/actions/auth';
-import { ThemeToggle } from './ThemeToggle';
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
@@ -50,6 +49,7 @@ export default function Navbar({ user: initialUser, profile }: NavbarProps) {
         { name: 'New Path', href: '/new-path', show: !!user },
         { name: 'Explore', href: '/explore', show: !!user },
         { name: 'The Brain', href: '/brain', show: !!user },
+        { name: 'Interview', href: '/interview', show: !!user },
         { name: 'Leaderboard', href: '/leaderboard', show: !!user },
         { name: 'Pricing', href: '/pricing', show: !!user },
     ];
@@ -68,7 +68,7 @@ export default function Navbar({ user: initialUser, profile }: NavbarProps) {
             transition={{ duration: 0.35, ease: "easeInOut" }}
             className="fixed top-0 left-0 right-0 z-50 pt-6 pointer-events-none"
         >
-            <div className="container mx-auto px-4 md:px-6 pointer-events-auto">
+            <div className="w-full max-w-[1800px] mx-auto px-4 md:px-6 pointer-events-auto">
                 <div className="flex items-center justify-between h-14 bg-[#050505]/30 backdrop-blur-sm border-b border-white/5 px-6">
 
                     {/* Logo */}
@@ -101,10 +101,6 @@ export default function Navbar({ user: initialUser, profile }: NavbarProps) {
 
                     {/* Right Side */}
                     <div className="flex items-center gap-2">
-                        <div className="hidden sm:block opacity-50 hover:opacity-100 transition-opacity">
-                            <ThemeToggle />
-                        </div>
-
                         {user ? (
                             <div className="relative ml-2">
                                 <button

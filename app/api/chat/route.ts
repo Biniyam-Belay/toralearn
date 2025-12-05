@@ -25,7 +25,7 @@ Be concise but thorough. Use simple language and break down complex ideas.`;
             messages: messages.map((m: any) => ({ role: m.role, content: m.content })),
         });
 
-        return result.toDataStreamResponse();
+        return result.toTextStreamResponse();
     } catch (error: any) {
         console.error('[Chat API] Error:', error);
         return new Response(JSON.stringify({ error: error.message }), {

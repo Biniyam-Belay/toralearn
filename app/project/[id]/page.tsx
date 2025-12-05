@@ -1,16 +1,12 @@
 import { Markdown } from '@/components/Markdown';
-import { submitChallenge } from '@/app/actions';
-import { useEditorContent } from '@/contexts/EditorContentContext';
 import { Loader2, Sparkles } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { getProject, Curriculum } from '@/lib/project-utils';
 import LessonGenerator from '@/components/LessonGenerator';
-import CodeEditor from '@/components/CodeEditor';
+import LessonCodingEditor from '@/components/project/LessonCodingEditor';
 import CompleteButton from '@/components/CompleteButton';
 import Quiz from '@/components/gen-ui/Quiz';
-import CheckCodeClientButton from '@/components/CheckCodeClientButton';
 import SkillTree from '@/components/SkillTree';
-import SplitPaneEditor from '@/components/SplitPaneEditor';
 import QuizLessonView from '@/components/QuizLessonView';
 import LessonFeedback from '@/components/LessonFeedback';
 import { PublishButton } from '@/components/project/PublishButton';
@@ -257,45 +253,12 @@ func main() {
         {/* --- CODE VIEW --- */}
         {(currentView === 'code' || (lesson.type === 'coding' || lesson.type === 'capstone')) && (
           <div className="absolute inset-0 flex flex-col bg-[#050505] animate-in fade-in duration-500">
-            <div className="flex-1 relative overflow-hidden">
-              <SplitPaneEditor
-                projectId={projectId}
-                lesson={lesson}
-                initialFiles={initialFiles as Record<string, string>}
-              />
-            </div>
-
-            {/* Code Actions Toolbar */}
-            <div className="h-auto py-2 border-t border-white/10 bg-[#050505] px-4 flex items-center justify-between shrink-0 z-10">
-              <div className="flex items-center gap-3 text-xs font-medium text-gray-500">
-                <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-green-500/10 text-green-400 border border-green-500/20">
-                  <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-                  <span>Saved</span>
-                </div>
-                <span className="text-gray-600">|</span>
-                <span>{lesson.title}</span>
-              </div>
-              <div className="flex items-center gap-4">
-                {(lesson.type === 'coding' || lesson.type === 'capstone') ? (
-                  <CheckCodeClientButton
-                    projectId={projectId}
-                    moduleIndex={moduleIndex}
-                    lessonIndex={lessonIndex}
-                    lessonCriteria={lesson.description}
-                    initialFiles={initialFiles as Record<string, string>}
-                  />
-                ) : (
-                  <div className="text-xs text-gray-500 font-medium px-3">Playground Mode</div>
-                )}
-                <CompleteButton
-                  projectId={projectId}
-                  moduleIndex={moduleIndex}
-                  lessonIndex={lessonIndex}
-                  initialCompleted={(lesson as any).completed || false}
-                  nextLessonUrl={nextLessonUrl}
-                />
-              </div>
-            </div>
+            <LessonCodingEditor
+              projectId={projectId}
+              moduleIndex={moduleIndex}
+              lessonIndex={lessonIndex}
+              initialCurriculum={curriculum}
+            />
           </div>
         )}
 

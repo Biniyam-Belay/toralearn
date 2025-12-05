@@ -4,6 +4,7 @@ import { streamUI, createStreamableUI, createStreamableValue } from '@ai-sdk/rsc
 import { google } from '@ai-sdk/google';
 import { generateObject } from 'ai';
 import { z } from 'zod';
+import { revalidatePath } from 'next/cache';
 import Quiz from '@/components/gen-ui/Quiz';
 import { db } from '@/lib/db';
 import { projects, geminiCache, projectFiles, chatHistory, spacedRepetitionItems, activityLog, lessonFeedback, users, decks } from '@/db/schema'; // Import chatHistory
@@ -15,72 +16,37 @@ import { executeCode } from '@/lib/code-execution';
 import { createClient } from '@/lib/supabase/server';
 
 export async function getDecks() {
-    const userDecks = await db.select().from(decks).orderBy(desc(decks.createdAt));
-    
-    // Get card counts for each deck
-    const decksWithCounts = await Promise.all(userDecks.map(async (deck) => {
-        const [result] = await db.select({ count: count() })
-            .from(spacedRepetitionItems)
-            .where(eq(spacedRepetitionItems.deckId, deck.id));
-        return { ...deck, count: result.count };
-    }));
+  const userDecks = await db.select().from(decks).orderBy(desc(decks.createdAt));
 
-    return decksWithCounts;
+  // Get card counts for each deck
+  const decksWithCounts = await Promise.all(userDecks.map(async (deck) => {
+    const [result] = await db.select({ count: count() })
+      .from(spacedRepetitionItems)
+      .where(eq(spacedRepetitionItems.deckId, deck.id));
+    return { ...deck, count: result.count };
+  }));
+
+  return decksWithCounts;
 }
 
-export async function getFlashcardStats() {
-    const [totalResult] = await db.select({ count: count() }).from(spacedRepetitionItems);
-    const [dueResult] = await db.select({ count: count() })
-        .from(spacedRepetitionItems)
-        .where(lte(spacedRepetitionItems.nextReviewAt, new Date()));
-    
-    // "Mastered" can be defined as interval > 21 days
-    const [masteredResult] = await db.select({ count: count() })
-        .from(spacedRepetitionItems)
-        .where(sql`${spacedRepetitionItems.interval} > 21`);
-
-    // Calculate accuracy from recent activity
-    const recentLogs = await db.select().from(activityLog)
-        .where(eq(activityLog.actionType, 'flashcard_review'))
-        .orderBy(desc(activityLog.createdAt))
-        .limit(50);
-        
-    let correct = 0;
-    const totalReviewed = recentLogs.length;
-    
-    if (totalReviewed > 0) {
-        recentLogs.forEach(log => {
-             const meta = log.metadata as any;
-             if (meta && meta.quality >= 3) correct++;
-        });
-    }
-    
-    const accuracy = totalReviewed > 0 ? Math.round((correct / totalReviewed) * 100) : 0;
-
-    return {
-        total: totalResult.count,
-        due: dueResult.count,
-        mastered: masteredResult.count,
-        accuracy: accuracy,
-    };
-}
+// getFlashcardStats moved to flashcard-stats.ts
 
 // ... existing generateFlashcardsForLesson ...
 
 export async function getDueFlashcards(deckId?: number) {
   const now = new Date();
-  
+
   let query = db.select().from(spacedRepetitionItems)
     .where(lte(spacedRepetitionItems.nextReviewAt, now))
     .limit(20);
-    
+
   if (deckId) {
-      query = db.select().from(spacedRepetitionItems)
-        .where(and(
-            lte(spacedRepetitionItems.nextReviewAt, now),
-            eq(spacedRepetitionItems.deckId, deckId)
-        ))
-        .limit(20);
+    query = db.select().from(spacedRepetitionItems)
+      .where(and(
+        lte(spacedRepetitionItems.nextReviewAt, now),
+        eq(spacedRepetitionItems.deckId, deckId)
+      ))
+      .limit(20);
   }
 
   const dueCards = await query;
@@ -110,17 +76,17 @@ export async function generateCustomFlashcards(topic: string) {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
     const userId = user ? user.id : 'guest_user';
-    
+
     const [newDeck] = await db.insert(decks).values({
-        userId: userId,
-        title: topic,
-        description: `Custom generated deck for ${topic}`,
+      userId: userId,
+      title: topic,
+      description: `Custom generated deck for ${topic}`,
     }).returning();
 
     // 2. Insert into DB with deckId
     const cards = object.flashcards.map(card => ({
       userId: userId,
-      projectId: null, 
+      projectId: null,
       deckId: newDeck.id, // Link to the new deck
       question: card.question,
       answer: card.answer,
@@ -701,6 +667,10 @@ export async function toggleLessonCompletion(projectId: number, moduleIndex: num
         await db.update(users)
           .set({ xp: sql`${users.xp} + 100` })
           .where(eq(users.id, dbUser.id));
+          
+        revalidatePath('/dashboard');
+        revalidatePath('/leaderboard');
+        revalidatePath(`/project/${projectId}`);
       }
     }
   }
@@ -939,7 +909,7 @@ export async function generate(
       console.error("StreamUI Error:", err);
       if (err.message.includes('429') || err.message.includes('Quota exceeded') || err.message.includes('rate limit')) {
         const msg = "I've hit my daily thought limit! 🧠💤 Please try again later or check your billing plan.";
-        ui.update(<div className="p-4 bg-amber-50 text-amber-800 rounded-lg border border-amber-200 text-sm">{msg}</div>);
+        ui.update(<div className="p-4 bg-amber-50 text-amber-800 rounded-lg border border-amber-200 text-sm" > {msg} </div>);
         text.update(msg);
         ui.done();
         text.done();
@@ -956,7 +926,7 @@ export async function generate(
   } catch (error: any) {
     console.error('Error in generate function:', error);
     try {
-      ui.error(<div>Error: {error.message}</div>);
+      ui.error(<div>Error: {error.message} </div>);
     } catch (e) {
       console.error('Failed to send error to UI stream:', e);
     }
@@ -1054,12 +1024,21 @@ export async function submitFlashcardReview(cardId: number, quality: number) {
   const nextReviewDate = new Date();
   nextReviewDate.setDate(nextReviewDate.getDate() + interval);
 
+  // Update Stats
+  const updates: any = {
+    interval,
+    easeFactor: Math.round(newEaseFactor),
+    nextReviewAt: nextReviewDate,
+    totalReviews: sql`${spacedRepetitionItems.totalReviews} + 1`,
+  };
+
+  if (quality < 3) updates.againCount = sql`${spacedRepetitionItems.againCount} + 1`;
+  else if (quality === 3) updates.hardCount = sql`${spacedRepetitionItems.hardCount} + 1`;
+  else if (quality === 4) updates.goodCount = sql`${spacedRepetitionItems.goodCount} + 1`;
+  else if (quality === 5) updates.easyCount = sql`${spacedRepetitionItems.easyCount} + 1`;
+
   await db.update(spacedRepetitionItems)
-    .set({
-      interval,
-      easeFactor: Math.round(newEaseFactor),
-      nextReviewAt: nextReviewDate,
-    })
+    .set(updates)
     .where(eq(spacedRepetitionItems.id, cardId));
 
   await db.insert(activityLog).values({
@@ -1067,6 +1046,25 @@ export async function submitFlashcardReview(cardId: number, quality: number) {
     actionType: 'flashcard_review',
     metadata: { cardId, quality, interval },
   });
+
+  // Award XP for successful review
+  if (quality >= 3) {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    
+    if (user) {
+       const dbUser = await db.query.users.findFirst({ where: eq(users.clerkId, user.id) });
+       if (dbUser) {
+         await db.update(users)
+           .set({ xp: sql`${users.xp} + 10` })
+           .where(eq(users.id, dbUser.id));
+       }
+    }
+  }
+
+  revalidatePath('/dashboard');
+  revalidatePath('/leaderboard');
+  revalidatePath('/brain');
 
   return { success: true, nextReview: nextReviewDate };
 }
@@ -1136,7 +1134,18 @@ export async function getUserStats() {
     heatmap[date] = (heatmap[date] || 0) + 1;
   });
 
+  // Calculate Level and Title
+  const level = Math.floor(totalXp / 1000) + 1;
+  let title = 'Apprentice';
+  if (level >= 5) title = 'Explorer';
+  if (level >= 10) title = 'Architect';
+  if (level >= 20) title = 'Grandmaster';
+  if (level >= 50) title = 'Visionary';
+
   return {
+    name: dbUser?.name || 'Learner',
+    level,
+    title,
     totalXp,
     lessonsCompleted,
     cardsReviewed,

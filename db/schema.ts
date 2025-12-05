@@ -151,3 +151,23 @@ export const decks = pgTable('decks', {
   description: text('description'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
+
+export const userChallenges = pgTable('user_challenges', {
+  id: serial('id').primaryKey(),
+  userId: text('user_id').notNull(),
+  challengeId: text('challenge_id').notNull(),
+  status: text('status').notNull(), // 'completed', 'failed'
+  code: text('code'), // The user's solution
+  completedAt: timestamp('completed_at').defaultNow().notNull(),
+}, (table) => ({
+  unq: unique('user_challenge_unq').on(table.userId, table.challengeId),
+}));
+
+export const interviewPreps = pgTable('interview_preps', {
+  id: serial('id').primaryKey(),
+  userId: text('user_id').notNull(),
+  targetRole: text('target_role').notNull(), // e.g. "Senior Frontend Engineer"
+  experienceLevel: text('experience_level').notNull(), // 'junior', 'mid', 'senior'
+  curriculum: jsonb('curriculum').notNull(), // The generated path
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});

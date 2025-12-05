@@ -11,9 +11,10 @@ interface TerminalOutputProps {
     } | null;
     isRunning: boolean;
     onClear?: () => void;
+    showHeader?: boolean;
 }
 
-export function TerminalOutput({ output, isRunning, onClear }: TerminalOutputProps) {
+export function TerminalOutput({ output, isRunning, onClear, showHeader = true }: TerminalOutputProps) {
     if (!output && !isRunning) {
         return (
             <div className="h-full flex flex-col items-center justify-center text-muted-foreground p-8 text-center">
@@ -25,22 +26,24 @@ export function TerminalOutput({ output, isRunning, onClear }: TerminalOutputPro
 
     return (
         <div className="h-full flex flex-col bg-slate-950 text-slate-300 font-mono text-sm">
-            <div className="flex items-center justify-between px-4 py-2 border-b border-slate-800 bg-slate-900/50">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                    <Terminal size={12} />
-                    Terminal
-                </span>
-                {onClear && (
-                    <button
-                        onClick={onClear}
-                        className="text-xs text-slate-500 hover:text-slate-300 transition-colors"
-                    >
-                        Clear
-                    </button>
-                )}
-            </div>
+            {showHeader && (
+                <div className="flex items-center justify-between px-4 py-2 border-b border-slate-800 bg-slate-900/50">
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                        <Terminal size={12} />
+                        Terminal
+                    </span>
+                    {onClear && (
+                        <button
+                            onClick={onClear}
+                            className="text-xs text-slate-500 hover:text-slate-300 transition-colors"
+                        >
+                            Clear
+                        </button>
+                    )}
+                </div>
+            )}
 
-            <div className="flex-1 overflow-auto p-4 space-y-2">
+            <div className="flex-1 overflow-auto p-4 space-y-2 custom-scrollbar">
                 {isRunning && (
                     <div className="flex items-center gap-2 text-blue-400">
                         <Loader2 className="w-3 h-3 animate-spin" />

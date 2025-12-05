@@ -1,3 +1,10 @@
+'use server';
+
+import { createClient } from '@/lib/supabase/server';
+import { db } from '@/lib/db';
+import { spacedRepetitionItems } from '@/db/schema';
+import { eq } from 'drizzle-orm';
+
 /**
  * Get flashcard statistics for the current user
  */
@@ -12,13 +19,13 @@ export async function getFlashcardStats() {
 
     // Calculate totals
     const totalCards = allCards.length;
-    const totalReviews = allCards.reduce((sum, card) => sum + (card.totalReviews || 0), 0);
+    const totalReviews = allCards.reduce((sum: number, card) => sum + (card.totalReviews || 0), 0);
 
     // Response distribution
-    const easyCount = allCards.reduce((sum, card) => sum + (card.easyCount || 0), 0);
-    const goodCount = allCards.reduce((sum, card) => sum + (card.goodCount || 0), 0);
-    const hardCount = allCards.reduce((sum, card) => sum + (card.hardCount || 0), 0);
-    const againCount = allCards.reduce((sum, card) => sum + (card.againCount || 0), 0);
+    const easyCount = allCards.reduce((sum: number, card) => sum + (card.easyCount || 0), 0);
+    const goodCount = allCards.reduce((sum: number, card) => sum + (card.goodCount || 0), 0);
+    const hardCount = allCards.reduce((sum: number, card) => sum + (card.hardCount || 0), 0);
+    const againCount = allCards.reduce((sum: number, card) => sum + (card.againCount || 0), 0);
 
     // Calculate accuracy (Good + Easy) / Total Reviews
     const accuracy = totalReviews > 0
