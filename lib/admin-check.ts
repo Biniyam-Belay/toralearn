@@ -13,6 +13,11 @@ export async function requireAdmin() {
         redirect('/login');
     }
 
+    // Failsafe: Check environment variable
+    if (process.env.SUPER_ADMIN_EMAIL && user.email === process.env.SUPER_ADMIN_EMAIL) {
+        return user;
+    }
+
     const dbUser = await db.query.users.findFirst({
         where: eq(users.clerkId, user.id),
         columns: { role: true }
@@ -31,6 +36,11 @@ export async function checkAdminApi() {
 
     if (!user) {
         return { authorized: false, status: 401, error: 'Unauthorized' };
+    }
+
+    // Failsafe: Check environment variable
+    if (process.env.SUPER_ADMIN_EMAIL && user.email === process.env.SUPER_ADMIN_EMAIL) {
+        return { authorized: true, user };
     }
 
     const dbUser = await db.query.users.findFirst({

@@ -14,7 +14,7 @@ interface NavbarProps {
     profile?: any;
 }
 
-export default function Navbar({ user: initialUser, profile }: NavbarProps) {
+export default function Navbar({ user: initialUser, profile: initialProfile }: NavbarProps) {
     const [user, setUser] = useState(initialUser);
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -31,6 +31,18 @@ export default function Navbar({ user: initialUser, profile }: NavbarProps) {
             });
         }
     }, [initialUser]);
+
+    const [profile, setProfile] = useState(initialProfile);
+
+    useEffect(() => {
+        if (user && !profile) {
+            import('@/app/actions/user').then(({ getUserProfile }) => {
+                getUserProfile(user.id).then((data) => {
+                    if (data) setProfile(data);
+                });
+            });
+        }
+    }, [user, profile]);
 
     useMotionValueEvent(scrollY, "change", (latest) => {
         const previous = lastScrollY.current;

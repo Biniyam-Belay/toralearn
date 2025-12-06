@@ -108,3 +108,13 @@ export async function syncUser(user: { id: string; email?: string; user_metadata
     // This ensures that even if the guest user record was lost, we restore XP from the projects
     await recalculateUserXP(user.id);
 }
+
+export async function getUserProfile(userId: string) {
+    if (!userId) return null;
+
+    const profile = await db.query.users.findFirst({
+        where: eq(users.clerkId, userId),
+    });
+
+    return profile;
+}
