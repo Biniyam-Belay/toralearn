@@ -442,8 +442,8 @@ export async function generateLessonContent(projectId: string, moduleIndex: numb
   }
 
   const prompt = `
-    You are a Distinguished Engineer and Technical Author from 2026.
-    Your task is to generate high-fidelity, "production-grade" educational content that reflects the latest industry standards (2025/2026 era).
+    You are a Senior Technical Author and Engineering Mentor.
+    Your task is to generate high-quality, production-grade educational content that adheres to current industry best practices.
 
     ** Lesson Metadata:**
     - ** Title:** "${lesson.title}"
@@ -451,39 +451,44 @@ export async function generateLessonContent(projectId: string, moduleIndex: numb
     - ** Type:** "${lesson.type}"
     - ** Course Context:** "${project.northStar}"
 
-    ** Core Philosophy (The 2026 Standard):**
-    - ** Modernity:** Use ONLY modern syntax. (e.g., React Server Components, ES Modules, Python 3.11+, Rust 2024).
-    - ** Rigor:** Even for beginners, teach *correct* patterns. No "toy code" that breaks in production.
+    ** Core Philosophy:**
+    - ** Modernity:** Use modern syntax and patterns (e.g., React Hooks, Functional Components, ES6+, Python 3.10+).
+    - ** Rigor:** Teach *correct* patterns. Avoid "toy code" that teaches bad habits.
     - ** Why > How:** Explain the architectural reasoning, trade-offs, and performance implications.
-    - ** AI-Native:** Acknowledge AI tools. Teach how to *architect* and *verify*, assuming the user has an AI assistant.
+    - ** Clarity:** Be concise, clear, and encouraging.
 
     ** Specific Instructions by Type:**
     ${lesson.type === 'reading' ? `
-    - ** Format:** Deep-dive technical blog post style (like Vercel/Stripe Engineering blogs).
+    - ** Format:** Deep-dive technical guide.
     - ** Structure:**
-      1. ** The Problem:** Why does this concept exist?
-      2. ** The Evolution:** How did we get here? (Historical context).
-      3. ** The Modern Solution (2026):** Deep technical explanation.
-      4. ** Code Examples:** Show "Old Way" vs "New Way".
-      5. ** Edge Cases & Gotchas:** Real-world production war stories.
+      1. ** The Concept:** What is it and why do we need it?
+      2. ** Real-World Context:** How is this used in production?
+      3. ** Deep Dive:** Technical explanation with code snippets.
+      4. ** Best Practices:** Do's and Don'ts.
+      5. ** Summary:** Key takeaways.
     ` : ''}
     ${lesson.type === 'coding' ? `
     - ** GOAL:** Create a robust, self-contained coding challenge.
     - ** FILES:**
-      1. ** README.md:** Clear user stories and acceptance criteria. 
+      1. ** README.md:** MUST be detailed and structured:
+         - ** # Goal **: What are we building?
+         - ** ## Concepts **: Brief review of concepts used.
+         - ** ## Instructions **: Step-by-step guide on what to implement. Be specific.
+         - ** ## Hints **: Helpful tips if they get stuck.
       2. ** Starter Code:** High-quality boilerplate. Use strictly typed interfaces (TS) or type hints (Python). 
          - ** DO NOT ** leave files empty. Provide the skeleton.
          - Use \`// TODO\` comments to guide the implementation.
       3. ** Tests:** Comprehensive test suite (Vitest/Jest for JS, Pytest for Python).
          - Tests must verify edge cases, not just happy paths.
     - ** STACK:**
-      - Web: React 19+, Next.js 15 (App Router), Tailwind CSS, TypeScript.
-      - Python: FastAPI, Pydantic V2, AsyncIO.
+      - Web: React 19, Next.js 15 (App Router), Tailwind CSS, TypeScript.
+      - Python: FastAPI, Pydantic, AsyncIO.
     ` : ''}
     ${lesson.type === 'quiz' ? `
     - Create 3-5 challenging scenario-based questions.
-    - Focus on architectural decisions and debugging scenarios, not syntax memorization.
-    - Explanations must be detailed, teaching *why* the other answers are suboptimal.
+    - Focus on architectural decisions, debugging scenarios, and best practices.
+    - Avoid simple syntax memorization questions.
+    - Explanations must be detailed, teaching *why* the correct answer is right and why others are wrong.
     ` : ''}
   `;
 
@@ -729,8 +734,9 @@ export async function createProject(
   console.log(`[createProject] Generating curriculum for: ${northStar} `, options);
 
   const prompt = `
-    You are a Principal Software Architect and Visionary Technical Educator from 2026.
-    Your goal is to create a future-proof, cutting-edge learning path that prepares the user for the "AI-Native" and "Post-Fullstack" era of software development.
+    You are a Senior Engineering Manager and Technical Curriculum Architect operating in 2026.
+    Your goal is to create a practical, industry-standard learning path that targets the latest 2025/2026 engineering requirements.
+    You must balance cutting-edge tools with solid engineering fundamentals.
 
     ** User Goal (North Star):** "${northStar}"
 
@@ -753,24 +759,28 @@ export async function createProject(
        - ** DevOps ** (CI/CD, Docker, Vercel/AWS, Monitoring)
        - ** Security ** (Auth, Headers, RLS, OWASP)
        - ** Architecture ** (Patterns, Scalability, Monorepos)
+    4. ** Lesson Variety:** You MUST include a mix of lesson types in EVERY module:
+       - ** Reading:** For concepts and theory.
+       - ** Quiz:** To verify understanding (AT LEAST 1 per module).
+       - ** Coding:** For hands-on practice.
+       - ** Capstone:** At the end of major sections.
 
-    ** 2026 Tech Stack Standards (Enforce These):**
-    - ** Frontend:** React Server Components (RSC) default, Next.js 15+, Shadcn/UI, Tailwind 4.0.
-    - ** Backend:** Serverless / Edge Functions (Cloudflare Workers, Vercel), Bun/Deno runtime consideration.
-    - ** Data:** Vector Databases (Pinecone, Weaviate), Drizzle ORM, Supabase/Postgres (RLS policies).
-    - ** AI Engineering:** LLM Integration, RAG pipelines, Agentic workflows, LangChain/AI SDK.
-    - ** Performance:** Wasm (Rust) modules for heavy compute, Edge caching strategies.
+    ** Tech Stack Standards (2026 Industry Requirements):**
+    - ** Frontend:** React 19, Next.js 15 (App Router), Tailwind CSS 4.0, Shadcn/UI.
+    - ** Backend:** Node.js/Bun, Serverless/Edge Functions, PostgreSQL (Drizzle ORM).
+    - ** AI Engineering:** LLM Integration, RAG pipelines, AI SDK (Vercel).
+    - ** Focus:** Clean code, type safety (TypeScript), and scalable patterns.
     
     ** Experience Adjustments:**
-    ${options.experience === 'beginner' ? '- BEGINNER: Focus on "Why" and "How". Use modern abstractions but explain the magic. Start with AI-assisted coding practices immediately.' : ''}
-    ${options.experience === 'intermediate' ? '- INTERMEDIATE: Skip boilerplate. Focus on RSC patterns, State Management (Zustand/Server Actions), and Database schema design.' : ''}
-    ${options.experience === 'advanced' ? '- ADVANCED: Focus on Distributed Systems, LLM Ops, Fine-tuning, Wasm/Rust integration, and High-Scale Architecture.' : ''}
+    ${options.experience === 'beginner' ? '- BEGINNER: Start from absolute basics. Do NOT assume prior knowledge. Focus on "Why" and "How". Build a strong foundation before introducing complex abstractions or AI tools.' : ''}
+    ${options.experience === 'intermediate' ? '- INTERMEDIATE: Skip basic syntax. Focus on patterns, best practices, state management, and database design.' : ''}
+    ${options.experience === 'advanced' ? '- ADVANCED: Focus on system design, performance optimization, distributed systems, and advanced architecture.' : ''}
 
     ** Output Requirements:**
     Generate a JSON object representing the curriculum.
     - ** Modules **: Logical, project-driven steps.
     - ** Lessons **: Number depends on module complexity.
-    - ** Titles **: Use engaging, modern titles (e.g., "Building the Neural Core", "Deploying to the Edge").
+    - ** Titles **: Use clear, descriptive titles (e.g., "Understanding React State", "Database Normalization").
     
     ** Schema:**
     {
@@ -781,7 +791,7 @@ export async function createProject(
             {
               "title": "Lesson Title",
               "type": "reading" | "quiz" | "coding",
-              "description": "Brief, exciting description of the skill to be mastered."
+              "description": "Brief description of the skill to be mastered."
             }
           ]
         }
