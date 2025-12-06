@@ -120,7 +120,7 @@ const NewPathPage: React.FC = () => {
 
       <Navbar />
 
-      <main className="flex-1 flex flex-col items-center justify-center px-6 py-20 relative z-10">
+      <main className="flex-1 flex flex-col items-center justify-center px-6 pt-32 pb-20 relative z-10">
         <div className="w-full max-w-5xl">
 
           {/* Terminal Header */}
