@@ -26,6 +26,8 @@ export async function getPublicProjects() {
     });
 }
 
+import { Curriculum } from '@/lib/project-utils';
+
 export async function cloneProject(sourceProjectId: number) {
     // 1. Fetch source project
     const sourceProject = await db.query.projects.findFirst({
@@ -45,11 +47,24 @@ export async function cloneProject(sourceProjectId: number) {
         throw new Error("You cannot enroll in your own project.");
     }
 
+    // Sanitize curriculum: Reset progress
+    const curriculum = sourceProject.curriculum as unknown as Curriculum;
+    const sanitizedCurriculum = {
+        ...curriculum,
+        modules: curriculum.modules.map(mod => ({
+            ...mod,
+            lessons: mod.lessons.map(lesson => ({
+                ...lesson,
+                completed: false // Reset progress
+            }))
+        }))
+    };
+
     const [newProject] = await db.insert(projects).values({
         userId,
-        name: `${sourceProject.name} (Copy)`,
+        name: sourceProject.name, // Use exact name (Enrollment style)
         northStar: sourceProject.northStar,
-        curriculum: sourceProject.curriculum, // Copy the JSON
+        curriculum: sanitizedCurriculum,
         clonedFromId: sourceProjectId,
         createdAt: new Date(),
     }).returning();
@@ -61,4 +76,69 @@ export async function cloneProject(sourceProjectId: number) {
 
     revalidatePath('/explore');
     return newProject.id;
+}
+
+export async function syncProjectContent(projectId: number) {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+
+    if (!user) throw new Error("Unauthorized");
+
+    // 1. Fetch user project
+    const userProject = await db.query.projects.findFirst({
+        where: and(eq(projects.id, projectId), eq(projects.userId, user.id)),
+    });
+
+    if (!userProject || !userProject.clonedFromId) {
+        throw new Error("Project not found or not linked to a source.");
+    }
+
+    // 2. Fetch source project
+    const sourceProject = await db.query.projects.findFirst({
+        where: eq(projects.id, userProject.clonedFromId),
+    });
+
+    if (!sourceProject) {
+        throw new Error("Source project no longer exists.");
+    }
+
+    // 3. Merge Logic: Update content but preserve progress
+    const oldCurriculum = userProject.curriculum as unknown as Curriculum;
+    const newCurriculum = sourceProject.curriculum as unknown as Curriculum;
+
+    // Create a map of completed lessons: "ModuleIndex-LessonIndex" -> true
+    // We use indices as the primary key for progress for now.
+    // Ideally we'd use stable IDs, but we don't have them on lessons yet.
+    const completedMap = new Set<string>();
+    oldCurriculum.modules.forEach((mod, mIdx) => {
+        mod.lessons.forEach((lesson, lIdx) => {
+            if (lesson.completed) {
+                completedMap.add(`${mIdx}-${lIdx}`);
+            }
+        });
+    });
+
+    // Apply progress to new curriculum
+    const mergedCurriculum = {
+        ...newCurriculum,
+        modules: newCurriculum.modules.map((mod, mIdx) => ({
+            ...mod,
+            lessons: mod.lessons.map((lesson, lIdx) => ({
+                ...lesson,
+                completed: completedMap.has(`${mIdx}-${lIdx}`)
+            }))
+        }))
+    };
+
+    // 4. Update user project
+    await db.update(projects)
+        .set({
+            curriculum: mergedCurriculum,
+            name: sourceProject.name, // Keep name in sync
+            northStar: sourceProject.northStar // Update metadata
+        })
+        .where(eq(projects.id, projectId));
+
+    revalidatePath(`/project/${projectId}`);
+    return { success: true };
 }

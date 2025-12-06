@@ -1,4 +1,7 @@
 import { getPublicProjects, cloneProject } from '@/app/actions/public-projects';
+import { db } from '@/lib/db';
+import { projects as projectsTable } from '@/db/schema';
+import { eq } from 'drizzle-orm';
 import { Users, GitFork, ArrowRight, Sparkles, TrendingUp } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -10,10 +13,22 @@ export const dynamic = 'force-dynamic';
 import { createClient } from '@/lib/supabase/server';
 
 export default async function ExplorePage() {
-    const projects = await getPublicProjects();
+    const publicProjects = await getPublicProjects();
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
     const userId = user ? user.id : 'guest_user';
+
+    // Fetch user's enrolled projects to check status
+    const userProjects = await db.query.projects.findMany({
+        where: eq(projectsTable.userId, userId),
+    });
+
+    const enrolledMap = new Map<number, number>(); // SourceID -> UserProjectID
+    userProjects.forEach(p => {
+        if (p.clonedFromId) {
+            enrolledMap.set(p.clonedFromId, p.id);
+        }
+    });
 
     async function handleClone(formData: FormData) {
         'use server';
@@ -50,7 +65,7 @@ export default async function ExplorePage() {
 
                     {/* Projects Grid - Bento Style */}
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {projects.map((project, index) => {
+                        {publicProjects.map((project, index) => {
                             // Make some cards larger for visual interest
                             const isFeatured = index % 7 === 0;
                             const isWide = index % 5 === 0 && !isFeatured;
@@ -96,6 +111,14 @@ export default async function ExplorePage() {
                                                     <Users size={16} />
                                                     Your Course
                                                 </div>
+                                            ) : enrolledMap.has(project.id) ? (
+                                                <Link
+                                                    href={`/project/${enrolledMap.get(project.id)}`}
+                                                    className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-white/10 text-white rounded-lg font-medium hover:bg-white/20 transition-all hover:scale-[1.02]"
+                                                >
+                                                    <ArrowRight size={16} />
+                                                    Continue Learning
+                                                </Link>
                                             ) : (
                                                 <form action={handleClone}>
                                                     <input type="hidden" name="projectId" value={project.id} />
@@ -115,7 +138,7 @@ export default async function ExplorePage() {
                             );
                         })}
 
-                        {projects.length === 0 && (
+                        {publicProjects.length === 0 && (
                             <div className="col-span-full text-center py-20">
                                 <div className="bg-[#111] rounded-2xl p-12 border border-white/5">
                                     <Sparkles className="mx-auto mb-4 text-white/20" size={48} />

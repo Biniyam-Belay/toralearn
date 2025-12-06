@@ -13,6 +13,7 @@ import { PublishButton } from '@/components/project/PublishButton';
 import { createClient } from '@/lib/supabase/server';
 import VideoPlayer from '@/components/VideoPlayer';
 import { EditLessonModal } from '@/components/project/EditLessonModal';
+import { SyncButton } from '@/components/project/SyncButton';
 
 export const dynamic = "force-dynamic";
 
@@ -84,7 +85,8 @@ export default async function ProjectPage({ params, searchParams }: ProjectPageP
             <h1 className="text-2xl font-bold text-white">{project.name}</h1>
             <p className="text-gray-400">{project.northStar}</p>
           </div>
-          <div className="pointer-events-auto">
+          <div className="pointer-events-auto flex items-center gap-2">
+            <SyncButton projectId={project.id} clonedFromId={project.clonedFromId} />
             <PublishButton projectId={project.id} initialIsPublic={project.isPublic} clonedFromId={project.clonedFromId} />
           </div>
         </div>

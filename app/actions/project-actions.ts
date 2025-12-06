@@ -2,7 +2,7 @@
 
 import { db } from '@/lib/db';
 import { projects, comments, curriculumNodes, chatHistory, geminiCache, projectFiles, spacedRepetitionItems, lessonFeedback } from '@/db/schema';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 
@@ -36,10 +36,18 @@ export async function deleteProject(projectId: number) {
     await db.delete(spacedRepetitionItems).where(eq(spacedRepetitionItems.projectId, projectId));
     await db.delete(lessonFeedback).where(eq(lessonFeedback.projectId, projectId));
 
+    // Decrement enrollments on source project if this was a clone
+    if (project.clonedFromId) {
+        await db.update(projects)
+            .set({ enrollments: sql`${projects.enrollments} - 1` })
+            .where(eq(projects.id, project.clonedFromId));
+    }
+
     // Finally delete the project
     await db.delete(projects).where(eq(projects.id, projectId));
 
     revalidatePath('/dashboard');
+    revalidatePath('/explore');
 }
 
 export async function updateProject(projectId: number, data: { name?: string; northStar?: string }) {
