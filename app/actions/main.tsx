@@ -830,6 +830,7 @@ export async function createProject(
     userId: userId,
     name: northStar.slice(0, 50),
     northStar: northStar,
+    rigour: options.experience.charAt(0).toUpperCase() + options.experience.slice(1), // Save experience as Rigour
     curriculum: curriculum as any, // Cast to any for JSONB
     createdAt: new Date(),
   }).returning();

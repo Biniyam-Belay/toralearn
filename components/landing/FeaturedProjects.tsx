@@ -97,9 +97,20 @@ export async function FeaturedProjects() {
                                                 <span>{lessonCount}</span>
                                             </div>
                                         </div>
-                                        <span className="text-xs font-bold text-white bg-white/5 px-2 py-1 rounded-md border border-white/5 group-hover:border-[#FF4D29]/30 group-hover:text-[#FF4D29] transition-colors">
-                                            Free
-                                        </span>
+                                        <div className="flex gap-2">
+                                            {project.rigour && (
+                                                <span className={`text-xs font-bold px-2 py-1 rounded-md border transition-colors ${project.rigour === 'Beginner' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' :
+                                                        project.rigour === 'Intermediate' ? 'bg-blue-500/10 text-blue-500 border-blue-500/20' :
+                                                            project.rigour === 'Advanced' ? 'bg-purple-500/10 text-purple-500 border-purple-500/20' :
+                                                                'bg-white/5 text-white border-white/5'
+                                                    }`}>
+                                                    {project.rigour}
+                                                </span>
+                                            )}
+                                            <span className="text-xs font-bold text-white bg-white/5 px-2 py-1 rounded-md border border-white/5 group-hover:border-[#FF4D29]/30 group-hover:text-[#FF4D29] transition-colors">
+                                                Free
+                                            </span>
+                                        </div>
                                     </div>
                                 </div>
                             </Link>
