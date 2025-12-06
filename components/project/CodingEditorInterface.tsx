@@ -185,11 +185,16 @@ const EditorControls = ({
 
     const handleSubmit = async () => {
         setIsSubmitting(true);
-        // For web challenges, we send ALL files so the AI can see components/styles.
-        // For Python, we usually just one file, but sending JSON is fine.
-        const payload = JSON.stringify(sandpack.files);
-        await onSubmit(payload);
-        setIsSubmitting(false);
+        try {
+            // For web challenges, we send ALL files so the AI can see components/styles.
+            // For Python, we usually just one file, but sending JSON is fine.
+            const payload = JSON.stringify(sandpack.files);
+            await onSubmit(payload);
+        } catch (error) {
+            console.error("Submission failed:", error);
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     return (
@@ -286,14 +291,20 @@ export default function CodingEditorInterface({
     }), [challenge.type, files]);
 
     const handleSubmit = async (code: string) => {
-        const result = await onSubmitAction(trackId, challenge.id, code); // Use generic action
+        try {
+            const result = await onSubmitAction(trackId, challenge.id, code); // Use generic action
 
-        setFeedback(result.feedback);
+            setFeedback(result.feedback);
 
-        if (result.passed) {
-            setStatus('completed');
-            setShowSuccessModal(true);
-        } else {
+            if (result.passed) {
+                setStatus('completed');
+                setShowSuccessModal(true);
+            } else {
+                setShowFailModal(true);
+            }
+        } catch (error: any) {
+            console.error("Action failed:", error);
+            setFeedback(error.message || "An unexpected error occurred. Please try again.");
             setShowFailModal(true);
         }
     };

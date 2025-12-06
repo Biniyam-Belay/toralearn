@@ -183,9 +183,9 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ lessonTitle, lessonType, 
               </div>
 
               {/* Message Bubble */}
-              <div className={`flex flex-col max-w-[calc(100%-3rem)] min-w-0 flex-1 ${m.role === 'user' ? 'items-end' : 'items-start'}`}>
+              <div className={`flex flex-col max-w-[85%] min-w-0 ${m.role === 'user' ? 'items-end' : 'items-start'}`}>
                 <div className={`
-                text-sm leading-relaxed break-words w-full backdrop-blur-md shadow-lg overflow-hidden
+                text-sm leading-relaxed break-words backdrop-blur-md shadow-lg overflow-hidden
                 ${m.role === 'user'
                     ? 'bg-[#FF4D29]/10 text-white px-5 py-3 rounded-2xl rounded-tr-sm font-medium border border-[#FF4D29]/20 shadow-[0_0_15px_rgba(255,77,41,0.05)]'
                     : 'bg-[#111]/50 text-gray-300 px-5 py-3 rounded-2xl rounded-tl-sm border border-white/5'

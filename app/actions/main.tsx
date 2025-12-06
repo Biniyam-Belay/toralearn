@@ -658,6 +658,12 @@ export async function toggleLessonCompletion(projectId: number, moduleIndex: num
   // Add a 'completed' property to the lesson if it doesn't exist, or update it
   // We need to extend our TypeScript interface in practice, but for JSONB it's dynamic.
   // Let's treat it as a dynamic update.
+  // Check if already completed to prevent duplicate XP
+  if (isCompleted && (lesson as any).completed) {
+    console.log(`[toggleLessonCompletion] Lesson ${moduleIndex}-${lessonIndex} already completed. Skipping XP award.`);
+    return true;
+  }
+
   (lesson as any).completed = isCompleted;
 
   await db.update(projects)

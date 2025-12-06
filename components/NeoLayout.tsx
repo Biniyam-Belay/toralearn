@@ -89,9 +89,10 @@ const NeoLayout: React.FC<NeoLayoutProps> = ({
   }, []);
 
   // Chat Resizing Logic
-  const [chatWidth, setChatWidth] = useState(800); // Default wider for better reading
+  const [chatWidth, setChatWidth] = useState(500); // Reduced default width
   const [isResizing, setIsResizing] = useState(false);
   const sidebarRef = useRef<HTMLDivElement>(null);
+  const animationFrameRef = useRef<number | null>(null);
 
   const startResizing = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
@@ -104,15 +105,23 @@ const NeoLayout: React.FC<NeoLayoutProps> = ({
     setIsResizing(false);
     document.body.style.cursor = '';
     document.body.style.userSelect = '';
+    if (animationFrameRef.current !== null) {
+      cancelAnimationFrame(animationFrameRef.current);
+    }
   }, []);
 
   const resize = useCallback(
     (mouseMoveEvent: MouseEvent) => {
       if (isResizing) {
-        const newWidth = window.innerWidth - mouseMoveEvent.clientX;
-        if (newWidth > 320 && newWidth < 1040) {
-          setChatWidth(newWidth);
+        if (animationFrameRef.current !== null) {
+          cancelAnimationFrame(animationFrameRef.current);
         }
+        animationFrameRef.current = requestAnimationFrame(() => {
+          const newWidth = window.innerWidth - mouseMoveEvent.clientX;
+          if (newWidth > 320 && newWidth < 1040) {
+            setChatWidth(newWidth);
+          }
+        });
       }
     },
     [isResizing]
