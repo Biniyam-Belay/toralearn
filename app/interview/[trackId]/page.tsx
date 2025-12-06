@@ -36,7 +36,15 @@ export default async function TrackPage({ params }: PageProps) {
     // We map 'challenges' to 'items' to match the component's expectation
     const adaptedModules = track.modules.map(mod => ({
         ...mod,
-        items: mod.challenges
+        items: mod.challenges.map(chal => ({
+            ...chal,
+            difficulty: chal.difficulty as "Easy" | "Medium" | "Hard",
+            type: chal.type as "quiz" | "javascript" | "react" | "behavioral",
+            starterCode: chal.starterCode || undefined,
+            solutionCode: chal.solutionCode || undefined,
+            testCases: chal.testCases || undefined,
+            behavioralPrompt: chal.behavioralPrompt || undefined,
+        }))
     }));
 
     const displayPlan = {
