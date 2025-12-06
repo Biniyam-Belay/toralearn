@@ -34,9 +34,9 @@ const interviewSchema = z.object({
 });
 
 export async function generateInterviewPlan(targetRole: string, experienceLevel: string) {
-    console.log(`[InterviewGen] Generating plan for ${targetRole} (${experienceLevel})`);
+  console.log(`[InterviewGen] Generating plan for ${targetRole} (${experienceLevel})`);
 
-    const prompt = `
+  const prompt = `
     You are a Hiring Manager at a Top Tech Company (FAANG level).
     Create a comprehensive Interview Preparation Plan for a candidate applying for:
     **Role:** ${targetRole}
@@ -65,43 +65,58 @@ export async function generateInterviewPlan(targetRole: string, experienceLevel:
     Generate the JSON response.
     `;
 
-    try {
-        const { object } = await generateObject({
-            model: google('gemini-2.0-flash'),
-            schema: interviewSchema,
-            prompt: prompt,
-        });
+  try {
+    const { object } = await generateObject({
+      model: google('gemini-2.0-flash'),
+      schema: interviewSchema,
+      prompt: prompt,
+    });
 
-        // Save to DB
-        const supabase = await createClient();
-        const { data: { user } } = await supabase.auth.getUser();
-        const userId = user ? user.id : 'guest_user';
+    // Save to DB
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
 
-        const [newPlan] = await db.insert(interviewPreps).values({
-            userId,
-            targetRole,
-            experienceLevel,
-            curriculum: object,
-        }).returning();
-
-        return { success: true, planId: newPlan.id };
-
-    } catch (error: any) {
-        console.error("Interview Generation Error:", error);
-        throw new Error("Failed to generate plan.");
+    if (!user) {
+      throw new Error("Must be logged in to generate interview plans.");
     }
+
+    // Check for admin role
+    const dbUser = await db.query.users.findFirst({
+      where: eq(users.clerkId, user.id),
+      columns: { role: true }
+    });
+
+    if (!dbUser || dbUser.role !== 'admin') {
+      throw new Error("Unauthorized: Only admins can generate interview plans.");
+    }
+
+    const userId = user.id;
+
+    const [newPlan] = await db.insert(interviewPreps).values({
+      userId,
+      targetRole,
+      experienceLevel,
+      curriculum: object,
+    }).returning();
+
+    return { success: true, planId: newPlan.id };
+
+  } catch (error: any) {
+    console.error("Interview Generation Error:", error);
+    throw new Error("Failed to generate plan.");
+  }
 }
 
 export async function getInterviewPlan(planId: number) {
-    const [plan] = await db.select().from(interviewPreps).where(eq(interviewPreps.id, planId));
-    return plan;
+  const [plan] = await db.select().from(interviewPreps).where(eq(interviewPreps.id, planId));
+  return plan;
 }
 
 export async function getUserPlans() {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    if(!user) return [];
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return [];
 
-    const plans = await db.select().from(interviewPreps).where(eq(interviewPreps.userId, user.id));
-    return plans;
+  const plans = await db.select().from(interviewPreps).where(eq(interviewPreps.userId, user.id));
+  return plans;
 }

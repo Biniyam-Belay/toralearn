@@ -77,10 +77,12 @@ export default async function Dashboard() {
                             <div className="text-xs text-white/60 mt-1">Current</div>
                         </div>
 
-                        <Link href="/new-path" className="bg-[#FF4D29] rounded-2xl p-6 border border-[#FF4D29] hover:bg-[#FF4D29]/90 transition-all hover:scale-[1.02] group flex flex-col justify-center items-center shadow-lg shadow-[#FF4D29]/20">
-                            <Plus size={24} className="text-white mb-2 group-hover:rotate-90 transition-transform duration-300" />
-                            <span className="text-sm font-bold text-white">New Path</span>
-                        </Link>
+                        {dbUser?.role === 'admin' && (
+                            <Link href="/new-path" className="bg-[#FF4D29] rounded-2xl p-6 border border-[#FF4D29] hover:bg-[#FF4D29]/90 transition-all hover:scale-[1.02] group flex flex-col justify-center items-center shadow-lg shadow-[#FF4D29]/20">
+                                <Plus size={24} className="text-white mb-2 group-hover:rotate-90 transition-transform duration-300" />
+                                <span className="text-sm font-bold text-white">New Path</span>
+                            </Link>
+                        )}
                     </div>
                 </header>
 

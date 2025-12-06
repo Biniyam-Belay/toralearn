@@ -1,8 +1,17 @@
 import { streamText } from 'ai';
 import { google } from '@ai-sdk/google';
 
+import { createClient } from '@/lib/supabase/server';
+
 export async function POST(req: Request) {
     try {
+        const supabase = await createClient();
+        const { data: { user } } = await supabase.auth.getUser();
+
+        if (!user) {
+            return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
+        }
+
         const { messages, context } = await req.json();
 
         console.log('[Brain Chat API] Received request:', { messagesCount: messages.length, hasContext: !!context });

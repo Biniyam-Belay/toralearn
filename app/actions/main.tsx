@@ -803,6 +803,19 @@ export async function createProject(
   const { data: { user } } = await supabase.auth.getUser();
   const userId = user ? user.id : 'guest_user';
 
+  if (!user) {
+    throw new Error("You must be logged in to create a project.");
+  }
+
+  // Check if user is admin
+  const dbUser = await db.query.users.findFirst({
+    where: eq(users.clerkId, userId)
+  });
+
+  if (!dbUser || dbUser.role !== 'admin') {
+    throw new Error("Unauthorized: Only admins can generate new curriculums.");
+  }
+
   const [newProject] = await db.insert(projects).values({
     userId: userId,
     name: northStar.slice(0, 50),

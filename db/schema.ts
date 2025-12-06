@@ -20,6 +20,7 @@ export const users = pgTable('users', {
   twitterHandle: text('twitter_handle'),
   githubHandle: text('github_handle'),
   isVerified: boolean('is_verified').default(false).notNull(),
+  role: text('role').default('user').notNull(), // 'user', 'admin'
 });
 
 export const reports = pgTable('reports', {

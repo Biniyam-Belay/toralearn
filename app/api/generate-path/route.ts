@@ -5,7 +5,14 @@ import { z } from 'zod';
 import { db } from '@/lib/db';
 import { projects } from '@/db/schema';
 
+import { checkAdminApi } from '@/lib/admin-check';
+
 export async function POST(req: NextRequest) {
+  const { authorized, status, error, user } = await checkAdminApi();
+  if (!authorized || !user) {
+    return NextResponse.json({ error }, { status });
+  }
+
   try {
     const { northStar, rigour } = await req.json();
 
@@ -65,7 +72,7 @@ export async function POST(req: NextRequest) {
 
     // Save the curriculum to the database
     const [newProject] = await db.insert(projects).values({
-      userId: 'placeholder-user-id', // TODO: Replace with actual user ID from authentication
+      userId: user.id, // Use actual user ID
       name: curriculum.title,
       northStar: northStar,
       rigour: rigour,

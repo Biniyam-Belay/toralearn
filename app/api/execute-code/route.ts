@@ -12,8 +12,17 @@ interface PistonResponse {
   version: string;
 }
 
+import { createClient } from '@/lib/supabase/server';
+
 export async function POST(req: NextRequest) {
   try {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     const { language, fileContents, testContents } = await req.json();
 
     if (!language || !fileContents) {
@@ -22,7 +31,7 @@ export async function POST(req: NextRequest) {
 
     // Piston Configuration
     const PISTON_API = 'https://emkc.org/api/v2/piston/execute';
-    
+
     let version = '18.15.0'; // Default to Node 18 for JS
     let lang = 'javascript';
 

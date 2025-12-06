@@ -3,6 +3,7 @@
 import { db } from '@/lib/db';
 import { users, projects, comments, activityLog, lessonFeedback } from '@/db/schema';
 import { eq, sql } from 'drizzle-orm';
+import { createClient } from '@/lib/supabase/server';
 
 
 async function recalculateUserXP(userId: string) {
@@ -36,6 +37,14 @@ async function recalculateUserXP(userId: string) {
 
 export async function syncUser(user: { id: string; email?: string; user_metadata?: { full_name?: string; avatar_url?: string } }) {
     if (!user || !user.email) return;
+
+    // Verify the caller is the user they claim to be
+    const supabase = await createClient();
+    const { data: { user: authUser } } = await supabase.auth.getUser();
+
+    if (!authUser || authUser.id !== user.id) {
+        throw new Error("Unauthorized: Cannot sync another user.");
+    }
 
     const existingUser = await db.query.users.findFirst({
         where: eq(users.email, user.email),

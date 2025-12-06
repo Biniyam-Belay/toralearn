@@ -25,6 +25,17 @@ const NewPathPage: React.FC = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const router = useRouter();
 
+  React.useEffect(() => {
+    const checkAccess = async () => {
+      const { getUserRole } = await import('@/app/actions/auth');
+      const role = await getUserRole();
+      if (role !== 'admin') {
+        router.push('/dashboard');
+      }
+    };
+    checkAccess();
+  }, [router]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!northStar.trim()) return;

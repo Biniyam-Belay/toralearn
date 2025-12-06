@@ -46,7 +46,7 @@ export default function Navbar({ user: initialUser, profile }: NavbarProps) {
         { name: 'Features', href: '/#features', show: !user },
         { name: 'How it Works', href: '/#how-it-works', show: !user },
         { name: 'Dashboard', href: '/dashboard', show: !!user },
-        { name: 'New Path', href: '/new-path', show: !!user },
+        { name: 'New Path', href: '/new-path', show: !!user && profile?.role === 'admin' },
         { name: 'Explore', href: '/explore', show: !!user },
         { name: 'The Brain', href: '/brain', show: !!user },
         { name: 'Interview', href: '/interview', show: !!user },
