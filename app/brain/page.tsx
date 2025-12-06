@@ -152,7 +152,7 @@ export default function BrainPage() {
                         <BrainSidebar
                             stats={stats}
                             userStats={userStats}
-                            sessionProgress={cards.length > 0 ? currentIndex / cards.length : 1}
+                            sessionProgress={cards.length > 0 ? currentIndex / cards.length : (decks.length > 0 ? 1 : 0)}
                             onGenerateCustom={() => setIsGeneratingCustom(true)}
                             decks={decks}
                             selectedDeckId={selectedDeckId}
