@@ -171,3 +171,80 @@ export const interviewPreps = pgTable('interview_preps', {
   curriculum: jsonb('curriculum').notNull(), // The generated path
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
+
+// --- Interview Platform Schema ---
+
+export const interviewTracks = pgTable('interview_tracks', {
+  id: text('id').primaryKey(), // e.g., 'frontend-master'
+  title: text('title').notNull(),
+  description: text('description').notNull(),
+  icon: text('icon').notNull(),
+  order: integer('order').notNull().default(0),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+export const interviewModules = pgTable('interview_modules', {
+  id: serial('id').primaryKey(),
+  trackId: text('track_id').references(() => interviewTracks.id).notNull(),
+  title: text('title').notNull(),
+  description: text('description'),
+  order: integer('order').notNull().default(0),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+export const interviewChallenges = pgTable('interview_challenges', {
+  id: text('id').primaryKey(), // e.g., 'algo-flatten'
+  moduleId: integer('module_id').references(() => interviewModules.id).notNull(),
+  title: text('title').notNull(),
+  description: text('description').notNull(),
+  difficulty: text('difficulty').notNull(), // 'Easy', 'Medium', 'Hard'
+  timeLimit: integer('time_limit').notNull(), // in minutes
+  type: text('type').notNull(), // 'react', 'javascript', 'quiz', 'behavioral', etc.
+  starterCode: text('starter_code'),
+  solutionCode: text('solution_code'),
+  testCases: text('test_cases'),
+  behavioralPrompt: text('behavioral_prompt'),
+  order: integer('order').notNull().default(0),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+export const interviewQuizQuestions = pgTable('interview_quiz_questions', {
+  id: serial('id').primaryKey(),
+  challengeId: text('challenge_id').references(() => interviewChallenges.id).notNull(),
+  question: text('question').notNull(),
+  options: jsonb('options').notNull(), // string[]
+  answer: text('answer').notNull(),
+  explanation: text('explanation'),
+  order: integer('order').notNull().default(0),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+// Relations
+import { relations } from 'drizzle-orm';
+
+export const interviewTracksRelations = relations(interviewTracks, ({ many }) => ({
+  modules: many(interviewModules),
+}));
+
+export const interviewModulesRelations = relations(interviewModules, ({ one, many }) => ({
+  track: one(interviewTracks, {
+    fields: [interviewModules.trackId],
+    references: [interviewTracks.id],
+  }),
+  challenges: many(interviewChallenges),
+}));
+
+export const interviewChallengesRelations = relations(interviewChallenges, ({ one, many }) => ({
+  module: one(interviewModules, {
+    fields: [interviewChallenges.moduleId],
+    references: [interviewModules.id],
+  }),
+  quizQuestions: many(interviewQuizQuestions),
+}));
+
+export const interviewQuizQuestionsRelations = relations(interviewQuizQuestions, ({ one }) => ({
+  challenge: one(interviewChallenges, {
+    fields: [interviewQuizQuestions.challengeId],
+    references: [interviewChallenges.id],
+  }),
+}));

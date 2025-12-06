@@ -1,7 +1,7 @@
 'use server';
 
 import { db } from '@/lib/db';
-import { projects } from '@/db/schema';
+import { projects, comments, curriculumNodes, chatHistory, geminiCache, projectFiles, spacedRepetitionItems, lessonFeedback } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
@@ -27,6 +27,16 @@ export async function deleteProject(projectId: number) {
         throw new Error('Unauthorized: You do not own this project');
     }
 
+    // Delete related records first to satisfy foreign key constraints
+    await db.delete(comments).where(eq(comments.projectId, projectId));
+    await db.delete(curriculumNodes).where(eq(curriculumNodes.projectId, projectId));
+    await db.delete(chatHistory).where(eq(chatHistory.projectId, projectId));
+    await db.delete(geminiCache).where(eq(geminiCache.projectId, projectId));
+    await db.delete(projectFiles).where(eq(projectFiles.projectId, projectId));
+    await db.delete(spacedRepetitionItems).where(eq(spacedRepetitionItems.projectId, projectId));
+    await db.delete(lessonFeedback).where(eq(lessonFeedback.projectId, projectId));
+
+    // Finally delete the project
     await db.delete(projects).where(eq(projects.id, projectId));
 
     revalidatePath('/dashboard');

@@ -1,10 +1,9 @@
 'use server';
 
 import { db } from '@/lib/db';
-import { userChallenges, users } from '@/db/schema';
+import { userChallenges, users, interviewChallenges } from '@/db/schema';
 import { eq, and, sql } from 'drizzle-orm';
 import { executeCode } from '@/lib/code-execution';
-import { INTERVIEW_TRACKS, Challenge } from '@/lib/interview-data';
 import { createClient } from '@/lib/supabase/server';
 import { google } from '@ai-sdk/google';
 import { generateObject } from 'ai';
@@ -36,19 +35,11 @@ export async function getInterviewStatus(challengeId: string) {
 export async function submitInterviewChallenge(trackId: string, challengeId: string, code: string) {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
-    
-    // Find the challenge
-    const track = INTERVIEW_TRACKS.find(t => t.id === trackId);
-    let challenge;
-    if (track) {
-        for (const module of track.modules) {
-            const found = module.items.find(c => c.id === challengeId);
-            if (found) {
-                challenge = found;
-                break;
-            }
-        }
-    }
+
+    // Find the challenge from DB
+    const challenge = await db.query.interviewChallenges.findFirst({
+        where: eq(interviewChallenges.id, challengeId)
+    });
 
     if (!challenge) {
         return { passed: false, feedback: "Challenge not found." };
@@ -62,13 +53,13 @@ export async function submitInterviewChallenge(trackId: string, challengeId: str
             // --- AI Verification for Frontend ---
             // We assume the user ran it in the browser and thinks it works.
             // We verify the CODE string against the requirements.
-            
+
             let formattedCode = code;
             try {
                 // Try to parse if it's a JSON object of files
                 const fileMap = JSON.parse(code);
                 if (typeof fileMap === 'object') {
-                     formattedCode = Object.entries(fileMap)
+                    formattedCode = Object.entries(fileMap)
                         .map(([path, content]) => `--- ${path} ---\n${content}`)
                         .join('\n\n');
                 }
@@ -107,13 +98,13 @@ export async function submitInterviewChallenge(trackId: string, challengeId: str
         } else {
             // --- Execution Verification for Backend (Python, etc) ---
             // We execute the code + testCases on Piston.
-            
+
             const testCases = challenge.testCases || "";
-            
+
             if (!testCases) {
                 // Fallback if no test cases defined yet: use AI to judge or just fail?
                 // Let's try to use AI to judge if no tests are present, but ideally we have tests.
-                 const prompt = `
+                const prompt = `
                     You are a Technical Interviewer.
                     The user submitted code for: "${challenge.title}".
                     
@@ -127,7 +118,7 @@ export async function submitInterviewChallenge(trackId: string, challengeId: str
                     - Verify logic and correctness.
                     - Mark PASSED if it solves the problem.
                 `;
-                 const { object } = await generateObject({
+                const { object } = await generateObject({
                     model: google('gemini-2.0-flash'),
                     schema: challengeResponseSchema,
                     prompt: prompt,
@@ -139,7 +130,7 @@ export async function submitInterviewChallenge(trackId: string, challengeId: str
                 // executeCode expects (language, code, tests)
                 // For Python, it typically appends tests.
                 const result = await executeCode(challenge.type, code, testCases);
-                
+
                 if (result.exitCode === 0 && !result.stderr) {
                     // Check if stdout implies success (depends on how testCases are written)
                     // Usually test cases should print nothing on success or "Passed".
@@ -171,22 +162,22 @@ export async function submitInterviewChallenge(trackId: string, challengeId: str
                         completedAt: new Date(),
                     }
                 });
-                
-             // Award XP if not already completed? (Simplified: just award it)
-             // Find DB user
-             const dbUser = await db.query.users.findFirst({
+
+            // Award XP if not already completed? (Simplified: just award it)
+            // Find DB user
+            const dbUser = await db.query.users.findFirst({
                 where: eq(users.clerkId, user.id)
-             });
-             
-             if (dbUser) {
-                 await db.update(users)
+            });
+
+            if (dbUser) {
+                await db.update(users)
                     .set({ xp: sql`${users.xp} + 50` }) // 50 XP for challenge
                     .where(eq(users.id, dbUser.id));
-             }
-             
-             revalidatePath('/dashboard');
-             revalidatePath('/leaderboard');
-             revalidatePath('/interview');
+            }
+
+            revalidatePath('/dashboard');
+            revalidatePath('/leaderboard');
+            revalidatePath('/interview');
         }
 
         return { passed, feedback };

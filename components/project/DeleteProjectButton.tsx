@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
 import { deleteProject } from '@/app/actions/project-actions';
-import { Trash2, Loader2, LogOut } from 'lucide-react';
+import { Trash2, LogOut } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useConfirm, useToast } from '@/components/providers/UIProvider';
 
 interface DeleteProjectButtonProps {
     projectId: number;
@@ -13,42 +13,43 @@ interface DeleteProjectButtonProps {
 }
 
 export function DeleteProjectButton({ projectId, projectName, isCloned, className }: DeleteProjectButtonProps) {
-    const [isDeleting, setIsDeleting] = useState(false);
+    const confirm = useConfirm();
+    const toast = useToast();
     const router = useRouter();
 
-    const handleDelete = async (e: React.MouseEvent) => {
+    const handleDelete = (e: React.MouseEvent) => {
         e.preventDefault(); // Prevent link navigation
         e.stopPropagation();
 
         const action = isCloned ? "unenroll from" : "delete";
         const warning = isCloned ? "" : " This action cannot be undone.";
 
-        if (!confirm(`Are you sure you want to ${action} "${projectName}"?${warning}`)) {
-            return;
-        }
-
-        setIsDeleting(true);
-        try {
-            await deleteProject(projectId);
-            router.refresh();
-        } catch (error) {
-            console.error('Failed to delete project:', error);
-            alert('Failed to delete project. Please try again.');
-        } finally {
-            setIsDeleting(false);
-        }
+        confirm({
+            title: isCloned ? "Unenroll Course?" : "Delete Project?",
+            description: `Are you sure you want to ${action} "${projectName}"?${warning}`,
+            confirmText: isCloned ? "Unenroll" : "Delete",
+            variant: "danger",
+            onConfirm: async () => {
+                try {
+                    await deleteProject(projectId);
+                    toast(isCloned ? "Unenrolled successfully" : "Project deleted successfully", "success");
+                    router.refresh();
+                } catch (error) {
+                    console.error('Failed to delete project:', error);
+                    toast("Failed to delete. Please try again.", "error");
+                    throw error;
+                }
+            }
+        });
     };
 
     return (
         <button
             onClick={handleDelete}
-            disabled={isDeleting}
             className={`p-2 rounded-full transition-colors ${className || 'text-muted-foreground hover:text-destructive hover:bg-destructive/10'}`}
             title={isCloned ? "Unenroll" : "Delete Project"}
         >
-            {isDeleting ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-            ) : isCloned ? (
+            {isCloned ? (
                 <LogOut className="w-4 h-4" />
             ) : (
                 <Trash2 className="w-4 h-4" />
