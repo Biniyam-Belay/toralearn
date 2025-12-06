@@ -23,7 +23,7 @@ export default async function ExplorePage() {
         where: eq(projectsTable.userId, userId),
     });
 
-    const enrolledMap = new Map<number, number>(); // SourceID -> UserProjectID
+    const enrolledMap = new Map<string, string>(); // SourceID -> UserProjectID
     userProjects.forEach(p => {
         if (p.clonedFromId) {
             enrolledMap.set(p.clonedFromId, p.id);
@@ -32,7 +32,7 @@ export default async function ExplorePage() {
 
     async function handleClone(formData: FormData) {
         'use server';
-        const projectId = parseInt(formData.get('projectId') as string);
+        const projectId = formData.get('projectId') as string;
         const newProjectId = await cloneProject(projectId);
         redirect(`/project/${newProjectId}`);
     }

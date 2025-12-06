@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useConfirm, useToast } from '@/components/providers/UIProvider';
 
 interface DeleteProjectButtonProps {
-    projectId: number;
+    projectId: string;
     projectName: string;
     isCloned?: boolean;
     className?: string;

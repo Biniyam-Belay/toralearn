@@ -127,7 +127,7 @@ export async function generateCustomFlashcards(topic: string) {
 
 
 
-export async function submitFeedback(projectId: number, moduleIndex: number, lessonIndex: number, isPositive: boolean, comment?: string) {
+export async function submitFeedback(projectId: string, moduleIndex: number, lessonIndex: number, isPositive: boolean, comment?: string) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   const userId = user ? user.id : 'guest_user';
@@ -195,7 +195,7 @@ const challengeResponseSchema = z.object({
   feedback: z.string().describe('Detailed feedback for the user about their code, including reasons for passing or failing.'),
 });
 
-export async function saveProjectFile(projectId: number, fileName: string, fileContent: string) {
+export async function saveProjectFile(projectId: string, fileName: string, fileContent: string) {
   console.log(`[saveProjectFile] Saving file for Project: ${projectId}, File: ${fileName}`);
   await db.insert(projectFiles)
     .values({
@@ -214,7 +214,7 @@ export async function saveProjectFile(projectId: number, fileName: string, fileC
   console.log(`[saveProjectFile] File saved: ${fileName}`);
 }
 
-export async function submitChallenge(projectId: number, moduleIndex: number, lessonIndex: number, fileContents: string, lessonCriteria: string) {
+export async function submitChallenge(projectId: string, moduleIndex: number, lessonIndex: number, fileContents: string, lessonCriteria: string) {
   console.log(`[submitChallenge] Submitting challenge for Project: ${projectId}, Module: ${moduleIndex}, Lesson: ${lessonIndex}`);
 
   // 1. Parse file contents and identify main file/language
@@ -417,7 +417,7 @@ export async function runCode(language: string, code: string) {
   }
 }
 
-export async function generateLessonContent(projectId: number, moduleIndex: number, lessonIndex: number) {
+export async function generateLessonContent(projectId: string, moduleIndex: number, lessonIndex: number) {
   console.log(`[generateLessonContent] Starting for Project: ${projectId}, Module: ${moduleIndex}, Lesson: ${lessonIndex} `);
 
   const [project] = await db.select().from(projects).where(eq(projects.id, projectId));
@@ -645,7 +645,7 @@ export async function generateLessonContent(projectId: number, moduleIndex: numb
   return updatedLesson;
 }
 
-export async function toggleLessonCompletion(projectId: number, moduleIndex: number, lessonIndex: number, isCompleted: boolean) {
+export async function toggleLessonCompletion(projectId: string, moduleIndex: number, lessonIndex: number, isCompleted: boolean) {
   const [project] = await db.select().from(projects).where(eq(projects.id, projectId));
 
   if (!project) throw new Error("Project not found");
@@ -702,14 +702,14 @@ export async function toggleLessonCompletion(projectId: number, moduleIndex: num
   return isCompleted;
 }
 
-export async function getChatHistory(projectId: number) {
+export async function getChatHistory(projectId: string) {
   const history = await db.select().from(chatHistory)
     .where(eq(chatHistory.projectId, projectId))
     .orderBy(chatHistory.createdAt);
   return history;
 }
 
-export async function saveChatMessage(projectId: number, role: 'user' | 'assistant', content: string) {
+export async function saveChatMessage(projectId: string, role: 'user' | 'assistant', content: string) {
   await db.insert(chatHistory).values({
     projectId,
     role,
@@ -828,7 +828,7 @@ export async function createProject(
 }
 
 export async function generate(
-  projectId: number,
+  projectId: string,
   fileContents: string,
   history: any[],
   lessonContext?: { title: string; description: string; type: string },
@@ -989,7 +989,7 @@ const flashcardSchema = z.object({
   })).describe('A list of flashcards generated from the lesson.'),
 });
 
-export async function generateFlashcardsForLesson(projectId: number, title: string, description: string, content: string) {
+export async function generateFlashcardsForLesson(projectId: string, title: string, description: string, content: string) {
   console.log(`[The Brain] Generating flashcards for project ${projectId}...`);
 
   try {

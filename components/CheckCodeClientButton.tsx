@@ -8,7 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Markdown } from './Markdown';
 
 interface Props {
-  projectId: number;
+  projectId: string;
   moduleIndex: number;
   lessonIndex: number;
   lessonCriteria: string;

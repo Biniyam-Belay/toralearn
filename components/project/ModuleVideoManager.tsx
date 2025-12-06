@@ -11,7 +11,7 @@ interface Lesson {
 }
 
 interface ModuleVideoManagerProps {
-    projectId: number;
+    projectId: string;
     moduleIndex: number;
     moduleTitle: string;
     lessons: Lesson[];

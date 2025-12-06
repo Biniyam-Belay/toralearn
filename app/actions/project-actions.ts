@@ -6,7 +6,7 @@ import { eq, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 
-export async function deleteProject(projectId: number) {
+export async function deleteProject(projectId: string) {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
@@ -50,7 +50,7 @@ export async function deleteProject(projectId: number) {
     revalidatePath('/explore');
 }
 
-export async function updateProject(projectId: number, data: { name?: string; northStar?: string }) {
+export async function updateProject(projectId: string, data: { name?: string; northStar?: string }) {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
@@ -82,7 +82,7 @@ export async function updateProject(projectId: number, data: { name?: string; no
     revalidatePath(`/project/${projectId}`);
 }
 
-export async function updateLesson(projectId: number, moduleIndex: number, lessonIndex: number, data: { videoUrl?: string }) {
+export async function updateLesson(projectId: string, moduleIndex: number, lessonIndex: number, data: { videoUrl?: string }) {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
 

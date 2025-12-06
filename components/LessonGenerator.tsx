@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 
 interface LessonGeneratorProps {
-  projectId: number;
+  projectId: string;
   moduleIndex: number;
   lessonIndex: number;
   title: string;

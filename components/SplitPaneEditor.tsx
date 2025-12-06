@@ -7,7 +7,7 @@ import CodeEditor from '@/components/CodeEditor';
 import { GripVertical } from 'lucide-react';
 
 interface SplitPaneEditorProps {
-    projectId: number;
+    projectId: string;
     lesson: any;
     initialFiles: Record<string, string>;
 }

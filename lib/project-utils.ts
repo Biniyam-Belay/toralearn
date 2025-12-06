@@ -23,8 +23,10 @@ export interface Curriculum {
   modules: Module[];
 }
 
-export const getProject = async (id: number) => {
-  const [project] = await db.select().from(projects).where(eq(projects.id, id));
+export async function getProject(projectId: string) {
+  const project = await db.query.projects.findFirst({
+    where: eq(projects.id, projectId),
+  });
   return project;
 };
 

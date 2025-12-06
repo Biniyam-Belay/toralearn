@@ -16,7 +16,7 @@ interface Question {
 
 interface QuizLessonViewProps {
     questions: Question[];
-    projectId: number;
+    projectId: string;
     moduleIndex: number;
     lessonIndex: number;
     initialCompleted: boolean;

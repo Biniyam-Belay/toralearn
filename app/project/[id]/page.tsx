@@ -31,8 +31,8 @@ export default async function ProjectPage({ params, searchParams }: ProjectPageP
   const { data: { user } } = await supabase.auth.getUser();
   const currentUserId = user ? user.id : 'Guest';
 
-  const projectId = parseInt(id);
-  if (isNaN(projectId)) {
+  const projectId = id;
+  if (!projectId) {
     notFound();
   }
 

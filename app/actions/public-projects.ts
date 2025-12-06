@@ -7,7 +7,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 
-export async function toggleProjectVisibility(projectId: number, isPublic: boolean) {
+export async function toggleProjectVisibility(projectId: string, isPublic: boolean) {
     await db.update(projects)
         .set({ isPublic })
         .where(eq(projects.id, projectId));
@@ -20,15 +20,20 @@ export async function getPublicProjects() {
     return await db.query.projects.findMany({
         where: eq(projects.isPublic, true),
         orderBy: [desc(projects.enrollments), desc(projects.createdAt)],
-        with: {
-            // In a real app we'd join with users to get author name
-        }
+    });
+}
+
+export async function getFeaturedProjects() {
+    return await db.query.projects.findMany({
+        where: eq(projects.isPublic, true),
+        orderBy: [desc(projects.enrollments)],
+        limit: 3,
     });
 }
 
 import { Curriculum } from '@/lib/project-utils';
 
-export async function cloneProject(sourceProjectId: number) {
+export async function cloneProject(sourceProjectId: string) {
     // 1. Fetch source project
     const sourceProject = await db.query.projects.findFirst({
         where: eq(projects.id, sourceProjectId),
@@ -78,7 +83,7 @@ export async function cloneProject(sourceProjectId: number) {
     return newProject.id;
 }
 
-export async function syncProjectContent(projectId: number) {
+export async function syncProjectContent(projectId: string) {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
 

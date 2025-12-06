@@ -1,4 +1,4 @@
-import { pgTable, serial, text, timestamp, integer, boolean, jsonb, foreignKey, unique } from 'drizzle-orm/pg-core';
+import { pgTable, serial, text, timestamp, integer, boolean, jsonb, foreignKey, unique, uuid } from 'drizzle-orm/pg-core';
 
 export const users = pgTable('users', {
   id: serial('id').primaryKey(),
@@ -36,7 +36,7 @@ export const reports = pgTable('reports', {
 
 export const comments = pgTable('comments', {
   id: serial('id').primaryKey(),
-  projectId: integer('project_id').references(() => projects.id).notNull(),
+  projectId: uuid('project_id').references(() => projects.id).notNull(),
   moduleIndex: integer('module_index').notNull(),
   lessonIndex: integer('lesson_index').notNull(),
   userId: text('user_id').notNull(), // Clerk ID
@@ -49,21 +49,21 @@ export const comments = pgTable('comments', {
 
 
 export const projects = pgTable('projects', {
-  id: serial('id').primaryKey(),
+  id: uuid('id').defaultRandom().primaryKey(),
   userId: text('user_id').notNull(), // Assuming clerkId from users
   name: text('name').notNull(),
   northStar: text('north_star'),
   rigour: text('rigour'), // Casual, Deep Dive
   curriculum: jsonb('curriculum'), // JSON structure of modules/lessons
   isPublic: boolean('is_public').default(false).notNull(),
-  clonedFromId: integer('cloned_from_id'),
+  clonedFromId: uuid('cloned_from_id'),
   enrollments: integer('enrollments').default(0).notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
 export const curriculumNodes = pgTable('curriculum_nodes', {
   id: serial('id').primaryKey(),
-  projectId: integer('project_id').references(() => projects.id).notNull(),
+  projectId: uuid('project_id').references(() => projects.id).notNull(),
   parentId: integer('parent_id'), // For dependency tree
   title: text('title').notNull(),
   type: text('type').notNull(), // e.g., 'module', 'lesson', 'prerequisite', 'theory_check', 'capstone'
@@ -79,7 +79,7 @@ export const curriculumNodes = pgTable('curriculum_nodes', {
 
 export const chatHistory = pgTable('chat_history', {
   id: serial('id').primaryKey(),
-  projectId: integer('project_id').references(() => projects.id).notNull(),
+  projectId: uuid('project_id').references(() => projects.id).notNull(),
   role: text('role').notNull(), // 'user' or 'assistant'
   content: text('content').notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
@@ -87,7 +87,7 @@ export const chatHistory = pgTable('chat_history', {
 
 export const geminiCache = pgTable('gemini_cache', {
   id: serial('id').primaryKey(),
-  projectId: integer('project_id').references(() => projects.id).notNull(),
+  projectId: uuid('project_id').references(() => projects.id).notNull(),
   cacheKey: text('cache_key').unique().notNull(),
   cacheName: text('cache_name').notNull(),
   fileContents: text('file_contents').notNull(),
@@ -96,7 +96,7 @@ export const geminiCache = pgTable('gemini_cache', {
 
 export const projectFiles = pgTable('project_files', {
   id: serial('id').primaryKey(),
-  projectId: integer('project_id').references(() => projects.id).notNull(),
+  projectId: uuid('project_id').references(() => projects.id).notNull(),
   fileName: text('file_name').notNull(),
   fileContent: text('file_content').notNull(),
   lastModifiedAt: timestamp('last_modified_at').defaultNow().notNull(),
@@ -109,7 +109,7 @@ export const projectFiles = pgTable('project_files', {
 export const spacedRepetitionItems = pgTable('spaced_repetition_items', {
   id: serial('id').primaryKey(),
   userId: text('user_id').notNull(),
-  projectId: integer('project_id').references(() => projects.id),
+  projectId: uuid('project_id').references(() => projects.id),
   deckId: integer('deck_id').references(() => decks.id),
   question: text('question').notNull(),
   answer: text('answer').notNull(),
@@ -136,7 +136,7 @@ export const activityLog = pgTable('activity_log', {
 
 export const lessonFeedback = pgTable('lesson_feedback', {
   id: serial('id').primaryKey(),
-  projectId: integer('project_id').references(() => projects.id).notNull(),
+  projectId: uuid('project_id').references(() => projects.id).notNull(),
   moduleIndex: integer('module_index').notNull(),
   lessonIndex: integer('lesson_index').notNull(),
   userId: text('user_id').notNull(), // 'guest_user' for now

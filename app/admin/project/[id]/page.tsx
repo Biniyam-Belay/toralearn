@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminProjectPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
-    const projectId = parseInt(id);
+    const projectId = id;
     const project = await getProject(projectId);
 
     if (!project) notFound();
@@ -50,9 +50,9 @@ export default async function AdminProjectPage({ params }: { params: Promise<{ i
                                 <div key={lIdx} className="px-6 py-4 flex items-center justify-between hover:bg-white/5 transition-colors group">
                                     <div className="flex items-center gap-4">
                                         <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${lesson.type === 'coding' ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' :
-                                                lesson.type === 'quiz' ? 'bg-amber-500/10 border-amber-500/20 text-amber-400' :
-                                                    lesson.type === 'capstone' ? 'bg-purple-500/10 border-purple-500/20 text-purple-400' :
-                                                        'bg-blue-500/10 border-blue-500/20 text-blue-400'
+                                            lesson.type === 'quiz' ? 'bg-amber-500/10 border-amber-500/20 text-amber-400' :
+                                                lesson.type === 'capstone' ? 'bg-purple-500/10 border-purple-500/20 text-purple-400' :
+                                                    'bg-blue-500/10 border-blue-500/20 text-blue-400'
                                             }`}>
                                             {lesson.type === 'coding' ? <FileCode size={18} /> :
                                                 lesson.type === 'quiz' ? <BrainCircuit size={18} /> :

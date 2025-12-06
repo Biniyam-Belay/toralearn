@@ -13,7 +13,7 @@ interface Flashcard {
     id: number;
     question: string;
     answer: string;
-    projectId: number | null;
+    projectId: string | null;
     deckId: number | null;
 }
 

@@ -6,9 +6,9 @@ import { Globe, Lock, Loader2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 interface PublishButtonProps {
-    projectId: number;
+    projectId: string;
     initialIsPublic: boolean;
-    clonedFromId?: number | null;
+    clonedFromId?: string | null;
 }
 
 export function PublishButton({ projectId, initialIsPublic, clonedFromId }: PublishButtonProps) {

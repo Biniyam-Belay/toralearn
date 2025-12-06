@@ -6,7 +6,7 @@ import { X, Loader2, Video, Edit2 } from 'lucide-react';
 import { getYoutubeId } from '@/lib/video-utils';
 
 interface EditLessonModalProps {
-    projectId: number;
+    projectId: string;
     moduleIndex: number;
     lessonIndex: number;
     initialVideoUrl?: string;

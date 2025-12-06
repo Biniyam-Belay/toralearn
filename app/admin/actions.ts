@@ -6,7 +6,7 @@ import { eq } from 'drizzle-orm';
 import { Curriculum, Lesson } from '@/lib/project-utils';
 import { revalidatePath } from 'next/cache';
 
-export async function updateLesson(projectId: number, moduleIndex: number, lessonIndex: number, lessonData: Lesson) {
+export async function updateLesson(projectId: string, moduleIndex: number, lessonIndex: number, lessonData: Lesson) {
   const [project] = await db.select().from(projects).where(eq(projects.id, projectId));
 
   if (!project) throw new Error("Project not found");
@@ -30,7 +30,7 @@ export async function updateLesson(projectId: number, moduleIndex: number, lesso
   return { success: true };
 }
 
-export async function deleteProject(id: number) {
+export async function deleteProject(id: string) {
   // Delete related records first to satisfy foreign key constraints
   await db.delete(comments).where(eq(comments.projectId, id));
   await db.delete(curriculumNodes).where(eq(curriculumNodes.projectId, id));

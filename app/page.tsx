@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { HeroSection } from "@/components/landing/HeroSection";
 import { TrustedBy } from "@/components/landing/TrustedBy";
 import { FeatureShowcase } from "@/components/landing/FeatureShowcase";
-import { CurriculumRoadmap } from '@/components/landing/CurriculumRoadmap';
+import { FeaturedProjects } from "@/components/landing/FeaturedProjects";
 
 export const dynamic = "force-dynamic";
 
@@ -18,9 +18,9 @@ export default async function LandingPage() {
 
       <main className="flex-1 w-full">
         <HeroSection />
-        {/* <TrustedBy /> */}
-        <CurriculumRoadmap />
+        <FeaturedProjects />
         <FeatureShowcase />
+        {/* <TrustedBy /> */}
       </main>
 
 

@@ -12,7 +12,7 @@ import { getLessonCompletionStatus, getLessonStatusForClientComponent } from '@/
 // import { Button } from '@/components/ui/button';
 
 interface LessonCodingEditorProps {
-    projectId: number;
+    projectId: string;
     moduleIndex: number;
     lessonIndex: number;
     initialCurriculum: Curriculum;

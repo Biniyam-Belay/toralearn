@@ -6,7 +6,7 @@ import { eq } from 'drizzle-orm';
 import { Curriculum } from '@/lib/project-utils';
 import { createClient } from '@/lib/supabase/server';
 
-export async function getLessonCompletionStatus(projectId: number, moduleIndex: number, lessonIndex: number) {
+export async function getLessonCompletionStatus(projectId: string, moduleIndex: number, lessonIndex: number) {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
@@ -28,7 +28,7 @@ export async function getLessonCompletionStatus(projectId: number, moduleIndex: 
     return { status: lesson?.completed ? 'completed' : null };
 }
 
-export async function getLessonStatusForClientComponent(projectId: number, moduleIndex: number, lessonIndex: number, challengeId: string) {
+export async function getLessonStatusForClientComponent(projectId: string, moduleIndex: number, lessonIndex: number, challengeId: string) {
     // The challengeId is received from CodingEditorInterface but not used here directly
     // as projectId, moduleIndex, lessonIndex already identify the lesson.
     return getLessonCompletionStatus(projectId, moduleIndex, lessonIndex);

@@ -5,7 +5,7 @@ import { updateProject } from '@/app/actions/project-actions';
 import { X, Loader2, Edit2 } from 'lucide-react';
 
 interface EditProjectModalProps {
-    projectId: number;
+    projectId: string;
     initialName: string;
     initialNorthStar: string;
 }

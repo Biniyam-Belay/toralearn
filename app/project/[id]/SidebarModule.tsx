@@ -8,7 +8,7 @@ import { SidebarLink } from './SidebarLink';
 interface SidebarModuleProps {
     module: any;
     moduleIndex: number;
-    projectId: number;
+    projectId: string;
     isActiveModule?: boolean;
 }
 

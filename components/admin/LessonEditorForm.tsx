@@ -12,7 +12,7 @@ export default function LessonEditorForm({
   lessonIndex
 }: {
   lesson: Lesson,
-  projectId: number,
+  projectId: string,
   moduleIndex: number,
   lessonIndex: number
 }) {

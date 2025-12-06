@@ -11,7 +11,7 @@ interface ChatInterfaceProps {
   lessonTitle: string;
   lessonType: string;
   lessonDescription: string;
-  projectId: number;
+  projectId: string;
   previousLessons?: { title: string; description: string }[];
 }
 

@@ -8,8 +8,8 @@ import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
 
 interface SyncButtonProps {
-    projectId: number;
-    clonedFromId: number | null;
+    projectId: string;
+    clonedFromId: string | null;
 }
 
 export function SyncButton({ projectId, clonedFromId }: SyncButtonProps) {

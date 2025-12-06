@@ -14,7 +14,7 @@ interface NeoLayoutProps {
   children: React.ReactNode;
   projectName: string;
   progress: number;
-  projectId: number;
+  projectId: string;
   lessonTitle?: string;
   lessonType?: string;
   lessonDescription?: string;

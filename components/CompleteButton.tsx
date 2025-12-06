@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import clsx from 'clsx';
 
 interface CompleteButtonProps {
-  projectId: number;
+  projectId: string;
   moduleIndex: number;
   lessonIndex: number;
   initialCompleted: boolean;

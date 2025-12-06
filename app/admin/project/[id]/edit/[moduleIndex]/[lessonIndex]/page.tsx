@@ -10,7 +10,7 @@ export default async function AdminEditLessonPage({
   params: Promise<{ id: string; moduleIndex: string; lessonIndex: string }>
 }) {
   const { id, moduleIndex, lessonIndex } = await params;
-  const projectId = parseInt(id);
+  const projectId = id;
   const mIdx = parseInt(moduleIndex);
   const lIdx = parseInt(lessonIndex);
 

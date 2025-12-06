@@ -4,7 +4,7 @@ import { ThumbsUp, ThumbsDown } from 'lucide-react';
 import { submitFeedback } from '@/app/actions';
 
 interface LessonFeedbackProps {
-  projectId: number;
+  projectId: string;
   moduleIndex: number;
   lessonIndex: number;
 }

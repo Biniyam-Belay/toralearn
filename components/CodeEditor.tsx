@@ -279,7 +279,7 @@ const TEMPLATES = [
 
 
 
-const AutoSave: React.FC<{ projectId: number }> = ({ projectId }) => {
+const AutoSave: React.FC<{ projectId: string }> = ({ projectId }) => {
   const { sandpack } = useSandpack();
   const { files } = sandpack;
   const { setFileContents } = useEditorContent();

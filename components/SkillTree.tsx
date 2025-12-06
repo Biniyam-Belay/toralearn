@@ -40,7 +40,7 @@ interface SkillTreeProps {
     completedModules: number[]; // Indices of completed modules
     currentModuleIndex: number;
     onModuleClick?: (index: number) => void;
-    projectId: number;
+    projectId: string;
     isOwner: boolean;
 }
 

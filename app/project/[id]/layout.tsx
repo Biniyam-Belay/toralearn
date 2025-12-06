@@ -13,7 +13,7 @@ interface ProjectLayoutProps {
   searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
-async function ProjectSidebarContent({ projectId, curriculum, activeModuleIndex }: { projectId: number, curriculum: Curriculum, activeModuleIndex: number }) {
+async function ProjectSidebarContent({ projectId, curriculum, activeModuleIndex }: { projectId: string, curriculum: Curriculum, activeModuleIndex: number }) {
   if (!curriculum?.modules || !Array.isArray(curriculum.modules) || curriculum.modules.length === 0) {
     return <div className="p-4 text-sm text-slate-500">No modules found.</div>;
   }
@@ -51,8 +51,8 @@ export default async function ProjectLayout({ children, params, searchParams }: 
   const resolvedSearchParams = await searchParams || {}; // Default to empty object if undefined
   const { module: moduleIndexStr, lesson: lessonIndexStr } = resolvedSearchParams;
 
-  const projectId = parseInt(id);
-  if (isNaN(projectId)) {
+  const projectId = id;
+  if (!projectId) {
     return <div className="text-red-500">Invalid Project ID</div>;
   }
 
