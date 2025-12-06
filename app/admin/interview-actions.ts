@@ -91,6 +91,9 @@ export async function createChallenge(data: {
     difficulty: 'Easy' | 'Medium' | 'Hard';
     timeLimit: number;
     type: 'react' | 'javascript' | 'quiz' | 'behavioral';
+    xp: number;
+    tags: string[];
+    hints: string[];
     order: number;
 }) {
     const id = data.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now();
@@ -124,8 +127,34 @@ export async function updateChallenge(id: string, data: any | FormData) {
         const difficulty = data.get('difficulty');
         if (difficulty) updateData.difficulty = difficulty as string;
 
+        const type = data.get('type');
+        if (type) updateData.type = type as string;
+
         const timeLimit = data.get('timeLimit');
         if (timeLimit) updateData.timeLimit = parseInt(timeLimit as string);
+
+        const xp = data.get('xp');
+        if (xp) updateData.xp = parseInt(xp as string);
+
+        const tags = data.get('tags');
+        if (tags) {
+            try {
+                updateData.tags = JSON.parse(tags as string);
+            } catch (e) {
+                // If not JSON, maybe comma separated?
+                updateData.tags = (tags as string).split(',').map(t => t.trim()).filter(Boolean);
+            }
+        }
+
+        const hints = data.get('hints');
+        if (hints) {
+            try {
+                updateData.hints = JSON.parse(hints as string);
+            } catch (e) {
+                // Fallback: split by newline
+                updateData.hints = (hints as string).split('\n').map(h => h.trim()).filter(Boolean);
+            }
+        }
 
         const order = data.get('order');
         if (order) updateData.order = parseInt(order as string);

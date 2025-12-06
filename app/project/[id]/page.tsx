@@ -5,7 +5,7 @@ import { getProject, Curriculum } from '@/lib/project-utils';
 import LessonGenerator from '@/components/LessonGenerator';
 import LessonCodingEditor from '@/components/project/LessonCodingEditor';
 import CompleteButton from '@/components/CompleteButton';
-import Quiz from '@/components/gen-ui/Quiz';
+import { Quiz } from '@/components/gen-ui/Quiz';
 import SkillTree from '@/components/SkillTree';
 import QuizLessonView from '@/components/QuizLessonView';
 import LessonFeedback from '@/components/LessonFeedback';

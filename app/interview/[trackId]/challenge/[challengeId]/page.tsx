@@ -1,6 +1,8 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
-import { INTERVIEW_TRACKS } from '@/lib/interview-data';
+import { db } from '@/lib/db';
+import { interviewChallenges } from '@/db/schema';
+import { eq } from 'drizzle-orm';
 import CodingEditorInterface from '@/components/project/CodingEditorInterface';
 import QuizInterface from '@/components/interview/QuizInterface';
 import { submitInterviewChallenge, getInterviewStatus } from '@/app/actions/interview'; // Interview specific actions
@@ -12,24 +14,25 @@ interface PageProps {
     }>;
 }
 
+import { Challenge } from '@/lib/interview-data';
+
 export default async function ChallengePage({ params }: PageProps) {
     const { trackId, challengeId } = await params;
-    const track = INTERVIEW_TRACKS.find(t => t.id === trackId);
 
-    let challenge;
-    if (track) {
-        for (const module of track.modules) {
-            const found = module.items.find(c => c.id === challengeId);
-            if (found) {
-                challenge = found;
-                break;
+    const challengeData = await db.query.interviewChallenges.findFirst({
+        where: eq(interviewChallenges.id, challengeId),
+        with: {
+            quizQuestions: {
+                orderBy: (questions, { asc }) => [asc(questions.order)],
             }
         }
-    }
+    });
 
-    if (!track || !challenge) {
+    if (!challengeData) {
         notFound();
     }
+
+    const challenge = challengeData as unknown as Challenge;
 
     if (challenge.type === 'quiz') {
         return <QuizInterface challenge={challenge} trackId={trackId} />;

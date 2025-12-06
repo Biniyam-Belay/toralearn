@@ -26,10 +26,10 @@ export function SidebarModule({ module, moduleIndex, projectId, isActiveModule =
             >
                 {/* Module Node (Hexagon/Circle) */}
                 <div className={`
-                    w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 transition-all duration-300 z-10 border-2
+                    w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 transition-all duration-300 z-10 border
                     ${isOpen
                         ? 'bg-[#0A0A0A] border-[#FF4D29] text-[#FF4D29] shadow-[0_0_15px_rgba(255,77,41,0.4)] scale-110'
-                        : 'bg-[#0A0A0A] border-white/10 text-gray-500 group-hover:border-white/30 group-hover:text-gray-300'}
+                        : 'bg-[#0A0A0A] border-white/20 text-white shadow-[0_0_15px_rgba(0,0,0,1)] group-hover:border-white/40'}
                 `}>
                     {moduleIndex + 1}
                 </div>
@@ -59,8 +59,7 @@ export function SidebarModule({ module, moduleIndex, projectId, isActiveModule =
                         className="overflow-hidden"
                     >
                         <div className="pl-2.5 pb-4 space-y-0 relative">
-                            {/* Connector Line for Lessons */}
-                            <div className="absolute left-[19px] top-0 bottom-4 w-0.5 bg-gradient-to-b from-[#FF4D29]/50 to-transparent opacity-50" />
+                            {/* Connector Line Removed for Card Style */}
 
                             {module.lessons && Array.isArray(module.lessons) && module.lessons.map((lesson: any, lessonIndex: number) => {
                                 const isCompleted = lesson.completed;
@@ -72,6 +71,7 @@ export function SidebarModule({ module, moduleIndex, projectId, isActiveModule =
                                         isCompleted={isCompleted}
                                         index={lessonIndex}
                                         isLocked={lesson.isLocked}
+                                        type={lesson.type}
                                     />
                                 );
                             })}

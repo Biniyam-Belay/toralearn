@@ -87,14 +87,28 @@ export default async function ChallengeEditorPage({ params }: PageProps) {
                                         <input name="timeLimit" type="number" defaultValue={challenge.timeLimit} className="w-full px-3 py-2 bg-[#050505] border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-[#FF4D29] transition-colors" />
                                     </div>
                                 </div>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-xs font-medium text-gray-400 mb-1.5 uppercase tracking-wide">Type</label>
+                                        <select name="type" defaultValue={challenge.type} className="w-full px-3 py-2 bg-[#050505] border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-[#FF4D29] transition-colors">
+                                            <option value="react">React</option>
+                                            <option value="javascript">JavaScript</option>
+                                            <option value="quiz">Quiz</option>
+                                            <option value="behavioral">Behavioral</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-medium text-gray-400 mb-1.5 uppercase tracking-wide">XP Reward</label>
+                                        <input name="xp" type="number" defaultValue={challenge.xp} className="w-full px-3 py-2 bg-[#050505] border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-[#FF4D29] transition-colors" />
+                                    </div>
+                                </div>
                                 <div>
-                                    <label className="block text-xs font-medium text-gray-400 mb-1.5 uppercase tracking-wide">Type</label>
-                                    <select name="type" defaultValue={challenge.type} className="w-full px-3 py-2 bg-[#050505] border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-[#FF4D29] transition-colors">
-                                        <option value="react">React</option>
-                                        <option value="javascript">JavaScript</option>
-                                        <option value="quiz">Quiz</option>
-                                        <option value="behavioral">Behavioral</option>
-                                    </select>
+                                    <label className="block text-xs font-medium text-gray-400 mb-1.5 uppercase tracking-wide">Tags (comma separated)</label>
+                                    <input name="tags" defaultValue={(challenge.tags as string[] || []).join(', ')} className="w-full px-3 py-2 bg-[#050505] border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-[#FF4D29] transition-colors" placeholder="e.g. Arrays, Recursion" />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-medium text-gray-400 mb-1.5 uppercase tracking-wide">Hints (one per line)</label>
+                                    <textarea name="hints" defaultValue={(challenge.hints as string[] || []).join('\n')} rows={3} className="w-full px-3 py-2 bg-[#050505] border border-white/10 rounded-lg text-white text-sm font-mono focus:outline-none focus:border-[#FF4D29] transition-colors custom-scrollbar" placeholder="Hint 1&#10;Hint 2" />
                                 </div>
                                 <div>
                                     <label className="block text-xs font-medium text-gray-400 mb-1.5 uppercase tracking-wide">Description (Markdown)</label>
@@ -194,6 +208,6 @@ export default async function ChallengeEditorPage({ params }: PageProps) {
                     )
                 }
             />
-        </div>
+        </div >
     );
 }

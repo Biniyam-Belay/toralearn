@@ -44,6 +44,9 @@ export default async function TrackPage({ params }: PageProps) {
             solutionCode: chal.solutionCode || undefined,
             testCases: chal.testCases || undefined,
             behavioralPrompt: chal.behavioralPrompt || undefined,
+            tags: chal.tags || undefined,
+            hints: chal.hints || undefined,
+            xp: chal.xp || undefined,
         }))
     }));
 

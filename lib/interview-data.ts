@@ -21,6 +21,9 @@ export interface Challenge {
   testCases?: string;
   quizQuestions?: QuizQuestion[];
   behavioralPrompt?: string;
+  xp?: number;
+  tags?: string[];
+  hints?: string[];
 }
 
 export interface Module {

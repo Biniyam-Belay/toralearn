@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import Quiz from './gen-ui/Quiz';
+import { Quiz } from './gen-ui/Quiz';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Trophy, Target, RefreshCw, Sparkles, ArrowRight } from 'lucide-react';
 import clsx from 'clsx';

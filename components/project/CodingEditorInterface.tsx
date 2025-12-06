@@ -336,7 +336,7 @@ export default function CodingEditorInterface({
                             <div className="h-full overflow-y-auto custom-scrollbar">
                                 {/* Hero Header */}
                                 <div className="p-6 border-b border-white/5 bg-gradient-to-b from-white/5 to-transparent sticky top-0 z-10 bg-[#0A0A0A]">
-                                    <div className="flex items-center gap-2 mb-4">
+                                    <div className="flex items-center gap-2 mb-4 flex-wrap">
                                         <span className={`
                                             px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide border
                                             ${challenge.difficulty === 'Easy' ? 'bg-emerald-500/5 text-emerald-500 border-emerald-500/20' :
@@ -348,10 +348,15 @@ export default function CodingEditorInterface({
                                         <span className="text-[10px] font-medium text-gray-500 flex items-center gap-1 bg-white/5 px-2 py-0.5 rounded border border-white/5">
                                             <Clock size={10} /> {challenge.timeLimit} mins
                                         </span>
+                                        {challenge.tags && challenge.tags.map(tag => (
+                                            <span key={tag} className="text-[10px] font-medium text-gray-400 bg-white/5 px-2 py-0.5 rounded border border-white/5">
+                                                {tag}
+                                            </span>
+                                        ))}
                                     </div>
                                     <h1 className="text-2xl font-bold text-white mb-2 tracking-tight">{challenge.title}</h1>
                                     <div className="flex items-center gap-4 text-xs text-gray-400">
-                                        <span className="flex items-center gap-1.5"><Trophy size={12} className="text-[#FF4D29]" /> 50 XP</span>
+                                        <span className="flex items-center gap-1.5"><Trophy size={12} className="text-[#FF4D29]" /> {challenge.xp || 50} XP</span>
                                         <span className="flex items-center gap-1.5"><Zap size={12} className="text-yellow-400" /> Interview Ready</span>
                                     </div>
                                 </div>
@@ -365,6 +370,28 @@ export default function CodingEditorInterface({
                                     <div className="prose prose-invert prose-sm max-w-none prose-headings:font-bold prose-p:text-gray-400 prose-p:leading-relaxed prose-code:text-[#FF4D29] prose-code:bg-[#FF4D29]/10 prose-code:px-1 prose-code:rounded prose-strong:text-white prose-ul:text-gray-400">
                                         <Markdown content={challenge.description} />
                                     </div>
+
+                                    {/* Hints Section */}
+                                    {challenge.hints && challenge.hints.length > 0 && (
+                                        <div className="mt-8">
+                                            <div className="flex items-center gap-2 mb-4 text-xs font-bold uppercase tracking-widest text-gray-500">
+                                                <Zap size={14} /> Hints
+                                            </div>
+                                            <div className="space-y-2">
+                                                {challenge.hints.map((hint, i) => (
+                                                    <details key={i} className="group bg-[#111] border border-white/5 rounded-lg overflow-hidden">
+                                                        <summary className="flex items-center justify-between px-4 py-3 cursor-pointer hover:bg-white/5 transition-colors text-sm font-medium text-gray-300 select-none">
+                                                            <span>Hint {i + 1}</span>
+                                                            <ChevronLeft size={14} className="group-open:-rotate-90 transition-transform text-gray-500" />
+                                                        </summary>
+                                                        <div className="px-4 py-3 border-t border-white/5 text-sm text-gray-400 leading-relaxed bg-[#0A0A0A]">
+                                                            {hint}
+                                                        </div>
+                                                    </details>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
 
                                     {/* Solution Section */}
                                     <div className="mt-10 pt-8 border-t border-white/5">
@@ -534,6 +561,6 @@ export default function CodingEditorInterface({
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
-        </div>
+        </div >
     );
 }

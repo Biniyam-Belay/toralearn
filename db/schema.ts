@@ -204,6 +204,9 @@ export const interviewChallenges = pgTable('interview_challenges', {
   solutionCode: text('solution_code'),
   testCases: text('test_cases'),
   behavioralPrompt: text('behavioral_prompt'),
+  xp: integer('xp').notNull().default(50),
+  tags: jsonb('tags').$type<string[]>().default([]),
+  hints: jsonb('hints').$type<string[]>().default([]),
   order: integer('order').notNull().default(0),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });

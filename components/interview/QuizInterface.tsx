@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Challenge, QuizQuestion } from '@/lib/interview-data';
-import Quiz from '@/components/gen-ui/Quiz';
+import { Quiz } from '@/components/gen-ui/Quiz';
 import { ChevronLeft, Trophy, AlertTriangle } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -62,24 +62,23 @@ export default function QuizInterface({ challenge, trackId }: { challenge: Chall
                     </div>
                     <span>Exit Quiz</span>
                 </Link>
-                
+
                 <div className="flex flex-col items-center">
                     <span className="text-xs font-medium text-gray-500 uppercase tracking-widest">Progress</span>
                     <div className="flex items-center gap-1 mt-1">
                         {questions.map((_, idx) => (
-                            <div 
-                                key={idx} 
-                                className={`h-1.5 w-6 rounded-full transition-colors ${
-                                    idx < currentQuestionIndex ? 'bg-emerald-500' : 
-                                    idx === currentQuestionIndex ? 'bg-white' : 'bg-white/10'
-                                }`} 
+                            <div
+                                key={idx}
+                                className={`h-1.5 w-6 rounded-full transition-colors ${idx < currentQuestionIndex ? 'bg-emerald-500' :
+                                        idx === currentQuestionIndex ? 'bg-white' : 'bg-white/10'
+                                    }`}
                             />
                         ))}
                     </div>
                 </div>
 
                 <div className="w-24 text-right">
-                     {status === 'completed' && (
+                    {status === 'completed' && (
                         <span className="px-2 py-1 rounded bg-emerald-500/10 text-emerald-500 text-xs font-bold border border-emerald-500/20 inline-flex items-center gap-1">
                             Completed
                         </span>
@@ -93,7 +92,7 @@ export default function QuizInterface({ challenge, trackId }: { challenge: Chall
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#FF4D29] rounded-full blur-[120px] opacity-[0.05] pointer-events-none" />
 
                 <div className="w-full max-w-6xl z-10">
-                    <Quiz 
+                    <Quiz
                         key={currentQuestion.id} // Force re-mount on question change
                         index={currentQuestionIndex}
                         question={currentQuestion.question}
@@ -133,7 +132,7 @@ export default function QuizInterface({ challenge, trackId }: { challenge: Chall
                             {passed ? " You've earned 30 XP!" : " You need 70% to pass."}
                         </DialogDescription>
                     </DialogHeader>
-                    
+
                     {passed && <div className="absolute inset-0 pointer-events-none"><Confetti /></div>}
 
                     <DialogFooter className="mt-6 flex-col sm:flex-col gap-2">

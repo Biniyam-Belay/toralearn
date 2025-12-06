@@ -5,7 +5,7 @@ import { google } from '@ai-sdk/google';
 import { generateObject } from 'ai';
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
-import Quiz from '@/components/gen-ui/Quiz';
+import { AIQuiz } from '@/components/gen-ui/AIQuiz';
 import { db } from '@/lib/db';
 import { projects, geminiCache, projectFiles, chatHistory, spacedRepetitionItems, activityLog, lessonFeedback, users, decks } from '@/db/schema'; // Import chatHistory
 import { eq, desc, lte, sql, count, and } from 'drizzle-orm';
@@ -667,7 +667,7 @@ export async function toggleLessonCompletion(projectId: number, moduleIndex: num
         await db.update(users)
           .set({ xp: sql`${users.xp} + 100` })
           .where(eq(users.id, dbUser.id));
-          
+
         revalidatePath('/dashboard');
         revalidatePath('/leaderboard');
         revalidatePath(`/project/${projectId}`);
@@ -864,8 +864,8 @@ export async function generate(
             options: z.array(z.string()).describe('An array of possible answers.'),
             answer: z.string().describe('The correct answer to the quiz.'),
           }),
-          generate: async function* ({ question, options, answer }) {
-            ui.update(<Quiz question={question} options={options} answer={answer} />);
+          generate: async function* ({ question, options, answer }: { question: string, options: string[], answer: string }) {
+            ui.update(<AIQuiz question={question} options={options} answer={answer} />);
             // Save quiz event to chat history? Maybe as text representation?
             // For now, we only save text responses.
             return `Quiz given: Question: ${question}, Options: ${options.join(', ')}, Answer: ${answer} `;
@@ -876,7 +876,7 @@ export async function generate(
           inputSchema: z.object({
             cacheName: z.string().describe('The unique name of the cache to retrieve.'),
           }),
-          generate: async function* ({ cacheName }) {
+          generate: async function* ({ cacheName }: { cacheName: string }) {
             console.log(`[retrieveContext tool] Attempting to retrieve cache for: ${cacheName} `);
             const cachedEntry = await db.query.geminiCache.findFirst({
               where: eq(geminiCache.cacheName, cacheName),
@@ -893,7 +893,7 @@ export async function generate(
           },
         },
       },
-      text: async ({ content, done }) => {
+      text: async ({ content, done }: { content: string, done: boolean }) => {
         // ui.update(<Markdown content={content} variant="chat" />); // Removed to prevent duplication. Text is handled via text stream.
         text.update(content);
         if (done) {
@@ -905,7 +905,7 @@ export async function generate(
         ui.done();
         text.done();
       },
-    }).catch(async (err) => {
+    }).catch(async (err: any) => {
       console.error("StreamUI Error:", err);
       if (err.message.includes('429') || err.message.includes('Quota exceeded') || err.message.includes('rate limit')) {
         const msg = "I've hit my daily thought limit! 🧠💤 Please try again later or check your billing plan.";
@@ -1051,14 +1051,14 @@ export async function submitFlashcardReview(cardId: number, quality: number) {
   if (quality >= 3) {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
-    
+
     if (user) {
-       const dbUser = await db.query.users.findFirst({ where: eq(users.clerkId, user.id) });
-       if (dbUser) {
-         await db.update(users)
-           .set({ xp: sql`${users.xp} + 10` })
-           .where(eq(users.id, dbUser.id));
-       }
+      const dbUser = await db.query.users.findFirst({ where: eq(users.clerkId, user.id) });
+      if (dbUser) {
+        await db.update(users)
+          .set({ xp: sql`${users.xp} + 10` })
+          .where(eq(users.id, dbUser.id));
+      }
     }
   }
 

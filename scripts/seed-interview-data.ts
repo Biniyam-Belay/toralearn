@@ -83,6 +83,9 @@ async function seed() {
     difficulty: 'Medium',
     timeLimit: 15,
     type: 'quiz',
+    xp: 50,
+    tags: ['HTML', 'Accessibility', 'DOM'],
+    hints: ['Think about the critical rendering path.', 'ARIA roles override native semantics.'],
     order: 1,
   }).returning({ id: interviewChallenges.id });
 
@@ -132,6 +135,9 @@ async function seed() {
     difficulty: 'Hard',
     timeLimit: 15,
     type: 'quiz',
+    xp: 75,
+    tags: ['CSS', 'Layout', 'Grid'],
+    hints: ['Stacking contexts affect z-index.', 'Grid dense packing fills holes.'],
     order: 2,
   }).returning({ id: interviewChallenges.id });
 
@@ -181,6 +187,9 @@ async function seed() {
     difficulty: 'Hard',
     timeLimit: 20,
     type: 'quiz',
+    xp: 100,
+    tags: ['JavaScript', 'Event Loop', 'Memory'],
+    hints: ['Microtasks run before macrotasks.', 'Closures retain references to outer scopes.'],
     order: 3,
   }).returning({ id: interviewChallenges.id });
 
@@ -256,6 +265,9 @@ flatten([1, [2, [3, [4]], 5]], Infinity)
     difficulty: 'Medium',
     timeLimit: 20,
     type: 'javascript',
+    xp: 100,
+    tags: ['Arrays', 'Recursion', 'Algorithms'],
+    hints: ['Base case is when the element is not an array.', 'Use recursion for nested arrays.'],
     starterCode: `/**
  * @param {Array} arr
  * @param {number} depth
@@ -315,6 +327,9 @@ Write a function \`traverse(root)\` that returns an array of all tag names in th
     difficulty: 'Medium',
     timeLimit: 25,
     type: 'javascript',
+    xp: 100,
+    tags: ['DOM', 'Recursion', 'Trees'],
+    hints: ['Use `element.children` to access child nodes.', 'Pre-order traversal visits the root first.'],
     starterCode: `/**
  * @param {HTMLElement} root
  * @return {string[]}
@@ -369,6 +384,9 @@ console.log("SUCCESS");
     difficulty: 'Hard',
     timeLimit: 15,
     type: 'quiz',
+    xp: 125,
+    tags: ['React', 'Fiber', 'Internals'],
+    hints: ['Fiber allows interrupting rendering work.', 'Commit phase is synchronous.'],
     order: 1,
   }).returning({ id: interviewChallenges.id });
 
@@ -419,6 +437,9 @@ Create a custom hook \`useDebounce<T>(value: T, delay: number): T\`
     difficulty: 'Medium',
     timeLimit: 20,
     type: 'react',
+    xp: 150,
+    tags: ['React', 'Hooks', 'Custom Hooks'],
+    hints: ['Use `setTimeout` to delay execution.', 'Clear the timeout on cleanup.'],
     starterCode: JSON.stringify({
       '/App.tsx': `import React, { useState } from 'react';
 import { useDebounce } from './useDebounce';
@@ -520,6 +541,9 @@ You are asked to design the frontend architecture for the Netflix "Home" feed.
     difficulty: 'Hard',
     timeLimit: 30,
     type: 'behavioral',
+    xp: 200,
+    tags: ['System Design', 'Architecture', 'Performance'],
+    hints: ['Consider lazy loading for images.', 'Use virtualization for long lists.'],
     order: 1,
   });
 
@@ -531,6 +555,9 @@ You are asked to design the frontend architecture for the Netflix "Home" feed.
     difficulty: 'Medium',
     timeLimit: 15,
     type: 'quiz',
+    xp: 75,
+    tags: ['Performance', 'Web Vitals', 'Metrics'],
+    hints: ['CLS measures visual stability.', 'LCP measures loading performance.'],
     order: 2,
   }).returning({ id: interviewChallenges.id });
 
@@ -573,6 +600,9 @@ Tell me about a time you disagreed with a Product Manager or Designer about a re
     difficulty: 'Medium',
     timeLimit: 15,
     type: 'behavioral',
+    xp: 100,
+    tags: ['Behavioral', 'Soft Skills', 'Leadership'],
+    hints: ['Focus on the resolution and outcome.', 'Use the STAR method.'],
     order: 1,
   });
 
@@ -600,6 +630,9 @@ Build a reusable Star Rating component.
     difficulty: 'Easy',
     timeLimit: 20,
     type: 'react',
+    xp: 150,
+    tags: ['React', 'Components', 'UI'],
+    hints: ['Use an array to render stars.', 'Handle hover and click events separately.'],
     starterCode: JSON.stringify({
       '/App.tsx': `import React, { useState } from 'react';
 import StarRating from './StarRating';
@@ -743,6 +776,9 @@ Implement an Infinite Scroll list using
     difficulty: 'Hard',
     timeLimit: 45,
     type: 'react',
+    xp: 200,
+    tags: ['React', 'Hooks', 'IntersectionObserver'],
+    hints: ['Use a sentinel element at the bottom of the list.', 'Fetch more items when the sentinel is visible.'],
     starterCode: JSON.stringify({
       '/App.tsx': `import React, { useState, useEffect, useRef } from 'react';
 import './styles.css';

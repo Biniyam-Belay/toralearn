@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Layout, CheckCircle, Zap, Code2, ChevronRight, Sparkles, Menu, MessageSquare, X, PanelRightClose, PanelRightOpen, SidebarClose, SidebarOpen, BookOpen, Terminal, GripVertical } from 'lucide-react';
+import { Layout, CheckCircle, Zap, Code2, ChevronRight, Sparkles, Menu, MessageSquare, X, PanelRightClose, PanelRightOpen, SidebarClose, SidebarOpen, BookOpen, Terminal, GripVertical, Trophy } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -174,11 +174,8 @@ const NeoLayout: React.FC<NeoLayoutProps> = ({
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: -280, opacity: 0 }}
               transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="w-[300px] bg-[#0A0A0A] flex flex-col z-30 h-full shrink-0 hidden xl:flex border-r border-white/5 relative"
+              className="w-[300px] bg-[#050505] flex flex-col z-30 h-full shrink-0 hidden xl:flex border-r border-white/5 relative"
             >
-              {/* Noise Overlay */}
-              <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-5 pointer-events-none mix-blend-overlay" />
-
               {/* Brand Header */}
               <div className="h-20 px-6 flex items-center gap-3 shrink-0 border-b border-white/5 relative z-10">
                 <div className="w-10 h-10 bg-[#FF4D29]/10 rounded-xl flex items-center justify-center text-[#FF4D29] border border-[#FF4D29]/20 shadow-[0_0_15px_rgba(255,77,41,0.1)]">
@@ -188,26 +185,42 @@ const NeoLayout: React.FC<NeoLayoutProps> = ({
               </div>
 
               {/* Project Info */}
-              <div className="px-6 pb-6 pt-8 relative z-10">
-                <div className="mb-4 flex items-center justify-between">
-                  <h1 className="font-bold text-sm text-white truncate max-w-[180px] tracking-wide uppercase opacity-80" title={projectName}>{projectName}</h1>
-                  <span className="text-[10px] font-mono text-[#FF4D29] bg-[#FF4D29]/10 px-2 py-1 rounded border border-[#FF4D29]/20">{progress}%</span>
+              <div className="px-6 pb-6 pt-8 relative z-10 space-y-4">
+                <div>
+                  <h1 className="font-bold text-lg text-white tracking-tight leading-tight mb-1" title={projectName}>{projectName}</h1>
+                  <p className="text-xs text-gray-500 line-clamp-1">Interactive Learning Path</p>
                 </div>
-                <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden mb-8">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${progress}%` }}
-                    transition={{ duration: 1, delay: 0.5 }}
-                    className="h-full bg-[#FF4D29] rounded-full shadow-[0_0_10px_rgba(255,77,41,0.5)]"
-                  />
+
+                {/* Progress Card */}
+                <div className="bg-[#111] border border-white/10 rounded-xl p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-500">
+                        <Trophy size={16} />
+                      </div>
+                      <div>
+                        <div className="text-sm font-bold text-white">{progress}%</div>
+                        <div className="text-[10px] text-gray-500 uppercase tracking-wider font-medium">Complete</div>
+                      </div>
+                    </div>
+                  </div>
+                  {/* Progress Bar */}
+                  <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${progress}%` }}
+                      transition={{ duration: 1, delay: 0.5 }}
+                      className="h-full bg-emerald-500 rounded-full"
+                    />
+                  </div>
                 </div>
 
                 <Link
                   href={`/project/${projectId}?view=map`}
-                  className="flex items-center gap-3 text-xs font-medium text-white/40 hover:text-white transition-all bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/10 rounded-xl p-3 group"
+                  className="flex items-center gap-3 text-xs font-medium text-gray-400 hover:text-white transition-all bg-[#111] hover:bg-white/5 border border-white/5 hover:border-white/10 rounded-xl p-3 group"
                 >
-                  <Layout size={16} className="text-white/40 group-hover:text-[#FF4D29] transition-colors" />
-                  <span>Curriculum Map</span>
+                  <Layout size={16} className="text-gray-500 group-hover:text-[#FF4D29] transition-colors" />
+                  <span>View Curriculum Map</span>
                 </Link>
               </div>
 
@@ -326,20 +339,64 @@ const NeoLayout: React.FC<NeoLayoutProps> = ({
                 animate={{ x: 0 }}
                 exit={{ x: '-100%' }}
                 transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                className="absolute left-0 top-0 bottom-0 w-[85%] max-w-[320px] bg-[#0A0A0A] shadow-2xl flex flex-col border-r border-white/10"
+                className="absolute left-0 top-0 bottom-0 w-[85%] max-w-[320px] bg-[#050505] shadow-2xl flex flex-col border-r border-white/10"
                 onClick={(e) => e.stopPropagation()}
               >
-                <div className="h-16 px-6 border-b border-white/5 flex items-center justify-between shrink-0">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 bg-[#FF4D29] rounded-lg flex items-center justify-center text-white">
-                      <Sparkles size={16} />
+                <div className="h-20 px-6 border-b border-white/5 flex items-center justify-between shrink-0">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-[#FF4D29]/10 rounded-xl flex items-center justify-center text-[#FF4D29] border border-[#FF4D29]/20 shadow-[0_0_15px_rgba(255,77,41,0.1)]">
+                      <Sparkles size={20} />
                     </div>
-                    <span className="font-bold text-lg text-white">ToraLearn</span>
+                    <span className="font-bold text-lg tracking-tight text-white">ToraLearn</span>
                   </div>
                   <button onClick={() => setIsSidebarOpen(false)} className="p-2 text-gray-400 hover:text-white"><X size={20} /></button>
                 </div>
-                <div className="flex-1 overflow-y-auto p-4 no-scrollbar">
-                  {sidebarContent}
+
+                <div className="flex-1 overflow-y-auto no-scrollbar">
+                  {/* Project Info (Mobile) */}
+                  <div className="px-6 pb-6 pt-8 space-y-4">
+                    <div>
+                      <h1 className="font-bold text-lg text-white tracking-tight leading-tight mb-1" title={projectName}>{projectName}</h1>
+                      <p className="text-xs text-gray-500 line-clamp-1">Interactive Learning Path</p>
+                    </div>
+
+                    {/* Progress Card */}
+                    <div className="bg-[#111] border border-white/10 rounded-xl p-4">
+                      <div className="flex items-center justify-between mb-3">
+                        <div className="flex items-center gap-2">
+                          <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-500">
+                            <Trophy size={16} />
+                          </div>
+                          <div>
+                            <div className="text-sm font-bold text-white">{progress}%</div>
+                            <div className="text-[10px] text-gray-500 uppercase tracking-wider font-medium">Complete</div>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden">
+                        <motion.div
+                          initial={{ width: 0 }}
+                          animate={{ width: `${progress}%` }}
+                          transition={{ duration: 1, delay: 0.5 }}
+                          className="h-full bg-emerald-500 rounded-full"
+                        />
+                      </div>
+                    </div>
+
+                    <Link
+                      href={`/project/${projectId}?view=map`}
+                      className="flex items-center gap-3 text-xs font-medium text-gray-400 hover:text-white transition-all bg-[#111] hover:bg-white/5 border border-white/5 hover:border-white/10 rounded-xl p-3 group"
+                      onClick={() => setIsSidebarOpen(false)}
+                    >
+                      <Layout size={16} className="text-gray-500 group-hover:text-[#FF4D29] transition-colors" />
+                      <span>View Curriculum Map</span>
+                    </Link>
+                  </div>
+
+                  {/* Navigation Tree */}
+                  <div className="px-4 pb-4 space-y-1">
+                    {sidebarContent}
+                  </div>
                 </div>
               </motion.div>
             </motion.div>

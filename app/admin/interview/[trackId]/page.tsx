@@ -201,7 +201,10 @@ export default async function TrackAdminPage({ params }: PageProps) {
                                                 difficulty: 'Medium',
                                                 timeLimit: 15,
                                                 type: 'javascript', // Default
-                                                order: module.challenges.length + 1
+                                                order: module.challenges.length + 1,
+                                                xp: 100,
+                                                tags: [],
+                                                hints: []
                                             });
                                         }}>
                                             <button className="w-full py-3 border border-dashed border-white/10 rounded-xl text-gray-500 text-sm font-medium hover:border-[#FF4D29]/50 hover:text-[#FF4D29] hover:bg-[#FF4D29]/5 transition-all flex items-center justify-center gap-2 mt-2">
