@@ -6,9 +6,9 @@ export const dynamic = 'force-dynamic';
 
 export default async function DebugUsersPage() {
     const allUsers = await db.select().from(users).orderBy(desc(users.xp));
-    const project26 = await db.query.projects.findFirst({
-        where: eq(projects.id, 26)
-    });
+    // const project26 = await db.query.projects.findFirst({
+    //     where: eq(projects.id, 26)
+    // });
 
     return (
         <div className="p-8">
@@ -38,7 +38,7 @@ export default async function DebugUsersPage() {
                 </tbody>
             </table>
 
-            <h2 className="text-xl font-bold mt-8 mb-4">Project 26 Debug</h2>
+            {/* <h2 className="text-xl font-bold mt-8 mb-4">Project 26 Debug</h2>
             {project26 ? (
                 <div className="border p-4 rounded bg-slate-50">
                     <p><strong>ID:</strong> {project26.id}</p>
@@ -48,7 +48,7 @@ export default async function DebugUsersPage() {
                 </div>
             ) : (
                 <p>Project 26 not found.</p>
-            )}
+            )} */}
         </div>
     );
 }

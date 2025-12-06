@@ -9,7 +9,7 @@ async function main() {
     console.log('--- DEBUGGING DB STATE ---');
 
     // 1. Inspect Project 26 (from logs)
-    const projectId = 26;
+    const projectId = '26';
     const project = await db.query.projects.findFirst({
         where: eq(projects.id, projectId),
     });

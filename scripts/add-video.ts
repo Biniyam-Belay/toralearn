@@ -4,7 +4,7 @@ import { eq } from 'drizzle-orm';
 
 async function addVideoToLesson() {
     // Target Project 28
-    const projectId = 28;
+    const projectId = '28';
     const [project] = await db.select().from(projects).where(eq(projects.id, projectId));
 
     if (!project) {

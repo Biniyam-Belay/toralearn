@@ -11,7 +11,7 @@ import { runCode } from '@/app/actions';
 
 interface CodeEditorProps {
   files?: { [key: string]: string };
-  projectId?: number;
+  projectId?: string;
 }
 
 function useDebounce<T>(value: T, delay: number): T {
