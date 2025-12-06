@@ -1,17 +1,18 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { createProject } from '../actions';
 import { motion } from 'framer-motion';
 import {
-  ArrowRight, Loader2,
-  Zap, Check, Target, Trophy, Hammer, Scale, GraduationCap, Timer, Calendar, Clock
+  Terminal, Loader2, ChevronRight, Command, Hash,
+  Cpu, Code2, Layers, Box, Play, Settings
 } from 'lucide-react';
 import clsx from 'clsx';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 
+// Types
 type ExperienceLevel = 'beginner' | 'intermediate' | 'advanced';
 type LearningStyle = 'project' | 'academic' | 'balanced';
 type TimeCommitment = 'quick' | 'standard' | 'extensive' | 'semester';
@@ -21,11 +22,13 @@ const NewPathPage: React.FC = () => {
   const [experience, setExperience] = useState<ExperienceLevel>('beginner');
   const [learningStyle, setLearningStyle] = useState<LearningStyle>('project');
   const [timeCommitment, setTimeCommitment] = useState<TimeCommitment>('standard');
-
   const [isGenerating, setIsGenerating] = useState(false);
+  const [lineCount, setLineCount] = useState(1);
+
   const router = useRouter();
 
-  React.useEffect(() => {
+  // Auth Check
+  useEffect(() => {
     const checkAccess = async () => {
       const { getUserRole } = await import('@/app/actions/auth');
       const role = await getUserRole();
@@ -35,6 +38,12 @@ const NewPathPage: React.FC = () => {
     };
     checkAccess();
   }, [router]);
+
+  // Update line numbers based on textarea content
+  useEffect(() => {
+    const lines = northStar.split('\n').length;
+    setLineCount(Math.max(1, lines));
+  }, [northStar]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,223 +59,245 @@ const NewPathPage: React.FC = () => {
     }
   };
 
-  const SelectionGroup = ({ title, children }: { title: string, children: React.ReactNode }) => (
-    <div className="space-y-4">
-      <label className="text-xs font-bold uppercase tracking-widest text-white/40">
-        {title}
-      </label>
-      <div className="flex flex-wrap gap-2">
+  const ConfigSection = ({ label, children }: { label: string, children: React.ReactNode }) => (
+    <div className="space-y-3">
+      <div className="flex items-center gap-2 text-[#FF4D29]/60 font-mono text-xs uppercase tracking-wider">
+        <Hash size={12} />
+        <span>{label}</span>
+      </div>
+      <div className="flex flex-wrap gap-3">
         {children}
       </div>
     </div>
   );
 
-  const SelectionChip = ({
+  const ConfigFlag = ({
     selected,
     onClick,
     label,
-    icon: Icon
+    value
   }: {
     selected: boolean;
     onClick: () => void;
     label: string;
-    icon?: any;
+    value: string;
   }) => (
     <button
       type="button"
       onClick={onClick}
       className={clsx(
-        "px-4 py-2.5 rounded-full text-sm font-medium transition-all flex items-center gap-2 border",
+        "group relative px-4 py-2 font-mono text-xs transition-all border",
         selected
-          ? "bg-[#FF4D29] text-white border-[#FF4D29] shadow-lg shadow-[#FF4D29]/20"
-          : "bg-[#111] text-white/60 border-white/10 hover:border-[#FF4D29]/30 hover:text-white"
+          ? "bg-[#FF4D29]/10 border-[#FF4D29] text-[#FF4D29]"
+          : "bg-black/40 border-white/10 text-white/40 hover:border-white/30 hover:text-white/80"
       )}
     >
-      {Icon && <Icon size={14} />}
-      <span>{label}</span>
-      {selected && <Check size={14} className="text-white/60" />}
+      <div className="flex items-center gap-2">
+        <span className={clsx("opacity-50", selected ? "text-[#FF4D29]" : "text-white/30")}>--{label}=</span>
+        <span className="font-bold">{value}</span>
+      </div>
+
+      {/* Corner Accents */}
+      {selected && (
+        <>
+          <div className="absolute top-0 left-0 w-1 h-1 bg-[#FF4D29]" />
+          <div className="absolute bottom-0 right-0 w-1 h-1 bg-[#FF4D29]" />
+        </>
+      )}
     </button>
   );
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white font-sans selection:bg-[#FF4D29] selection:text-white flex flex-col relative overflow-hidden">
-      {/* Background Decorations */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-[#FF4D29]/5 rounded-full blur-[120px]" />
-        <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-[#FF4D29]/5 rounded-full blur-[150px]" />
-      </div>
+    <div className="min-h-screen bg-[#050505] text-white font-mono selection:bg-[#FF4D29] selection:text-white flex flex-col relative">
+
+      {/* Engineering Grid Background */}
+      <div className="absolute inset-0 pointer-events-none opacity-[0.03]"
+        style={{
+          backgroundImage: 'linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)',
+          backgroundSize: '40px 40px'
+        }}
+      />
 
       <Navbar />
 
-      <main className="flex-1 flex flex-col items-center justify-center px-6 py-32 relative z-10">
-        <div className="w-full max-w-4xl">
+      <main className="flex-1 flex flex-col items-center justify-center px-6 py-20 relative z-10">
+        <div className="w-full max-w-5xl">
 
-          {/* Header */}
+          {/* Terminal Header */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="mb-16 text-center"
+            className="mb-12 border-b border-white/10 pb-6"
           >
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-[#FF4D29]/10 border border-[#FF4D29]/20 rounded-full text-xs uppercase tracking-wider text-[#FF4D29] mb-8">
-              <div className="w-2 h-2 bg-[#FF4D29] rounded-full animate-pulse" />
-              AI-Powered Path Generation
+            <div className="flex items-center gap-3 text-[#FF4D29] mb-4">
+              <Terminal size={20} />
+              <span className="text-sm font-bold tracking-widest uppercase">System.Initialize_Path()</span>
             </div>
-            <h1 className="text-5xl sm:text-7xl font-medium tracking-tighter text-white mb-6">
-              Architect your <span className="text-[#FF4D29]">path</span>.
+            <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-white mb-4">
+              <span className="text-white/20">~/</span>Generate_Curriculum
             </h1>
-            <p className="text-xl text-white/60 font-light leading-relaxed max-w-2xl mx-auto">
-              Tell us your goal. We'll generate a custom curriculum, interactive lessons, and spaced repetition cards—tailored to your experience and schedule.
+            <p className="text-white/40 max-w-2xl text-sm md:text-base">
+              Initialize a new learning instance. Define your target parameters and the system will compile a custom roadmap.
             </p>
           </motion.div>
 
-          <motion.form
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            onSubmit={handleSubmit}
-            className="space-y-8"
-          >
+          <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
 
-            {/* Input Section - Card */}
-            <div className="bg-[#111] rounded-3xl p-8 md:p-10 border border-white/5 hover:border-[#FF4D29]/20 transition-all">
-              <label htmlFor="northStar" className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-white/40 mb-6">
-                <div className="w-6 h-6 rounded-full bg-[#FF4D29] text-white flex items-center justify-center text-xs font-bold">1</div>
-                Your Goal
-              </label>
-              <textarea
-                id="northStar"
-                className="w-full p-0 text-3xl sm:text-4xl font-medium bg-transparent border-0 focus:ring-0 focus:outline-none placeholder:text-white/20 resize-none transition-colors min-h-[100px] leading-tight text-white"
-                placeholder="I want to build a full-stack app..."
-                value={northStar}
-                onChange={(e) => setNorthStar(e.target.value)}
-                disabled={isGenerating}
-                autoFocus
-              />
-              {northStar && (
-                <div className="mt-4 text-sm text-white/40 flex items-center gap-2">
-                  <Check size={14} className="text-[#FF4D29]" />
-                  Goal defined
-                </div>
-              )}
-            </div>
-
-            {/* Options - Card */}
-            <div className="bg-[#111] rounded-3xl p-8 md:p-10 border border-white/5">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-white/40 mb-8">
-                <div className="w-6 h-6 rounded-full bg-[#FF4D29] text-white flex items-center justify-center text-xs font-bold">2</div>
-                Customize Your Path
+            {/* Left Column: Code Editor (Goal Input) */}
+            <div className="lg:col-span-7 space-y-4">
+              <div className="flex items-center justify-between text-xs text-white/40 uppercase tracking-wider px-2">
+                <span>Input_Buffer</span>
+                <span>main.tsx</span>
               </div>
 
-              <div className="grid grid-cols-1 gap-8">
+              <div className="relative group">
+                {/* Editor Window */}
+                <div className="absolute -inset-0.5 bg-gradient-to-r from-[#FF4D29]/20 to-purple-600/20 rounded-lg blur opacity-20 group-hover:opacity-40 transition duration-500" />
+                <div className="relative bg-[#0A0A0A] border border-white/10 rounded-lg overflow-hidden min-h-[400px] flex">
 
-                <SelectionGroup title="Experience Level">
-                  <SelectionChip
+                  {/* Line Numbers */}
+                  <div className="w-12 bg-[#111] border-r border-white/5 py-4 flex flex-col items-end px-3 text-white/20 text-sm select-none font-mono">
+                    {Array.from({ length: Math.max(10, lineCount + 5) }).map((_, i) => (
+                      <div key={i} className="leading-6">{i + 1}</div>
+                    ))}
+                  </div>
+
+                  {/* Text Area */}
+                  <div className="flex-1 relative">
+                    <textarea
+                      value={northStar}
+                      onChange={(e) => setNorthStar(e.target.value)}
+                      placeholder="// Describe your learning goal here...&#10;// Example: Build a scalable microservices architecture with Rust and Kubernetes."
+                      className="w-full h-full bg-transparent text-white p-4 font-mono text-sm md:text-base leading-6 focus:outline-none resize-none placeholder:text-white/20"
+                      spellCheck={false}
+                      autoFocus
+                    />
+
+                    {/* Blinking Cursor (Visual only, follows text roughly) */}
+                    {!northStar && (
+                      <div className="absolute top-4 left-4 w-2 h-5 bg-[#FF4D29] animate-pulse pointer-events-none opacity-50" />
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 text-xs text-white/30">
+                <Command size={12} />
+                <span>Press CMD+ENTER to compile</span>
+              </div>
+            </div>
+
+            {/* Right Column: Configuration Panel */}
+            <div className="lg:col-span-5 space-y-8">
+              <div className="bg-[#0A0A0A] border border-white/10 rounded-lg p-6 space-y-8">
+                <div className="flex items-center gap-2 text-white/40 border-b border-white/5 pb-4">
+                  <Settings size={14} />
+                  <span className="text-xs font-bold uppercase tracking-widest">Configuration_Flags</span>
+                </div>
+
+                <ConfigSection label="experience_level">
+                  <ConfigFlag
                     selected={experience === 'beginner'}
                     onClick={() => setExperience('beginner')}
-                    label="Beginner"
-                    icon={Zap}
+                    label="exp"
+                    value="beginner"
                   />
-                  <SelectionChip
+                  <ConfigFlag
                     selected={experience === 'intermediate'}
                     onClick={() => setExperience('intermediate')}
-                    label="Intermediate"
-                    icon={Target}
+                    label="exp"
+                    value="intermediate"
                   />
-                  <SelectionChip
+                  <ConfigFlag
                     selected={experience === 'advanced'}
                     onClick={() => setExperience('advanced')}
-                    label="Advanced"
-                    icon={Trophy}
+                    label="exp"
+                    value="advanced"
                   />
-                </SelectionGroup>
+                </ConfigSection>
 
-                <div className="h-px bg-white/5" />
-
-                <SelectionGroup title="Learning Style">
-                  <SelectionChip
+                <ConfigSection label="learning_style">
+                  <ConfigFlag
                     selected={learningStyle === 'project'}
                     onClick={() => setLearningStyle('project')}
-                    label="Project-Based"
-                    icon={Hammer}
+                    label="mode"
+                    value="project_based"
                   />
-                  <SelectionChip
+                  <ConfigFlag
                     selected={learningStyle === 'academic'}
                     onClick={() => setLearningStyle('academic')}
-                    label="Academic"
-                    icon={GraduationCap}
+                    label="mode"
+                    value="academic"
                   />
-                  <SelectionChip
+                  <ConfigFlag
                     selected={learningStyle === 'balanced'}
                     onClick={() => setLearningStyle('balanced')}
-                    label="Balanced"
-                    icon={Scale}
+                    label="mode"
+                    value="hybrid"
                   />
-                </SelectionGroup>
+                </ConfigSection>
 
-                <div className="h-px bg-white/5" />
-
-                <SelectionGroup title="Time Commitment">
-                  <SelectionChip
+                <ConfigSection label="time_allocation">
+                  <ConfigFlag
                     selected={timeCommitment === 'quick'}
                     onClick={() => setTimeCommitment('quick')}
-                    label="Crash Course"
-                    icon={Timer}
+                    label="time"
+                    value="crash_course"
                   />
-                  <SelectionChip
+                  <ConfigFlag
                     selected={timeCommitment === 'standard'}
                     onClick={() => setTimeCommitment('standard')}
-                    label="Standard"
-                    icon={Calendar}
+                    label="time"
+                    value="standard"
                   />
-                  <SelectionChip
+                  <ConfigFlag
                     selected={timeCommitment === 'extensive'}
                     onClick={() => setTimeCommitment('extensive')}
-                    label="Masterclass"
-                    icon={Clock}
+                    label="time"
+                    value="masterclass"
                   />
-                  <SelectionChip
+                  <ConfigFlag
                     selected={timeCommitment === 'semester'}
                     onClick={() => setTimeCommitment('semester')}
-                    label="Semester / Career"
-                    icon={Target}
+                    label="time"
+                    value="career_track"
                   />
-                </SelectionGroup>
+                </ConfigSection>
               </div>
-            </div>
 
-            {/* Submit Section */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4">
-              <div className="text-sm text-white/60 font-medium">
-                {isGenerating ? (
-                  <span className="flex items-center gap-2">
-                    <Loader2 className="animate-spin" size={16} />
-                    Generating your personalized curriculum...
-                  </span>
-                ) : (
-                  northStar.trim() ? "All set! Ready to generate your path." : "Enter your goal to get started"
-                )}
-              </div>
+              {/* Execute Button */}
               <button
                 type="submit"
                 disabled={isGenerating || !northStar.trim()}
-                className="group relative inline-flex items-center gap-3 px-10 py-5 bg-[#FF4D29] text-white rounded-full font-bold text-lg hover:bg-[#FF4D29]/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all hover:scale-[1.02] shadow-2xl shadow-[#FF4D29]/30"
+                className={clsx(
+                  "w-full group relative overflow-hidden rounded-lg p-4 transition-all",
+                  isGenerating || !northStar.trim()
+                    ? "bg-[#111] cursor-not-allowed opacity-50"
+                    : "bg-[#FF4D29] hover:bg-[#FF4D29]/90 shadow-lg shadow-[#FF4D29]/20"
+                )}
               >
-                {isGenerating ? (
-                  <>
-                    <Loader2 className="animate-spin" size={20} />
-                    <span>Generating...</span>
-                  </>
-                ) : (
-                  <>
-                    <span>Generate Path</span>
-                    <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
-                  </>
+                <div className="relative z-10 flex items-center justify-center gap-3 font-mono font-bold text-white uppercase tracking-widest">
+                  {isGenerating ? (
+                    <>
+                      <Loader2 size={18} className="animate-spin" />
+                      <span>Compiling_Path...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play size={18} className="fill-current" />
+                      <span>Execute_Generation</span>
+                    </>
+                  )}
+                </div>
+
+                {/* Scanline Effect */}
+                {!isGenerating && northStar.trim() && (
+                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
                 )}
               </button>
             </div>
 
-          </motion.form>
+          </form>
         </div>
       </main>
       <Footer />
