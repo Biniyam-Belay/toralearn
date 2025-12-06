@@ -2,8 +2,9 @@
 
 import { useState } from 'react'
 import { login, signup } from './actions'
-import { Sparkles, ArrowRight, Loader2, Github } from 'lucide-react'
+import { Sparkles, ArrowRight, Loader2, Code2, Terminal, Cpu } from 'lucide-react'
 import Link from 'next/link'
+import { motion } from 'framer-motion'
 
 export default function LoginPage() {
     const [isLoading, setIsLoading] = useState(false)
@@ -14,6 +15,8 @@ export default function LoginPage() {
         setIsLoading(true)
         setError(null)
 
+
+
         const action = isLogin ? login : signup
         const result = await action(formData)
 
@@ -21,32 +24,38 @@ export default function LoginPage() {
             setError(result.error)
             setIsLoading(false)
         }
-        // If successful, the action will redirect, so we don't need to set loading to false
+        // If successful, the action will redirect
     }
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-background text-foreground p-4">
-            <div className="w-full max-w-md bg-card rounded-2xl shadow-xl border border-border overflow-hidden">
-                {/* Header */}
-                <div className="px-8 pt-8 pb-6 text-center">
-                    <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-primary/10 text-primary mb-4 shadow-sm">
-                        <Sparkles size={24} />
-                    </div>
-                    <h1 className="text-2xl font-bold tracking-tight text-foreground">
-                        {isLogin ? 'Welcome back' : 'Create an account'}
-                    </h1>
-                    <p className="text-sm text-muted-foreground mt-2">
-                        {isLogin
-                            ? 'Enter your credentials to access your workspace.'
-                            : 'Start your learning journey with ToraLearn today.'}
-                    </p>
-                </div>
+        <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-[#050505] text-white">
+            {/* Left Column - Form */}
+            <div className="flex flex-col justify-center items-center p-8 sm:p-12 lg:p-24 relative overflow-hidden">
+                <div className="w-full max-w-sm z-10">
+                    {/* Logo */}
+                    <Link href="/" className="flex items-center gap-2 mb-12 group w-fit">
+                        <div className="w-10 h-10 bg-[#FF4D29] rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg shadow-[#FF4D29]/20">
+                            <span className="text-white font-bold text-xl">T</span>
+                        </div>
+                        <span className="font-bold text-xl tracking-tight text-white">
+                            ToraLearn
+                        </span>
+                    </Link>
 
-                {/* Form */}
-                <div className="px-8 pb-8">
-                    <form action={handleSubmit} className="space-y-4">
+                    <div className="mb-8">
+                        <h1 className="text-3xl font-bold tracking-tight text-white mb-2">
+                            {isLogin ? 'Welcome back' : 'Create an account'}
+                        </h1>
+                        <p className="text-white/60">
+                            {isLogin
+                                ? 'Enter your credentials to access your workspace.'
+                                : 'Start your learning journey today.'}
+                        </p>
+                    </div>
+
+                    <form action={handleSubmit} className="space-y-5">
                         <div className="space-y-2">
-                            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground" htmlFor="email">
+                            <label className="text-xs font-bold uppercase tracking-wider text-white/40" htmlFor="email">
                                 Email
                             </label>
                             <input
@@ -55,11 +64,11 @@ export default function LoginPage() {
                                 type="email"
                                 required
                                 placeholder="you@example.com"
-                                className="w-full px-4 py-2.5 bg-muted/30 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm text-foreground"
+                                className="w-full px-4 py-3 bg-[#111] border border-white/10 rounded-xl focus:outline-none focus:border-[#FF4D29] focus:ring-1 focus:ring-[#FF4D29] transition-all text-sm text-white placeholder:text-white/20"
                             />
                         </div>
                         <div className="space-y-2">
-                            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground" htmlFor="password">
+                            <label className="text-xs font-bold uppercase tracking-wider text-white/40" htmlFor="password">
                                 Password
                             </label>
                             <input
@@ -68,12 +77,13 @@ export default function LoginPage() {
                                 type="password"
                                 required
                                 placeholder="••••••••"
-                                className="w-full px-4 py-2.5 bg-muted/30 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm text-foreground"
+                                className="w-full px-4 py-3 bg-[#111] border border-white/10 rounded-xl focus:outline-none focus:border-[#FF4D29] focus:ring-1 focus:ring-[#FF4D29] transition-all text-sm text-white placeholder:text-white/20"
                             />
                         </div>
 
                         {error && (
-                            <div className="p-3 rounded-lg bg-destructive/10 text-destructive text-xs font-medium border border-destructive/20">
+                            <div className="p-4 rounded-xl bg-red-500/10 text-red-400 text-sm font-medium border border-red-500/20 flex items-center gap-2">
+                                <div className="w-1.5 h-1.5 rounded-full bg-red-400" />
                                 {error}
                             </div>
                         )}
@@ -81,44 +91,109 @@ export default function LoginPage() {
                         <button
                             type="submit"
                             disabled={isLoading}
-                            className="w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-2.5 rounded-lg transition-all shadow-lg shadow-primary/20 hover:shadow-primary/40 active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed mt-2"
+                            className="w-full flex items-center justify-center gap-2 bg-[#FF4D29] hover:bg-[#FF4D29]/90 text-white font-bold py-3.5 rounded-xl transition-all shadow-lg shadow-[#FF4D29]/20 hover:shadow-[#FF4D29]/40 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed mt-4 cursor-pointer"
                         >
                             {isLoading ? (
-                                <Loader2 className="w-4 h-4 animate-spin" />
+                                <>
+                                    <Loader2 className="w-5 h-5 animate-spin" />
+                                    <span>{isLogin ? 'Logging in...' : 'Signing up...'}</span>
+                                </>
                             ) : (
                                 <>
                                     {isLogin ? 'Sign In' : 'Sign Up'}
-                                    <ArrowRight className="w-4 h-4" />
+                                    <ArrowRight className="w-5 h-5" />
                                 </>
                             )}
                         </button>
                     </form>
 
-                    <div className="mt-6 flex items-center gap-4">
-                        <div className="h-px flex-1 bg-border" />
-                        <span className="text-xs text-muted-foreground font-medium">OR</span>
-                        <div className="h-px flex-1 bg-border" />
+                    <div className="mt-8 flex items-center gap-4">
+                        <div className="h-px flex-1 bg-white/10" />
+                        <span className="text-xs text-white/40 font-medium uppercase">OR</span>
+                        <div className="h-px flex-1 bg-white/10" />
                     </div>
 
-                    <div className="mt-6 text-center">
+                    <div className="mt-8 text-center">
                         <button
                             onClick={() => {
                                 setIsLogin(!isLogin)
                                 setError(null)
                             }}
-                            className="text-sm text-muted-foreground hover:text-primary font-medium transition-colors"
+                            className="text-sm text-white/60 hover:text-[#FF4D29] font-medium transition-colors"
                         >
                             {isLogin ? "Don't have an account? Sign up" : "Already have an account? Sign in"}
                         </button>
                     </div>
                 </div>
+
+                {/* Subtle Grid Background for Left Column */}
+                <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none" />
             </div>
 
-            {/* Background decoration */}
-            <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/5 rounded-full blur-3xl" />
-                <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-blue-500/5 rounded-full blur-3xl" />
-                <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-purple-500/5 rounded-full blur-3xl" />
+            {/* Right Column - Visuals */}
+            <div className="hidden lg:flex relative bg-[#0A0A0A] flex-col justify-center items-center p-12 overflow-hidden border-l border-white/5">
+                {/* Abstract Code Background */}
+                <div className="absolute inset-0 opacity-20">
+                    <div className="absolute top-0 right-0 p-12 font-mono text-xs text-[#FF4D29] leading-relaxed select-none pointer-events-none">
+                        {`function learn() {
+  while(alive) {
+    eat();
+    sleep();
+    code();
+    repeat();
+  }
+}`}
+                    </div>
+                    <div className="absolute bottom-0 left-0 p-12 font-mono text-xs text-blue-500 leading-relaxed select-none pointer-events-none">
+                        {`const future = await build(dreams);
+if (future.isSuccess) {
+  celebrate();
+} else {
+  debug();
+}`}
+                    </div>
+                </div>
+
+                {/* Gradient Orbs */}
+                <div className="absolute top-1/4 right-1/4 w-96 h-96 bg-[#FF4D29]/20 rounded-full blur-[128px]" />
+                <div className="absolute bottom-1/4 left-1/4 w-96 h-96 bg-blue-600/10 rounded-full blur-[128px]" />
+
+                {/* Content Card */}
+                <div className="relative z-10 max-w-md">
+                    <div className="w-16 h-16 bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl flex items-center justify-center mb-8 shadow-2xl">
+                        <Terminal size={32} className="text-white" />
+                    </div>
+
+                    <blockquote className="text-3xl font-medium text-white leading-tight mb-6">
+                        "Talk is cheap. Show me the code."
+                    </blockquote>
+
+                    <div className="flex items-center gap-4">
+                        <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
+                            <span className="font-bold text-white">LT</span>
+                        </div>
+                        <div>
+                            <div className="font-bold text-white">Linus Torvalds</div>
+                            <div className="text-sm text-white/40">Creator of Linux</div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Floating Icons */}
+                <motion.div
+                    animate={{ y: [0, -20, 0] }}
+                    transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                    className="absolute top-20 left-20 text-white/10"
+                >
+                    <Code2 size={48} />
+                </motion.div>
+                <motion.div
+                    animate={{ y: [0, 20, 0] }}
+                    transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+                    className="absolute bottom-20 right-20 text-white/10"
+                >
+                    <Cpu size={48} />
+                </motion.div>
             </div>
         </div>
     )
