@@ -306,9 +306,9 @@ const NeoLayout: React.FC<NeoLayoutProps> = ({
               {/* Resize Handle */}
               <div
                 onMouseDown={startResizing}
-                className="absolute left-0 top-0 bottom-0 w-1 cursor-col-resize hover:bg-[#FF4D29]/50 active:bg-[#FF4D29] z-50 transition-colors group flex items-center justify-center -ml-[2px]"
+                className="absolute left-0 top-0 bottom-0 w-2 cursor-col-resize hover:bg-[#FF4D29]/50 active:bg-[#FF4D29] z-50 transition-colors group flex items-center justify-center -ml-1"
               >
-                <div className="h-8 w-0.5 rounded-full bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity" />
+                <div className="h-12 w-1 rounded-full bg-white/20 opacity-50 group-hover:opacity-100 transition-opacity" />
               </div>
 
               <ChatInterface

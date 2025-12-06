@@ -49,8 +49,8 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ lessonTitle, lessonType, 
   useEffect(() => {
     const loadHistory = async () => {
       if (!projectId) {
-          setIsHistoryLoading(false);
-          return;
+        setIsHistoryLoading(false);
+        return;
       }
       try {
         const history = await getChatHistory(projectId);
@@ -62,8 +62,8 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ lessonTitle, lessonType, 
             textContent: msg.content
           }));
           setMessages(prev => {
-             const system = prev.find(m => m.role === 'system') || systemMessage;
-             return [system, ...formattedHistory];
+            const system = prev.find(m => m.role === 'system') || systemMessage;
+            return [system, ...formattedHistory];
           });
         }
       } catch (err) {
@@ -163,60 +163,59 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ lessonTitle, lessonType, 
       <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-5 pointer-events-none mix-blend-overlay" />
 
       {/* Messages Area */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-8 no-scrollbar pb-40 relative z-10">
+      <div className="flex-1 overflow-y-auto overflow-x-hidden p-6 space-y-8 no-scrollbar pb-40 relative z-10">
         {isHistoryLoading ? (
           <div className="flex h-full items-center justify-center">
             <Loader2 className="w-8 h-8 animate-spin text-[#FF4D29]" />
           </div>
         ) : (
           messages.filter((m) => m.role !== 'system').map((m) => (
-          <div key={m.id} className={`flex gap-4 ${m.role === 'user' ? 'flex-row-reverse' : 'flex-row'} animate-in fade-in slide-in-from-bottom-2 duration-500`}>
-            {/* Avatar */}
-            <div className={`
+            <div key={m.id} className={`flex gap-4 ${m.role === 'user' ? 'flex-row-reverse' : 'flex-row'} animate-in fade-in slide-in-from-bottom-2 duration-500`}>
+              {/* Avatar */}
+              <div className={`
               w-8 h-8 rounded-xl flex items-center justify-center shrink-0
               ${m.role === 'assistant'
-                ? 'bg-[#FF4D29]/10 text-[#FF4D29] border border-[#FF4D29]/20 shadow-[0_0_15px_rgba(255,77,41,0.1)]'
-                : 'bg-white/5 text-white/40 border border-white/5'
-              }
-            `}>
-              {m.role === 'assistant' ? <Sparkles size={14} /> : <User size={14} />}
-            </div>
-
-            {/* Message Bubble */}
-            <div className={`flex flex-col max-w-[85%] min-w-0 ${m.role === 'user' ? 'items-end' : 'items-start'}`}>
-              <div className={`
-                text-sm leading-relaxed break-words overflow-hidden backdrop-blur-md shadow-lg
-                ${m.role === 'user'
-                  ? 'bg-[#FF4D29]/10 text-white px-5 py-3 rounded-2xl rounded-tr-sm font-medium border border-[#FF4D29]/20 shadow-[0_0_15px_rgba(255,77,41,0.05)]'
-                  : 'bg-[#111]/50 text-gray-300 px-5 py-3 rounded-2xl rounded-tl-sm border border-white/5'
+                  ? 'bg-[#FF4D29]/10 text-[#FF4D29] border border-[#FF4D29]/20 shadow-[0_0_15px_rgba(255,77,41,0.1)]'
+                  : 'bg-white/5 text-white/40 border border-white/5'
                 }
-              `}>
-                {/* Render Text Content (Streaming or History) */}
-                {m.textContent ? (
-                  <div className={m.content ? "mb-3" : ""}>
-                    <Markdown content={m.textContent} variant="chat" />
-                  </div>
-                ) : (
-                  m.role === 'assistant' && (
-                    <div className="flex items-center gap-1 h-6 px-2">
-                      <div className="w-1.5 h-1.5 bg-white/40 rounded-full animate-bounce [animation-delay:-0.3s]" />
-                      <div className="w-1.5 h-1.5 bg-white/40 rounded-full animate-bounce [animation-delay:-0.15s]" />
-                      <div className="w-1.5 h-1.5 bg-white/40 rounded-full animate-bounce" />
-                    </div>
-                  )
-                )}
+            `}>
+                {m.role === 'assistant' ? <Sparkles size={14} /> : <User size={14} />}
+              </div>
 
-                {/* Render UI Content (Tools/Components) */}
-                {/* Removed wrapper div that caused empty boxes */}
-                {m.content && (
-                  <div className="mt-2">
-                    {m.content}
-                  </div>
-                )}
+              {/* Message Bubble */}
+              <div className={`flex flex-col max-w-[calc(100%-3rem)] min-w-0 flex-1 ${m.role === 'user' ? 'items-end' : 'items-start'}`}>
+                <div className={`
+                text-sm leading-relaxed break-words w-full backdrop-blur-md shadow-lg overflow-hidden
+                ${m.role === 'user'
+                    ? 'bg-[#FF4D29]/10 text-white px-5 py-3 rounded-2xl rounded-tr-sm font-medium border border-[#FF4D29]/20 shadow-[0_0_15px_rgba(255,77,41,0.05)]'
+                    : 'bg-[#111]/50 text-gray-300 px-5 py-3 rounded-2xl rounded-tl-sm border border-white/5'
+                  }
+              `}>
+                  {/* Render Text Content (Streaming or History) */}
+                  {m.textContent ? (
+                    <div className={`${m.content ? "mb-3" : ""} overflow-hidden`}>
+                      <Markdown content={m.textContent} variant="chat" />
+                    </div>
+                  ) : (
+                    m.role === 'assistant' && (
+                      <div className="flex items-center gap-1 h-6 px-2">
+                        <div className="w-1.5 h-1.5 bg-white/40 rounded-full animate-bounce [animation-delay:-0.3s]" />
+                        <div className="w-1.5 h-1.5 bg-white/40 rounded-full animate-bounce [animation-delay:-0.15s]" />
+                        <div className="w-1.5 h-1.5 bg-white/40 rounded-full animate-bounce" />
+                      </div>
+                    )
+                  )}
+
+                  {/* Render UI Content (Tools/Components) */}
+                  {m.content && (
+                    <div className="mt-2 overflow-hidden">
+                      {m.content}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
-        )))}
+          )))}
 
         {isLoading && (
           <div className="flex gap-4 animate-pulse">

@@ -123,6 +123,10 @@ export function UIProvider({ children }: { children: ReactNode }) {
 export function useUI() {
     const context = useContext(UIContext);
     if (context === undefined) {
+        // Check if we're on the server or during hydration
+        if (typeof window === 'undefined') {
+            throw new Error("useUI must be used within a UIProvider (context not available on server)");
+        }
         throw new Error("useUI must be used within a UIProvider");
     }
     return context;

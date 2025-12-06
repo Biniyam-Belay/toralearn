@@ -16,7 +16,15 @@ import { executeCode } from '@/lib/code-execution';
 import { createClient } from '@/lib/supabase/server';
 
 export async function getDecks() {
-  const userDecks = await db.select().from(decks).orderBy(desc(decks.createdAt));
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const userId = user?.id || 'guest_user';
+
+  // Filter decks by authenticated userId
+  const userDecks = await db.select()
+    .from(decks)
+    .where(eq(decks.userId, userId))
+    .orderBy(desc(decks.createdAt));
 
   // Get card counts for each deck
   const decksWithCounts = await Promise.all(userDecks.map(async (deck) => {
@@ -34,23 +42,33 @@ export async function getDecks() {
 // ... existing generateFlashcardsForLesson ...
 
 export async function getDueFlashcards(deckId?: number) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const userId = user?.id || 'guest_user';
+
   const now = new Date();
 
-  let query = db.select().from(spacedRepetitionItems)
-    .where(lte(spacedRepetitionItems.nextReviewAt, now))
-    .limit(20);
-
+  let query;
   if (deckId) {
+    // Filter by both userId AND deckId
     query = db.select().from(spacedRepetitionItems)
       .where(and(
-        lte(spacedRepetitionItems.nextReviewAt, now),
-        eq(spacedRepetitionItems.deckId, deckId)
+        eq(spacedRepetitionItems.userId, userId),
+        eq(spacedRepetitionItems.deckId, deckId),
+        lte(spacedRepetitionItems.nextReviewAt, now)
+      ))
+      .limit(20);
+  } else {
+    // Filter by userId only
+    query = db.select().from(spacedRepetitionItems)
+      .where(and(
+        eq(spacedRepetitionItems.userId, userId),
+        lte(spacedRepetitionItems.nextReviewAt, now)
       ))
       .limit(20);
   }
 
   const dueCards = await query;
-
   return dueCards;
 }
 
@@ -214,7 +232,7 @@ export async function submitChallenge(projectId: number, moduleIndex: number, le
     f.endsWith('.go') || f.endsWith('.rs') || f.endsWith('.vue') || f.endsWith('.svelte')
   ) || Object.keys(parsedFiles)[0];
 
-  const code = parsedFiles[mainFile];
+  const code = String(parsedFiles[mainFile] || '');
   const extension = mainFile.split('.').pop();
 
   let language = 'javascript';
@@ -236,9 +254,9 @@ export async function submitChallenge(projectId: number, moduleIndex: number, le
   }
 
   // Framework Detection (Frontend -> AI Verification)
-  const contentStr = (code || '').toLowerCase();
-  const hasJSX = /<[a-z]+/.test(code || '') || /className=/.test(code || '') || /return\s*\(\s*<[/a-z]+/.test(contentStr);
-  const hasESM = /export\s+default|export\s+const|import\s+.*from/.test(code || '');
+  const contentStr = code.toLowerCase();
+  const hasJSX = /<[a-z]+/.test(code) || /className=/.test(code) || /return\s*\(\s*<[/a-z]+/.test(contentStr);
+  const hasESM = /export\s+default|export\s+const|import\s+.*from/.test(code);
 
   if (['javascript', 'typescript'].includes(language) || extension === 'tsx' || extension === 'jsx') {
     if (
@@ -1072,9 +1090,15 @@ export async function submitFlashcardReview(cardId: number, quality: number) {
 
 
 export async function getUserStats() {
-  const logs = await db.select().from(activityLog).orderBy(desc(activityLog.createdAt));
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
+  const userId = user?.id || 'guest_user';
+
+  // Filter activity logs by authenticated userId
+  const logs = await db.select()
+    .from(activityLog)
+    .where(eq(activityLog.userId, userId))
+    .orderBy(desc(activityLog.createdAt));
 
   // Fetch user data for accurate XP
   const dbUser = user ? await db.query.users.findFirst({

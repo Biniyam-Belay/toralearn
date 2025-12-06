@@ -27,9 +27,14 @@ export async function getFlashcardStats() {
     const hardCount = allCards.reduce((sum: number, card) => sum + (card.hardCount || 0), 0);
     const againCount = allCards.reduce((sum: number, card) => sum + (card.againCount || 0), 0);
 
-    // Calculate accuracy (Good + Easy) / Total Reviews
-    const accuracy = totalReviews > 0
-        ? Math.round(((easyCount + goodCount) / totalReviews) * 100)
+    // Calculate accuracy based on actual response counts
+    // Total responses = sum of all response types
+    const totalResponses = easyCount + goodCount + hardCount + againCount;
+
+    // Accuracy = (Good + Easy) / Total Responses
+    // Good and Easy are considered successful reviews
+    const accuracy = totalResponses > 0
+        ? Math.round(((easyCount + goodCount) / totalResponses) * 100)
         : 0;
 
     // Cards due today
