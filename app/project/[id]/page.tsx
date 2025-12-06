@@ -183,7 +183,7 @@ func main() {
       <div className="flex-1 flex flex-col relative">
 
         {/* --- LESSON VIEW --- */}
-        {currentView === 'lesson' && (
+        {currentView === 'lesson' && lesson.type !== 'coding' && lesson.type !== 'capstone' && (
           <div className="flex-1 overflow-y-auto">
             <article className="max-w-5xl mx-auto px-8 py-16 sm:py-24 animate-in fade-in slide-in-from-bottom-4 duration-700">
               {/* Header */}

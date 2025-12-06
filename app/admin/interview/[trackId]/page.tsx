@@ -194,9 +194,7 @@ export default async function TrackAdminPage({ params }: PageProps) {
                                         {/* Add Challenge Button */}
                                         <form action={async () => {
                                             'use server';
-                                            const id = `chal-${Date.now()}`;
                                             await createChallenge({
-                                                id,
                                                 moduleId: module.id,
                                                 title: 'New Challenge',
                                                 description: 'Challenge description...',
