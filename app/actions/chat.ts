@@ -21,7 +21,7 @@ Your role is to:
 Be concise but thorough. Use simple language and break down complex ideas.`;
 
         const { textStream } = await streamText({
-            model: google('gemini-2.0-flash-exp'),
+            model: google('gemini-2.0-flash-lite'),
             system: systemPrompt,
             messages: messages.map((m: any) => ({ role: m.role, content: m.content })),
         });

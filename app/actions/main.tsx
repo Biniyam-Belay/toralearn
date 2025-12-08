@@ -338,7 +338,7 @@ export async function submitChallenge(projectId: string, moduleIndex: number, le
   `;
 
   const { object: testSuite } = await generateObject({
-    model: google('gemini-2.0-flash'),
+    model: google('gemini-1.5-flash'),
     schema: z.object({
       testCode: z.string().describe('The executable test code (or full file for compiled langs).'),
     }),
@@ -731,6 +731,23 @@ export async function createProject(
     timeCommitment: 'quick' | 'standard' | 'extensive' | 'semester'
   }
 ) {
+  // 1. Check if user is admin FIRST to save quota
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const userId = user ? user.id : 'guest_user';
+
+  if (!user) {
+    throw new Error("You must be logged in to create a project.");
+  }
+
+  const dbUser = await db.query.users.findFirst({
+    where: eq(users.clerkId, userId)
+  });
+
+  if (!dbUser || dbUser.role !== 'admin') {
+    throw new Error("Unauthorized: Only admins can generate new curriculums.");
+  }
+
   console.log(`[createProject] Generating curriculum for: ${northStar} `, options);
 
   const prompt = `
@@ -800,31 +817,13 @@ export async function createProject(
       `;
 
   const { object: curriculum } = await generateObject({
-    model: google('gemini-2.0-flash'),
+    model: google('gemini-1.5-flash'),
     schema: curriculumSchema,
     prompt: prompt,
     temperature: 0.2,
   });
 
   console.log(`[createProject] Curriculum generated with ${curriculum.modules.length} modules.`);
-
-  // Save to DB
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  const userId = user ? user.id : 'guest_user';
-
-  if (!user) {
-    throw new Error("You must be logged in to create a project.");
-  }
-
-  // Check if user is admin
-  const dbUser = await db.query.users.findFirst({
-    where: eq(users.clerkId, userId)
-  });
-
-  if (!dbUser || dbUser.role !== 'admin') {
-    throw new Error("Unauthorized: Only admins can generate new curriculums.");
-  }
 
   const [newProject] = await db.insert(projects).values({
     userId: userId,

@@ -87,7 +87,7 @@ export async function submitInterviewChallenge(trackId: string, challengeId: str
             `;
 
             const { object } = await generateObject({
-                model: google('gemini-2.0-flash'),
+                model: google('gemini-2.0-flash-lite'),
                 schema: challengeResponseSchema,
                 prompt: prompt,
             });
@@ -119,7 +119,7 @@ export async function submitInterviewChallenge(trackId: string, challengeId: str
                     - Mark PASSED if it solves the problem.
                 `;
                 const { object } = await generateObject({
-                    model: google('gemini-2.0-flash'),
+                    model: google('gemini-2.0-flash-lite'),
                     schema: challengeResponseSchema,
                     prompt: prompt,
                 });

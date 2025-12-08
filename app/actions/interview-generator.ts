@@ -67,7 +67,7 @@ export async function generateInterviewPlan(targetRole: string, experienceLevel:
 
   try {
     const { object } = await generateObject({
-      model: google('gemini-2.0-flash'),
+      model: google('gemini-2.0-flash-lite'),
       schema: interviewSchema,
       prompt: prompt,
     });
