@@ -34,20 +34,20 @@ export function PublishButton({ projectId, initialIsPublic, clonedFromId }: Publ
             onClick={handleToggle}
             disabled={loading}
             className={`
-        flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium transition-all
+        flex items-center gap-2 px-4 py-2 rounded-full text-[11px] font-bold uppercase tracking-widest transition-all active:scale-95 shadow-sm border
         ${isPublic
-                    ? 'bg-green-100 text-green-700 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-400'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400'
+                    ? 'bg-[#111] text-[#CCFF00] border-[#111] hover:bg-[#333]'
+                    : 'bg-white border-black/[0.04] text-[#111]/50 hover:bg-black/[0.02] hover:text-[#111]'
                 }
       `}
             title={isPublic ? "Public: Visible to everyone" : "Private: Only visible to you"}
         >
             {loading ? (
-                <Loader2 className="w-3 h-3 animate-spin" />
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
             ) : isPublic ? (
-                <Globe className="w-3 h-3" />
+                <Globe className="w-3.5 h-3.5" />
             ) : (
-                <Lock className="w-3 h-3" />
+                <Lock className="w-3.5 h-3.5" />
             )}
             <span>{isPublic ? 'Public' : 'Private'}</span>
         </button>

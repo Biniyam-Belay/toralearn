@@ -66,14 +66,14 @@ const SkillNode = ({ data }: NodeProps) => {
             {/* Card Node */}
             <motion.div
                 className={`
-                    w-72 bg-[#111] border rounded-xl p-5 transition-all duration-300 relative z-10
+                    w-72 bg-white border border-black/[0.04] rounded-[1.5rem] p-5 transition-all duration-300 relative z-10 shadow-xl shadow-black/[0.02]
                     ${isActive
-                        ? 'border-[#FF4D29] shadow-[0_0_30px_rgba(255,77,41,0.2)] scale-105'
+                        ? 'border-[#111] shadow-2xl shadow-black/[0.05] scale-105'
                         : isCompleted
-                            ? 'border-emerald-500/50 shadow-[0_0_20px_rgba(16,185,129,0.1)]'
-                            : 'border-white/10 hover:border-white/30'
+                            ? 'border-emerald-500/20 shadow-lg shadow-emerald-500/5'
+                            : 'hover:border-black/[0.1]'
                     }
-                    ${isLocked ? 'opacity-60 grayscale' : 'opacity-100'}
+                    ${isLocked ? 'opacity-60 grayscale bg-black/[0.02]' : 'opacity-100'}
                 `}
                 animate={isActive ? { y: [0, -5, 0] } : {}}
                 transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
@@ -81,35 +81,35 @@ const SkillNode = ({ data }: NodeProps) => {
                 {/* Header */}
                 <div className="flex items-start justify-between mb-4">
                     <div className={`
-                        w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border
-                        ${isActive ? 'bg-[#FF4D29] border-[#FF4D29] text-white' :
-                            isCompleted ? 'bg-emerald-500/10 border-emerald-500/50 text-emerald-500' :
-                                'bg-[#0A0A0A] border-white/20 text-gray-500'}
+                        w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border transition-colors
+                        ${isActive ? 'bg-[#CCFF00] border-[#CCFF00] text-[#111]' :
+                            isCompleted ? 'bg-emerald-50 border-emerald-100 text-emerald-600' :
+                                'bg-white border-black/[0.1] text-[#111]/40'}
                     `}>
                         {moduleIndex + 1}
                     </div>
                     {isCompleted && <CheckCircle size={16} className="text-emerald-500" />}
-                    {isLocked && <Lock size={16} className="text-gray-600" />}
+                    {isLocked && <Lock size={16} className="text-[#111]/30" />}
                 </div>
 
                 {/* Content */}
-                <h3 className={`text-lg font-bold mb-2 leading-tight ${isActive ? 'text-white' : 'text-gray-200'}`}>
+                <h3 className={`text-lg font-bold mb-2 tracking-tight leading-tight ${isActive ? 'text-[#111]' : 'text-[#111]/80'}`}>
                     {title}
                 </h3>
-                <p className="text-xs text-gray-500 line-clamp-2 mb-4 leading-relaxed">
+                <p className="text-xs text-[#111]/60 font-medium line-clamp-2 mb-4 leading-relaxed">
                     {description}
                 </p>
 
                 {/* Footer / Progress */}
-                <div className="flex items-center justify-between text-[10px] font-medium uppercase tracking-wider text-gray-500">
+                <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-[#111]/40">
                     <span>{lessonCount} Lessons</span>
-                    <span>{progress}% Complete</span>
+                    <span className={isCompleted ? "text-emerald-600" : ""}>{progress}% Complete</span>
                 </div>
 
                 {/* Progress Bar */}
-                <div className="mt-2 h-1 w-full bg-white/5 rounded-full overflow-hidden">
+                <div className="mt-3 h-1.5 w-full bg-black/[0.04] rounded-full overflow-hidden">
                     <div
-                        className={`h-full rounded-full transition-all duration-500 ${isCompleted ? 'bg-emerald-500' : 'bg-[#FF4D29]'}`}
+                        className={`h-full rounded-full transition-all duration-500 ${isCompleted ? 'bg-emerald-500' : 'bg-[#CCFF00]'}`}
                         style={{ width: `${progress}%` }}
                     />
                 </div>
@@ -190,9 +190,9 @@ const SkillTree: React.FC<SkillTreeProps> = ({
                     target: `module-${index}`,
                     animated: isPathActive,
                     style: {
-                        stroke: isPathActive ? '#10b981' : '#333',
+                        stroke: isPathActive ? '#10b981' : 'rgba(0,0,0,0.1)',
                         strokeWidth: isPathActive ? 2 : 1,
-                        opacity: isPathActive ? 1 : 0.3
+                        opacity: isPathActive ? 1 : 0.5
                     },
                 });
             }
@@ -205,7 +205,7 @@ const SkillTree: React.FC<SkillTreeProps> = ({
     const [edgesState, , onEdgesChange] = useEdgesState(edges);
 
     return (
-        <div className="w-full h-full flex-1 bg-[#050505] overflow-hidden relative">
+        <div className="w-full h-full flex-1 bg-[var(--background)] overflow-hidden relative">
             <ReactFlow
                 nodes={nodes}
                 edges={edges}
@@ -218,8 +218,8 @@ const SkillTree: React.FC<SkillTreeProps> = ({
                 maxZoom={1.5}
                 proOptions={{ hideAttribution: true }}
             >
-                <Background color="#333" gap={40} size={1} style={{ opacity: 0.1 }} />
-                <Controls showInteractive={false} className="!bg-[#111] !border-white/10 !text-white [&>button]:!fill-white" />
+                <Background color="#111" gap={40} size={1} style={{ opacity: 0.05 }} />
+                <Controls showInteractive={false} className="!bg-white !border-black/[0.04] !text-[#111] [&>button]:!fill-[#111] shadow-xl shadow-black/5 rounded-xl overflow-hidden" />
             </ReactFlow>
         </div>
     );

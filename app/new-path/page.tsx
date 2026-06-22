@@ -5,8 +5,8 @@ import { useRouter } from 'next/navigation';
 import { createProject } from '../actions';
 import { motion } from 'framer-motion';
 import {
-  Terminal, Loader2, ChevronRight, Command, Hash,
-  Cpu, Code2, Layers, Box, Play, Settings
+  Target, Loader2, Command, Sparkles,
+  Zap, Clock, BookOpen, ChevronRight
 } from 'lucide-react';
 import clsx from 'clsx';
 import Navbar from '@/components/Navbar';
@@ -23,7 +23,6 @@ const NewPathPage: React.FC = () => {
   const [learningStyle, setLearningStyle] = useState<LearningStyle>('project');
   const [timeCommitment, setTimeCommitment] = useState<TimeCommitment>('standard');
   const [isGenerating, setIsGenerating] = useState(false);
-  const [lineCount, setLineCount] = useState(1);
 
   const router = useRouter();
 
@@ -39,12 +38,6 @@ const NewPathPage: React.FC = () => {
     checkAccess();
   }, [router]);
 
-  // Update line numbers based on textarea content
-  useEffect(() => {
-    const lines = northStar.split('\n').length;
-    setLineCount(Math.max(1, lines));
-  }, [northStar]);
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!northStar.trim()) return;
@@ -59,13 +52,19 @@ const NewPathPage: React.FC = () => {
     }
   };
 
-  const ConfigSection = ({ label, children }: { label: string, children: React.ReactNode }) => (
-    <div className="space-y-3">
-      <div className="flex items-center gap-2 text-[#FF4D29]/60 font-mono text-xs uppercase tracking-wider">
-        <Hash size={12} />
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      handleSubmit(e as any);
+    }
+  };
+
+  const ConfigSection = ({ label, icon: Icon, children }: { label: string, icon: any, children: React.ReactNode }) => (
+    <div className="space-y-4">
+      <div className="flex items-center gap-2 text-[#111]/40 font-bold text-[11px] uppercase tracking-[0.2em]">
+        <Icon size={14} />
         <span>{label}</span>
       </div>
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-2">
         {children}
       </div>
     </div>
@@ -74,226 +73,132 @@ const NewPathPage: React.FC = () => {
   const ConfigFlag = ({
     selected,
     onClick,
-    label,
     value
   }: {
     selected: boolean;
     onClick: () => void;
-    label: string;
     value: string;
   }) => (
     <button
       type="button"
       onClick={onClick}
       className={clsx(
-        "group relative px-4 py-2 font-mono text-xs transition-all border",
+        "px-6 py-3 font-sans text-[13px] font-bold transition-all rounded-full border",
         selected
-          ? "bg-[#FF4D29]/10 border-[#FF4D29] text-[#FF4D29]"
-          : "bg-black/40 border-white/10 text-white/40 hover:border-white/30 hover:text-white/80"
+          ? "bg-[#111] border-[#111] text-white shadow-lg shadow-black/10 scale-105"
+          : "bg-white border-black/[0.06] text-[#111]/60 hover:border-black/[0.15] hover:text-[#111] hover:bg-black/[0.02]"
       )}
     >
-      <div className="flex items-center gap-2">
-        <span className={clsx("opacity-50", selected ? "text-[#FF4D29]" : "text-white/30")}>--{label}=</span>
-        <span className="font-bold">{value}</span>
-      </div>
-
-      {/* Corner Accents */}
-      {selected && (
-        <>
-          <div className="absolute top-0 left-0 w-1 h-1 bg-[#FF4D29]" />
-          <div className="absolute bottom-0 right-0 w-1 h-1 bg-[#FF4D29]" />
-        </>
-      )}
+      {value}
     </button>
   );
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white font-mono selection:bg-[#FF4D29] selection:text-white flex flex-col relative">
+    <div className="min-h-screen bg-[var(--background)] text-[#111] font-sans selection:bg-[#CCFF00]/40 selection:text-[#111] flex flex-col relative">
 
-      {/* Engineering Grid Background */}
-      <div className="absolute inset-0 pointer-events-none opacity-[0.03]"
-        style={{
-          backgroundImage: 'linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)',
-          backgroundSize: '40px 40px'
-        }}
-      />
+      {/* Subtle Background Pattern */}
+      <div className="absolute inset-0 pointer-events-none opacity-[0.03] z-0" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, black 1px, transparent 0)', backgroundSize: '32px 32px' }}></div>
 
       <Navbar />
 
       <main className="flex-1 flex flex-col items-center justify-center px-6 pt-32 pb-20 relative z-10">
-        <div className="w-full max-w-5xl">
+        <div className="w-full max-w-[1200px]">
 
-          {/* Terminal Header */}
+          {/* Header */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mb-12 border-b border-white/10 pb-6"
+            className="mb-16 text-center max-w-3xl mx-auto"
           >
-            <div className="flex items-center gap-3 text-[#FF4D29] mb-4">
-              <Terminal size={20} />
-              <span className="text-sm font-bold tracking-widest uppercase">System.Initialize_Path()</span>
+            <div className="flex items-center justify-center gap-3 text-[#111] mb-6">
+              <div className="w-10 h-10 rounded-full bg-[#111] flex items-center justify-center text-[#CCFF00] shadow-xl shadow-black/10">
+                <Target size={18} />
+              </div>
             </div>
-            <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-white mb-4">
-              <span className="text-white/20">~/</span>Generate_Curriculum
+            <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight text-[#111] mb-6 leading-[1.05]">
+              Design Your Curriculum
             </h1>
-            <p className="text-white/40 max-w-2xl text-sm md:text-base">
-              Initialize a new learning instance. Define your target parameters and the system will compile a custom roadmap.
+            <p className="text-[#111]/60 font-medium text-[16px] md:text-[18px] leading-relaxed max-w-2xl mx-auto">
+              Define your ultimate learning objective. Our AI architect will compile a highly-optimized, step-by-step roadmap to mastery.
             </p>
           </motion.div>
 
-          <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <form onSubmit={handleSubmit} className="max-w-4xl mx-auto space-y-8">
 
-            {/* Left Column: Code Editor (Goal Input) */}
-            <div className="lg:col-span-7 space-y-4">
-              <div className="flex items-center justify-between text-xs text-white/40 uppercase tracking-wider px-2">
-                <span>Input_Buffer</span>
-                <span>main.tsx</span>
-              </div>
-
-              <div className="relative group">
-                {/* Editor Window */}
-                <div className="absolute -inset-0.5 bg-gradient-to-r from-[#FF4D29]/20 to-purple-600/20 rounded-lg blur opacity-20 group-hover:opacity-40 transition duration-500" />
-                <div className="relative bg-[#0A0A0A] border border-white/10 rounded-lg overflow-hidden min-h-[400px] flex">
-
-                  {/* Line Numbers */}
-                  <div className="w-12 bg-[#111] border-r border-white/5 py-4 flex flex-col items-end px-3 text-white/20 text-sm select-none font-mono">
-                    {Array.from({ length: Math.max(10, lineCount + 5) }).map((_, i) => (
-                      <div key={i} className="leading-6">{i + 1}</div>
-                    ))}
-                  </div>
-
-                  {/* Text Area */}
-                  <div className="flex-1 relative">
-                    <textarea
-                      value={northStar}
-                      onChange={(e) => setNorthStar(e.target.value)}
-                      placeholder="// Describe your learning goal here...&#10;// Example: Build a scalable microservices architecture with Rust and Kubernetes."
-                      className="w-full h-full bg-transparent text-white p-4 font-mono text-sm md:text-base leading-6 focus:outline-none resize-none placeholder:text-white/20"
-                      spellCheck={false}
-                      autoFocus
-                    />
-
-                    {/* Blinking Cursor (Visual only, follows text roughly) */}
-                    {!northStar && (
-                      <div className="absolute top-4 left-4 w-2 h-5 bg-[#FF4D29] animate-pulse pointer-events-none opacity-50" />
-                    )}
+            {/* Input Area */}
+            <div className="relative group">
+              <div className="relative bg-white border border-black/[0.04] rounded-[2.5rem] overflow-hidden min-h-[280px] flex flex-col shadow-2xl shadow-black/[0.02] transition-all hover:shadow-black/5 p-8 md:p-12">
+                <div className="flex items-center justify-between mb-6">
+                  <div className="text-[11px] font-bold text-[#111]/40 uppercase tracking-[0.2em] flex items-center gap-2">
+                    <Sparkles size={14} className="text-[#CCFF00]" />
+                    Core Objective
                   </div>
                 </div>
-              </div>
+                
+                <textarea
+                  value={northStar}
+                  onChange={(e) => setNorthStar(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder="I want to master..."
+                  className="w-full flex-1 bg-transparent text-[#111] font-bold font-sans text-3xl md:text-5xl leading-[1.2] tracking-tight focus:outline-none resize-none placeholder:text-[#111]/10"
+                  spellCheck={false}
+                  autoFocus
+                />
 
-              <div className="flex items-center gap-2 text-xs text-white/30">
-                <Command size={12} />
-                <span>Press CMD+ENTER to compile</span>
+                <div className="flex justify-end mt-8">
+                  <div className="flex items-center gap-2 text-[10px] font-bold text-[#111]/30 uppercase tracking-widest bg-black/[0.02] px-3 py-1.5 rounded-full">
+                    <Command size={12} /> <span>+ Enter</span>
+                  </div>
+                </div>
               </div>
             </div>
 
-            {/* Right Column: Configuration Panel */}
-            <div className="lg:col-span-5 space-y-8">
-              <div className="bg-[#0A0A0A] border border-white/10 rounded-lg p-6 space-y-8">
-                <div className="flex items-center gap-2 text-white/40 border-b border-white/5 pb-4">
-                  <Settings size={14} />
-                  <span className="text-xs font-bold uppercase tracking-widest">Configuration_Flags</span>
-                </div>
+            {/* Configuration Panel */}
+            <div className="bg-white border border-black/[0.04] rounded-[2.5rem] p-8 md:p-12 shadow-xl shadow-black/[0.02] grid grid-cols-1 md:grid-cols-3 gap-12">
+              <ConfigSection label="Experience" icon={Zap}>
+                <ConfigFlag selected={experience === 'beginner'} onClick={() => setExperience('beginner')} value="Beginner" />
+                <ConfigFlag selected={experience === 'intermediate'} onClick={() => setExperience('intermediate')} value="Intermediate" />
+                <ConfigFlag selected={experience === 'advanced'} onClick={() => setExperience('advanced')} value="Advanced" />
+              </ConfigSection>
 
-                <ConfigSection label="experience_level">
-                  <ConfigFlag
-                    selected={experience === 'beginner'}
-                    onClick={() => setExperience('beginner')}
-                    label="exp"
-                    value="beginner"
-                  />
-                  <ConfigFlag
-                    selected={experience === 'intermediate'}
-                    onClick={() => setExperience('intermediate')}
-                    label="exp"
-                    value="intermediate"
-                  />
-                  <ConfigFlag
-                    selected={experience === 'advanced'}
-                    onClick={() => setExperience('advanced')}
-                    label="exp"
-                    value="advanced"
-                  />
-                </ConfigSection>
+              <ConfigSection label="Methodology" icon={BookOpen}>
+                <ConfigFlag selected={learningStyle === 'project'} onClick={() => setLearningStyle('project')} value="Project-Based" />
+                <ConfigFlag selected={learningStyle === 'academic'} onClick={() => setLearningStyle('academic')} value="Academic" />
+                <ConfigFlag selected={learningStyle === 'balanced'} onClick={() => setLearningStyle('balanced')} value="Balanced" />
+              </ConfigSection>
 
-                <ConfigSection label="learning_style">
-                  <ConfigFlag
-                    selected={learningStyle === 'project'}
-                    onClick={() => setLearningStyle('project')}
-                    label="mode"
-                    value="project_based"
-                  />
-                  <ConfigFlag
-                    selected={learningStyle === 'academic'}
-                    onClick={() => setLearningStyle('academic')}
-                    label="mode"
-                    value="academic"
-                  />
-                  <ConfigFlag
-                    selected={learningStyle === 'balanced'}
-                    onClick={() => setLearningStyle('balanced')}
-                    label="mode"
-                    value="hybrid"
-                  />
-                </ConfigSection>
+              <ConfigSection label="Commitment" icon={Clock}>
+                <ConfigFlag selected={timeCommitment === 'quick'} onClick={() => setTimeCommitment('quick')} value="Crash Course" />
+                <ConfigFlag selected={timeCommitment === 'standard'} onClick={() => setTimeCommitment('standard')} value="Standard" />
+                <ConfigFlag selected={timeCommitment === 'extensive'} onClick={() => setTimeCommitment('extensive')} value="Deep Dive" />
+              </ConfigSection>
+            </div>
 
-                <ConfigSection label="time_allocation">
-                  <ConfigFlag
-                    selected={timeCommitment === 'quick'}
-                    onClick={() => setTimeCommitment('quick')}
-                    label="time"
-                    value="crash_course"
-                  />
-                  <ConfigFlag
-                    selected={timeCommitment === 'standard'}
-                    onClick={() => setTimeCommitment('standard')}
-                    label="time"
-                    value="standard"
-                  />
-                  <ConfigFlag
-                    selected={timeCommitment === 'extensive'}
-                    onClick={() => setTimeCommitment('extensive')}
-                    label="time"
-                    value="masterclass"
-                  />
-                  <ConfigFlag
-                    selected={timeCommitment === 'semester'}
-                    onClick={() => setTimeCommitment('semester')}
-                    label="time"
-                    value="career_track"
-                  />
-                </ConfigSection>
-              </div>
-
-              {/* Execute Button */}
+            {/* Execute Button */}
+            <div className="flex justify-center pt-8">
               <button
                 type="submit"
                 disabled={isGenerating || !northStar.trim()}
                 className={clsx(
-                  "w-full group relative overflow-hidden rounded-lg p-4 transition-all",
+                  "group relative overflow-hidden rounded-full px-12 py-6 transition-all duration-300",
                   isGenerating || !northStar.trim()
-                    ? "bg-[#111] cursor-not-allowed opacity-50"
-                    : "bg-[#FF4D29] hover:bg-[#FF4D29]/90 shadow-lg shadow-[#FF4D29]/20"
+                    ? "bg-black/[0.04] cursor-not-allowed border border-black/[0.04]"
+                    : "bg-[#111] hover:bg-black hover:scale-[1.02] active:scale-95 shadow-2xl shadow-black/10"
                 )}
               >
-                <div className="relative z-10 flex items-center justify-center gap-3 font-mono font-bold text-white uppercase tracking-widest">
+                <div className={clsx("relative z-10 flex items-center justify-center gap-3 text-[15px] font-bold uppercase tracking-[0.15em]", isGenerating || !northStar.trim() ? "text-[#111]/40" : "text-white")}>
                   {isGenerating ? (
                     <>
-                      <Loader2 size={18} className="animate-spin" />
-                      <span>Compiling_Path...</span>
+                      <Loader2 size={20} className="animate-spin text-[#CCFF00]" />
+                      <span>Compiling Architecture...</span>
                     </>
                   ) : (
                     <>
-                      <Play size={18} className="fill-current" />
-                      <span>Execute_Generation</span>
+                      <span>Generate Blueprint</span>
+                      <ChevronRight size={20} className={isGenerating || !northStar.trim() ? "" : "text-[#CCFF00] group-hover:translate-x-1 transition-transform"} />
                     </>
                   )}
                 </div>
-
-                {/* Scanline Effect */}
-                {!isGenerating && northStar.trim() && (
-                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
-                )}
               </button>
             </div>
 

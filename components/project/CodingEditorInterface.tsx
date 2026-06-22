@@ -32,7 +32,7 @@ import {
 import Link from 'next/link';
 import { Challenge } from '@/lib/interview-data';
 import { Markdown } from '@/components/Markdown';
-import { runCode } from '@/app/actions'; // Keep for "Run" button
+import { runCode } from '@/app/actions';
 
 import { TerminalOutput } from '@/components/TerminalOutput';
 import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels';
@@ -41,29 +41,29 @@ import { Button } from '@/components/ui/button';
 import Confetti from '@/components/gen-ui/Confetti';
 
 // --- Theme Configuration ---
-const darkTheme = {
+const lightTheme = {
     colors: {
-        surface1: '#050505',
-        surface2: '#111',
-        surface3: '#222',
-        clickable: '#999',
-        base: '#fff',
-        disabled: '#444',
-        hover: '#333',
-        accent: '#FF4D29',
+        surface1: '#ffffff',
+        surface2: '#f5f5f5',
+        surface3: '#ebebeb',
+        clickable: '#111111',
+        base: '#111111',
+        disabled: '#999999',
+        hover: '#f0f0f0',
+        accent: '#CCFF00',
         error: '#ff453a',
-        errorSurface: '#2c0b0e',
+        errorSurface: '#ffeeee',
     },
     syntax: {
-        plain: '#fff',
-        comment: { color: '#666', fontStyle: 'italic' as const },
-        keyword: '#FF4D29',
-        tag: '#FF4D29',
-        punctuation: '#888',
-        definition: '#fff',
-        property: '#4ade80',
-        static: '#FF4D29',
-        string: '#fbbf24',
+        plain: '#111111',
+        comment: { color: '#888888', fontStyle: 'italic' as const },
+        keyword: '#0055cc',
+        tag: '#0055cc',
+        punctuation: '#333333',
+        definition: '#111111',
+        property: '#008800',
+        static: '#0055cc',
+        string: '#aa5500',
     },
     font: {
         body: 'Inter, sans-serif',
@@ -80,10 +80,10 @@ const RunButton = ({ isRunning, onClick, isWeb }: { isRunning: boolean, onClick:
         onClick={onClick}
         disabled={isRunning}
         className={`
-            flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-sm transition-all
+            flex items-center gap-2 px-4 py-2 rounded-full font-bold text-sm transition-all shadow-sm active:scale-95
             ${isRunning
-                ? 'bg-white/5 text-white/50 cursor-not-allowed'
-                : 'bg-[#222] text-white hover:bg-[#333]'
+                ? 'bg-black/[0.04] text-[#111]/40 cursor-not-allowed'
+                : 'bg-white border border-black/[0.04] text-[#111] hover:bg-black/[0.02]'
             }
         `}
     >
@@ -97,10 +97,10 @@ const SubmitButton = ({ isSubmitting, onClick }: { isSubmitting: boolean, onClic
         onClick={onClick}
         disabled={isSubmitting}
         className={`
-            flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-sm transition-all ml-2
+            flex items-center gap-2 px-6 py-2.5 rounded-full font-bold text-[13px] tracking-wide transition-all ml-2 shadow-sm active:scale-95
             ${isSubmitting
-                ? 'bg-[#FF4D29]/50 text-white/50 cursor-not-allowed'
-                : 'bg-[#FF4D29] text-white hover:bg-[#FF3D19] hover:shadow-lg hover:shadow-[#FF4D29]/20'
+                ? 'bg-[#111]/50 text-white/50 cursor-not-allowed'
+                : 'bg-[#111] text-white hover:bg-[#333]'
             }
         `}
     >
@@ -112,22 +112,22 @@ const SubmitButton = ({ isSubmitting, onClick }: { isSubmitting: boolean, onClic
 const TerminalPanel = ({ output, isRunning, onClear }: { output: any, isRunning: boolean, onClear: () => void }) => {
     if (!output && !isRunning) {
         return (
-            <div className="flex flex-col items-center justify-center h-full text-gray-600 gap-3">
-                <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center border border-white/5">
+            <div className="flex flex-col items-center justify-center h-full text-[#111]/30 gap-3 bg-white">
+                <div className="w-12 h-12 rounded-full bg-black/[0.02] flex items-center justify-center border border-black/[0.04]">
                     <Terminal size={20} />
                 </div>
-                <p className="text-xs font-medium uppercase tracking-widest">Ready to Execute</p>
+                <p className="text-[11px] font-bold uppercase tracking-widest text-[#111]/40">Ready to Execute</p>
             </div>
         );
     }
 
     return (
-        <div className="h-full flex flex-col bg-[#050505]">
-            <div className="flex items-center justify-between px-4 py-2 border-b border-white/10 bg-[#0A0A0A]">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 flex items-center gap-2">
+        <div className="h-full flex flex-col bg-white">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-black/[0.04] bg-black/[0.02]">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#111]/40 flex items-center gap-2">
                     <Terminal size={12} /> Output
                 </span>
-                <button onClick={onClear} className="text-[10px] font-medium text-gray-500 hover:text-white transition-colors">Clear</button>
+                <button onClick={onClear} className="text-[10px] font-bold uppercase tracking-widest text-[#111]/40 hover:text-[#111] transition-colors">Clear</button>
             </div>
             <div className="flex-1 overflow-hidden p-0 relative">
                 <TerminalOutput output={output} isRunning={isRunning} onClear={onClear} showHeader={false} />
@@ -138,10 +138,10 @@ const TerminalPanel = ({ output, isRunning, onClear }: { output: any, isRunning:
 
 interface CodingEditorInterfaceProps {
     challenge: Challenge;
-    trackId: string; // Used for back link
-    onSubmitAction: (trackId: string, challengeId: string, code: string) => Promise<{ passed: boolean; feedback: string; }>; // Generic submit action
-    getChallengeStatus: (challengeId: string) => Promise<{ status: string | null }>; // Generic status getter
-    returnPath: string; // The path to return to (e.g., /interview/frontend-master or /project/123)
+    trackId: string;
+    onSubmitAction: (trackId: string, challengeId: string, code: string) => Promise<{ passed: boolean; feedback: string; }>;
+    getChallengeStatus: (challengeId: string) => Promise<{ status: string | null }>;
+    returnPath: string;
 }
 
 const EditorControls = ({
@@ -186,8 +186,6 @@ const EditorControls = ({
     const handleSubmit = async () => {
         setIsSubmitting(true);
         try {
-            // For web challenges, we send ALL files so the AI can see components/styles.
-            // For Python, we usually just one file, but sending JSON is fine.
             const payload = JSON.stringify(sandpack.files);
             await onSubmit(payload);
         } catch (error) {
@@ -198,11 +196,11 @@ const EditorControls = ({
     };
 
     return (
-        <div className="h-14 border-t border-white/10 bg-[#0A0A0A] px-4 flex items-center justify-between shrink-0">
+        <div className="h-16 border-t border-black/[0.04] bg-white px-4 flex items-center justify-between shrink-0 shadow-[0_-4px_10px_rgba(0,0,0,0.02)] relative z-10">
             <div className="flex items-center gap-2">
                 <button
                     onClick={() => sandpack.resetFile(sandpack.activeFile)}
-                    className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-gray-400 hover:text-white hover:bg-white/5 transition-colors"
+                    className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold text-[#111]/50 hover:text-[#111] hover:bg-black/[0.04] transition-colors"
                     title="Reset Code"
                 >
                     <RotateCcw size={14} />
@@ -218,7 +216,6 @@ const EditorControls = ({
     );
 };
 
-// --- Main Component ---
 export default function CodingEditorInterface({
     challenge,
     trackId,
@@ -232,17 +229,16 @@ export default function CodingEditorInterface({
     const [status, setStatus] = useState<string | null>(null);
     const [showFileExplorer, setShowFileExplorer] = useState(true);
 
-    // Modal State
     const [showSuccessModal, setShowSuccessModal] = useState(false);
     const [showFailModal, setShowFailModal] = useState(false);
     const [feedback, setFeedback] = useState("");
 
     useEffect(() => {
-        // Check status on load
         getChallengeStatus(challenge.id).then(res => {
             if (res.status) setStatus(res.status);
         });
     }, [challenge.id, getChallengeStatus]);
+
     const isWeb = challenge.type === 'react' || challenge.type === 'javascript';
     const template = challenge.type === 'react' ? 'react-ts' : 'vanilla';
 
@@ -256,7 +252,6 @@ export default function CodingEditorInterface({
                         if (typeof value === 'string') {
                             safeFiles[key] = value;
                         } else if (typeof value === 'object' && value !== null) {
-                            // Handle cases where AI might wrap code in { content: "..." } or similar
                             safeFiles[key] = 'content' in value
                                 ? String((value as any).content)
                                 : JSON.stringify(value, null, 2);
@@ -264,14 +259,13 @@ export default function CodingEditorInterface({
                             safeFiles[key] = String(value);
                         }
                     }
-                    // Ensure at least one file exists
                     if (Object.keys(safeFiles).length === 0) {
                         return { '/App.tsx': '// No code generated' };
                     }
                     return safeFiles;
                 }
             } catch (e) {
-                // Fallback to single file
+                // Fallback
             }
             return {
                 '/App.tsx': challenge.starterCode || '',
@@ -292,7 +286,7 @@ export default function CodingEditorInterface({
 
     const handleSubmit = async (code: string) => {
         try {
-            const result = await onSubmitAction(trackId, challenge.id, code); // Use generic action
+            const result = await onSubmitAction(trackId, challenge.id, code);
 
             setFeedback(result.feedback);
 
@@ -310,21 +304,21 @@ export default function CodingEditorInterface({
     };
 
     return (
-        <div className="h-screen flex flex-col bg-[#050505] text-white overflow-hidden font-sans selection:bg-[#FF4D29]/30">
+        <div className="h-screen flex flex-col bg-[var(--background)] text-[#111] overflow-hidden font-sans selection:bg-[#CCFF00]/30">
             {/* Top Bar */}
-            <header className="h-12 border-b border-white/5 bg-[#0A0A0A] flex items-center px-4 shrink-0 z-50">
-                <Link href={returnPath} className="flex items-center gap-2 text-xs font-medium text-gray-500 hover:text-white transition-colors group">
-                    <div className="w-6 h-6 rounded bg-white/5 flex items-center justify-center group-hover:bg-white/10 transition-colors">
+            <header className="h-14 border-b border-black/[0.04] bg-white flex items-center px-4 shrink-0 z-50">
+                <Link href={returnPath} className="flex items-center gap-2 text-[13px] font-bold text-[#111]/50 hover:text-[#111] transition-colors group">
+                    <div className="w-7 h-7 rounded-full bg-black/[0.02] flex items-center justify-center group-hover:bg-black/[0.04] transition-colors">
                         <ChevronLeft size={14} />
                     </div>
                     <span>Back</span>
                 </Link>
-                <div className="mx-4 w-px h-4 bg-white/10" />
+                <div className="mx-4 w-px h-4 bg-black/[0.04]" />
                 <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-gray-200">{challenge.title}</span>
+                    <span className="text-[15px] font-bold text-[#111] tracking-tight">{challenge.title}</span>
                     {status === 'completed' && (
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 text-[10px] font-bold border border-emerald-500/20 flex items-center gap-1">
-                            <CheckCircle2 size={10} /> COMPLETED
+                        <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-bold border border-emerald-100 flex items-center gap-1 uppercase tracking-widest">
+                            <CheckCircle2 size={12} /> COMPLETED
                         </span>
                     )}
                 </div>
@@ -335,7 +329,7 @@ export default function CodingEditorInterface({
                 <SandpackProvider
                     template={template}
                     files={files}
-                    theme={darkTheme}
+                    theme={lightTheme}
                     options={options}
                     className="h-full w-full block"
                     style={{ height: '100%' }}
@@ -343,59 +337,59 @@ export default function CodingEditorInterface({
                     <PanelGroup direction="horizontal" autoSaveId="challenge-layout-v3" className="h-full w-full">
 
                         {/* Col 1: Challenge Details */}
-                        <Panel defaultSize={25} minSize={20} maxSize={40} className="flex flex-col bg-[#0A0A0A] border-r border-white/5 h-full overflow-hidden">
+                        <Panel defaultSize={25} minSize={20} maxSize={40} className="flex flex-col bg-white border-r border-black/[0.04] h-full overflow-hidden">
                             <div className="h-full overflow-y-auto custom-scrollbar">
                                 {/* Hero Header */}
-                                <div className="p-6 border-b border-white/5 bg-gradient-to-b from-white/5 to-transparent sticky top-0 z-10 bg-[#0A0A0A]">
+                                <div className="p-6 border-b border-black/[0.04] sticky top-0 z-10 bg-white">
                                     <div className="flex items-center gap-2 mb-4 flex-wrap">
                                         <span className={`
-                                            px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide border
-                                            ${challenge.difficulty === 'Easy' ? 'bg-emerald-500/5 text-emerald-500 border-emerald-500/20' :
-                                                challenge.difficulty === 'Medium' ? 'bg-yellow-500/5 text-yellow-500 border-yellow-500/20' :
-                                                    'bg-red-500/5 text-red-500 border-red-500/20'}
+                                            px-2.5 py-1 rounded-sm text-[10px] font-bold uppercase tracking-widest border
+                                            ${challenge.difficulty === 'Easy' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' :
+                                                challenge.difficulty === 'Medium' ? 'bg-yellow-50 text-yellow-600 border-yellow-100' :
+                                                    'bg-rose-50 text-rose-600 border-rose-100'}
                                         `}>
                                             {challenge.difficulty}
                                         </span>
-                                        <span className="text-[10px] font-medium text-gray-500 flex items-center gap-1 bg-white/5 px-2 py-0.5 rounded border border-white/5">
-                                            <Clock size={10} /> {challenge.timeLimit} mins
+                                        <span className="text-[10px] font-bold uppercase tracking-widest text-[#111]/50 flex items-center gap-1 bg-black/[0.02] px-2.5 py-1 rounded-sm border border-black/[0.04]">
+                                            <Clock size={12} /> {challenge.timeLimit} mins
                                         </span>
                                         {challenge.tags && challenge.tags.map(tag => (
-                                            <span key={tag} className="text-[10px] font-medium text-gray-400 bg-white/5 px-2 py-0.5 rounded border border-white/5">
+                                            <span key={tag} className="text-[10px] font-bold uppercase tracking-widest text-[#111]/50 bg-black/[0.02] px-2.5 py-1 rounded-sm border border-black/[0.04]">
                                                 {tag}
                                             </span>
                                         ))}
                                     </div>
-                                    <h1 className="text-2xl font-bold text-white mb-2 tracking-tight">{challenge.title}</h1>
-                                    <div className="flex items-center gap-4 text-xs text-gray-400">
-                                        <span className="flex items-center gap-1.5"><Trophy size={12} className="text-[#FF4D29]" /> {challenge.xp || 50} XP</span>
-                                        <span className="flex items-center gap-1.5"><Zap size={12} className="text-yellow-400" /> Interview Ready</span>
+                                    <h1 className="text-2xl font-bold text-[#111] mb-2 tracking-tight leading-tight">{challenge.title}</h1>
+                                    <div className="flex items-center gap-4 text-[12px] font-bold text-[#111]/60 mt-4">
+                                        <span className="flex items-center gap-1.5"><Trophy size={14} className="text-[#111]" /> {challenge.xp || 50} XP</span>
+                                        <span className="flex items-center gap-1.5"><Zap size={14} className="text-[#CCFF00]" /> Interview Ready</span>
                                     </div>
                                 </div>
 
                                 {/* Description */}
                                 <div className="p-6">
-                                    <div className="flex items-center gap-2 mb-4 text-xs font-bold uppercase tracking-widest text-gray-500">
+                                    <div className="flex items-center gap-2 mb-4 text-[11px] font-bold uppercase tracking-widest text-[#111]/40">
                                         <LayoutTemplate size={14} />
                                         Description
                                     </div>
-                                    <div className="prose prose-invert prose-sm max-w-none prose-headings:font-bold prose-p:text-gray-400 prose-p:leading-relaxed prose-code:text-[#FF4D29] prose-code:bg-[#FF4D29]/10 prose-code:px-1 prose-code:rounded prose-strong:text-white prose-ul:text-gray-400">
+                                    <div className="prose prose-sm max-w-none prose-headings:font-bold prose-headings:text-[#111] prose-p:text-[#111]/70 prose-p:leading-relaxed prose-code:text-[#111] prose-code:bg-black/[0.04] prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:before:content-none prose-code:after:content-none prose-strong:text-[#111]">
                                         <Markdown content={challenge.description} />
                                     </div>
 
                                     {/* Hints Section */}
                                     {challenge.hints && challenge.hints.length > 0 && (
-                                        <div className="mt-8">
-                                            <div className="flex items-center gap-2 mb-4 text-xs font-bold uppercase tracking-widest text-gray-500">
-                                                <Zap size={14} /> Hints
+                                        <div className="mt-10">
+                                            <div className="flex items-center gap-2 mb-4 text-[11px] font-bold uppercase tracking-widest text-[#111]/40">
+                                                <Zap size={14} className="text-[#CCFF00]" /> Hints
                                             </div>
                                             <div className="space-y-2">
                                                 {challenge.hints.map((hint, i) => (
-                                                    <details key={i} className="group bg-[#111] border border-white/5 rounded-lg overflow-hidden">
-                                                        <summary className="flex items-center justify-between px-4 py-3 cursor-pointer hover:bg-white/5 transition-colors text-sm font-medium text-gray-300 select-none">
+                                                    <details key={i} className="group bg-white border border-black/[0.04] rounded-xl overflow-hidden shadow-sm">
+                                                        <summary className="flex items-center justify-between px-4 py-3.5 cursor-pointer hover:bg-black/[0.02] transition-colors text-[13px] font-bold text-[#111]/70 select-none">
                                                             <span>Hint {i + 1}</span>
-                                                            <ChevronLeft size={14} className="group-open:-rotate-90 transition-transform text-gray-500" />
+                                                            <ChevronLeft size={14} className="group-open:-rotate-90 transition-transform text-[#111]/40" />
                                                         </summary>
-                                                        <div className="px-4 py-3 border-t border-white/5 text-sm text-gray-400 leading-relaxed bg-[#0A0A0A]">
+                                                        <div className="px-4 py-4 border-t border-black/[0.04] text-[13px] font-medium text-[#111]/60 leading-relaxed bg-black/[0.01]">
                                                             {hint}
                                                         </div>
                                                     </details>
@@ -405,31 +399,31 @@ export default function CodingEditorInterface({
                                     )}
 
                                     {/* Solution Section */}
-                                    <div className="mt-10 pt-8 border-t border-white/5">
+                                    <div className="mt-10 pt-8 border-t border-black/[0.04]">
                                         <button
                                             onClick={() => setShowAnswer(!showAnswer)}
                                             className="w-full flex items-center justify-between group"
                                         >
-                                            <span className="text-xs font-bold uppercase tracking-widest text-gray-500 group-hover:text-white transition-colors">Solution Reference</span>
-                                            <div className="flex items-center gap-2 text-xs font-medium text-[#FF4D29] group-hover:underline">
+                                            <span className="text-[11px] font-bold uppercase tracking-widest text-[#111]/40 group-hover:text-[#111] transition-colors">Solution Reference</span>
+                                            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-[#111] group-hover:underline">
                                                 {showAnswer ? <EyeOff size={14} /> : <Eye size={14} />}
                                                 {showAnswer ? 'Hide Code' : 'Reveal Code'}
                                             </div>
                                         </button>
 
                                         {showAnswer ? (
-                                            <div className="mt-4 bg-[#111] rounded-lg border border-white/10 overflow-hidden">
-                                                <div className="px-3 py-2 bg-white/5 border-b border-white/5 text-[10px] font-mono text-gray-500">Solution.tsx</div>
-                                                <pre className="p-3 text-xs font-mono text-gray-300 overflow-x-auto custom-scrollbar">
+                                            <div className="mt-4 bg-white rounded-2xl border border-black/[0.04] overflow-hidden shadow-xl shadow-black/5">
+                                                <div className="px-4 py-2.5 bg-black/[0.04] border-b border-black/[0.04] text-[10px] font-bold uppercase tracking-widest text-[#111]/40">Solution.tsx</div>
+                                                <pre className="p-4 text-[13px] font-mono text-[#111]/80 overflow-x-auto custom-scrollbar bg-black/[0.02]">
                                                     <code>{challenge.solutionCode}</code>
                                                 </pre>
                                             </div>
                                         ) : (
-                                            <div className="mt-4 p-6 bg-[#111] rounded-lg border border-dashed border-white/10 flex flex-col items-center justify-center text-center">
-                                                <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center mb-2">
-                                                    <Code2 size={16} className="text-gray-600" />
+                                            <div className="mt-4 p-8 bg-black/[0.02] rounded-2xl border border-dashed border-black/[0.08] flex flex-col items-center justify-center text-center">
+                                                <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center mb-3 shadow-sm border border-black/[0.04]">
+                                                    <Code2 size={16} className="text-[#111]/40" />
                                                 </div>
-                                                <p className="text-xs text-gray-500">Reveal the solution if you get stuck.</p>
+                                                <p className="text-[12px] font-bold text-[#111]/40">Reveal the solution if you get stuck.</p>
                                             </div>
                                         )}
                                     </div>
@@ -437,32 +431,32 @@ export default function CodingEditorInterface({
                             </div>
                         </Panel>
 
-                        <PanelResizeHandle className="w-px bg-white/10 hover:bg-[#FF4D29] transition-colors z-50" />
+                        <PanelResizeHandle className="w-1.5 bg-black/[0.02] hover:bg-black/[0.06] transition-colors z-50 cursor-col-resize" />
 
                         {/* Col 2: Code Editor */}
-                        <Panel defaultSize={45} className="flex flex-col bg-[#050505] relative min-w-[300px] h-full overflow-hidden">
-                            <div className="flex items-center justify-between px-4 py-2 bg-[#0A0A0A] border-b border-white/10">
+                        <Panel defaultSize={45} className="flex flex-col bg-white relative min-w-[300px] h-full overflow-hidden border-r border-black/[0.04]">
+                            <div className="flex items-center justify-between px-4 py-2.5 bg-white border-b border-black/[0.04]">
                                 <div className="flex items-center gap-2">
                                     {isWeb && (
                                         <button
                                             onClick={() => setShowFileExplorer(!showFileExplorer)}
-                                            className={`p-1.5 rounded hover:bg-white/10 transition-colors ${showFileExplorer ? 'text-[#FF4D29] bg-white/5' : 'text-gray-500'}`}
+                                            className={`p-2 rounded-lg hover:bg-black/[0.04] transition-colors ${showFileExplorer ? 'text-[#111] bg-black/[0.02]' : 'text-[#111]/40'}`}
                                             title="Toggle File Explorer"
                                         >
                                             <FolderOpen size={14} />
                                         </button>
                                     )}
-                                    <div className="flex items-center gap-2 px-3 py-1 bg-[#111] border border-white/5 rounded-md relative z-10 text-xs font-medium text-gray-200">
-                                        <Code2 size={12} className="text-[#FF4D29]" />
+                                    <div className="flex items-center gap-2 px-3 py-1.5 bg-black/[0.02] border border-black/[0.04] rounded-lg relative z-10 text-[11px] font-bold uppercase tracking-widest text-[#111]">
+                                        <Code2 size={14} className="text-[#111]" />
                                         <span>Editor</span>
                                     </div>
                                 </div>
                             </div>
 
-                            <div className="flex-1 relative min-h-0">
-                                <SandpackLayout className="!h-full !rounded-none !border-0 !bg-[#050505] flex">
+                            <div className="flex-1 relative min-h-0 bg-white">
+                                <SandpackLayout className="!h-full !rounded-none !border-0 !bg-white flex">
                                     {isWeb && showFileExplorer && (
-                                        <div className="h-full border-r border-white/10 w-[180px] shrink-0">
+                                        <div className="h-full border-r border-black/[0.04] w-[180px] shrink-0 bg-black/[0.01]">
                                             <SandpackFileExplorer style={{ height: '100%' }} />
                                         </div>
                                     )}
@@ -472,7 +466,7 @@ export default function CodingEditorInterface({
                                             showLineNumbers={true}
                                             showInlineErrors={true}
                                             wrapContent={true}
-                                            style={{ height: '100%', fontFamily: '"JetBrains Mono", monospace', fontSize: '13px' }}
+                                            style={{ height: '100%', fontFamily: '"JetBrains Mono", monospace', fontSize: '14px' }}
                                         />
                                     </div>
                                 </SandpackLayout>
@@ -488,12 +482,12 @@ export default function CodingEditorInterface({
                                 onSubmit={handleSubmit}
                             />
                         </Panel>
-                        <PanelResizeHandle className="w-px bg-white/10 hover:bg-[#FF4D29] transition-colors z-50" />
+                        <PanelResizeHandle className="w-1.5 bg-black/[0.02] hover:bg-black/[0.06] transition-colors z-50 cursor-col-resize" />
 
                         {/* Col 3: Preview / Output */}
-                        <Panel defaultSize={30} minSize={20} className="flex flex-col bg-[#080808] h-full overflow-hidden">
-                            <div className="flex items-center px-4 py-2 bg-[#0A0A0A] border-b border-white/10">
-                                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-400">
+                        <Panel defaultSize={30} minSize={20} className="flex flex-col bg-white h-full overflow-hidden">
+                            <div className="flex items-center px-4 py-3 border-b border-black/[0.04] bg-white shrink-0">
+                                <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[#111]/40">
                                     <MonitorPlay size={12} />
                                     {isWeb ? 'Preview' : 'Terminal'}
                                 </div>
@@ -501,16 +495,16 @@ export default function CodingEditorInterface({
 
                             {isWeb ? (
                                 <div className="h-full flex flex-col">
-                                    <div className="flex-1 border-b border-white/5 relative bg-white">
+                                    <div className="flex-1 border-b border-black/[0.04] relative bg-white">
                                         <SandpackPreview
                                             style={{ height: '100%' }}
                                             showOpenInCodeSandbox={false}
                                             showRefreshButton={false}
                                         />
                                     </div>
-                                    <div className="h-1/3 bg-[#111] relative border-t border-white/10">
-                                        <div className="absolute top-0 left-0 right-0 px-2 py-1 bg-[#050505] border-b border-white/5 text-[10px] font-mono text-gray-500">Console</div>
-                                        <SandpackConsole style={{ height: '100%', paddingTop: '20px' }} />
+                                    <div className="h-1/3 bg-white relative">
+                                        <div className="absolute top-0 left-0 right-0 px-4 py-2 bg-black/[0.02] border-b border-black/[0.04] text-[10px] font-bold uppercase tracking-widest text-[#111]/40 z-10">Console</div>
+                                        <SandpackConsole style={{ height: '100%', paddingTop: '32px', background: 'white' }} />
                                     </div>
                                 </div>
                             ) : (
@@ -524,24 +518,27 @@ export default function CodingEditorInterface({
 
             {/* Success Dialog */}
             <Dialog open={showSuccessModal} onOpenChange={setShowSuccessModal}>
-                <DialogContent className="bg-[#0A0A0A] border-white/10 text-white sm:max-w-md">
+                <DialogContent className="bg-white border-black/[0.04] text-[#111] sm:max-w-md rounded-[2rem] p-8 shadow-2xl shadow-black/10">
                     <DialogHeader>
-                        <DialogTitle className="flex items-center gap-2 text-xl font-bold text-white">
-                            <Trophy className="text-[#FF4D29]" /> Challenge Complete!
+                        <DialogTitle className="flex items-center gap-3 text-2xl font-bold text-[#111] tracking-tight">
+                            <div className="w-10 h-10 rounded-full bg-[#CCFF00] flex items-center justify-center">
+                                <Trophy className="text-[#111] w-5 h-5" />
+                            </div>
+                            Challenge Complete!
                         </DialogTitle>
-                        <DialogDescription className="text-gray-400">
-                            Great job! You've successfully passed all test cases and earned <span className="text-white font-bold">50 XP</span>.
+                        <DialogDescription className="text-[#111]/60 font-medium text-[15px] pt-2">
+                            Great job! You've successfully passed all test cases and earned <span className="text-[#111] font-bold">50 XP</span>.
                         </DialogDescription>
                     </DialogHeader>
                     <div className="py-4">
                         <Confetti />
-                        <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-4 text-emerald-500 text-sm">
+                        <div className="bg-emerald-50 border border-emerald-100 rounded-xl p-4 text-emerald-700 text-[14px] font-bold">
                             {feedback}
                         </div>
                     </div>
                     <DialogFooter>
-                        <Link href={returnPath} passHref>
-                            <Button variant="default" className="w-full bg-[#FF4D29] hover:bg-[#FF3D19]">
+                        <Link href={returnPath} passHref className="w-full">
+                            <Button variant="default" className="w-full bg-[#111] hover:bg-[#333] text-white rounded-full py-6 text-[15px] font-bold tracking-wide shadow-lg shadow-black/5 active:scale-95 transition-all">
                                 Back to Challenges
                             </Button>
                         </Link>
@@ -551,22 +548,25 @@ export default function CodingEditorInterface({
 
             {/* Fail Dialog */}
             <Dialog open={showFailModal} onOpenChange={setShowFailModal}>
-                <DialogContent className="bg-[#0A0A0A] border-white/10 text-white sm:max-w-md">
+                <DialogContent className="bg-white border-black/[0.04] text-[#111] sm:max-w-md rounded-[2rem] p-8 shadow-2xl shadow-black/10">
                     <DialogHeader>
-                        <DialogTitle className="flex items-center gap-2 text-xl font-bold text-white">
-                            <XCircle className="text-red-500" /> Checks Failed
+                        <DialogTitle className="flex items-center gap-3 text-2xl font-bold text-[#111] tracking-tight">
+                            <div className="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center">
+                                <XCircle className="text-rose-500 w-5 h-5" />
+                            </div>
+                            Checks Failed
                         </DialogTitle>
-                        <DialogDescription className="text-gray-400">
+                        <DialogDescription className="text-[#111]/60 font-medium text-[15px] pt-2">
                             Your solution didn't pass the verification checks.
                         </DialogDescription>
                     </DialogHeader>
-                    <div className="py-4 max-h-[60vh] overflow-y-auto custom-scrollbar">
-                        <div className="prose prose-invert prose-sm max-w-none">
+                    <div className="py-4 max-h-[50vh] overflow-y-auto custom-scrollbar">
+                        <div className="prose prose-sm max-w-none text-[#111]/70 font-medium prose-code:bg-rose-50 prose-code:text-rose-700">
                             <Markdown content={feedback} />
                         </div>
                     </div>
                     <DialogFooter>
-                        <Button variant="secondary" onClick={() => setShowFailModal(false)} className="w-full">
+                        <Button variant="secondary" onClick={() => setShowFailModal(false)} className="w-full rounded-full py-6 text-[15px] font-bold bg-black/[0.04] hover:bg-black/[0.08] text-[#111] transition-all">
                             Try Again
                         </Button>
                     </DialogFooter>

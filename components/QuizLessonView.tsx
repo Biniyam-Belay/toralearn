@@ -3,8 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Quiz } from './gen-ui/Quiz';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Trophy, Target, RefreshCw, Sparkles, ArrowRight } from 'lucide-react';
-import clsx from 'clsx';
+import { Trophy, Target, RefreshCw } from 'lucide-react';
 import CompleteButton from './CompleteButton';
 
 interface Question {
@@ -47,24 +46,23 @@ export default function QuizLessonView({
 
     useEffect(() => {
         if (isAllAnswered) {
-            // Small delay to show the grade after the last answer
             const timer = setTimeout(() => setShowGrade(true), 1000);
             return () => clearTimeout(timer);
         }
     }, [isAllAnswered]);
 
     return (
-        <div className="w-full max-w-4xl mx-auto px-6 py-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
+        <div className="w-full max-w-4xl mx-auto px-6 py-12 animate-in fade-in slide-in-from-bottom-4 duration-700 font-sans">
             {/* Sticky Header for Progress */}
             <div className="sticky top-4 z-50 mb-12">
-                <div className="bg-white/80 backdrop-blur-md rounded-full shadow-sm border border-slate-200/50 p-2 flex items-center justify-between max-w-xs mx-auto">
-                    <div className="flex items-center gap-3 px-2">
-                        <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">Progress</div>
-                        <div className="text-sm font-bold text-slate-900">{answeredCount} <span className="text-slate-400">/</span> {questions.length}</div>
+                <div className="bg-white/90 backdrop-blur-md rounded-full shadow-sm border border-black/[0.04] p-2.5 flex items-center justify-between max-w-xs mx-auto">
+                    <div className="flex items-center gap-3 px-3">
+                        <div className="text-[10px] font-bold text-[#111]/40 uppercase tracking-widest">Progress</div>
+                        <div className="text-[13px] font-bold text-[#111]">{answeredCount} <span className="text-[#111]/30">/</span> {questions.length}</div>
                     </div>
-                    <div className="h-1.5 w-24 bg-slate-100 rounded-full overflow-hidden">
+                    <div className="h-1.5 w-24 bg-black/[0.04] rounded-full overflow-hidden mr-2">
                         <motion.div
-                            className="h-full bg-slate-900"
+                            className="h-full bg-[#CCFF00]"
                             initial={{ width: 0 }}
                             animate={{ width: `${(answeredCount / questions.length) * 100}%` }}
                         />
@@ -91,33 +89,32 @@ export default function QuizLessonView({
                         animate={{ opacity: 1, y: 0 }}
                         className="mt-24 mb-20"
                     >
-                        <div className="bg-slate-900 rounded-[2rem] p-8 sm:p-12 text-center relative overflow-hidden">
+                        <div className="bg-[#111] rounded-[2rem] p-8 sm:p-12 text-center relative overflow-hidden shadow-2xl shadow-black/10">
                             {/* Background Decoration */}
                             <div className="absolute top-0 left-0 w-full h-full overflow-hidden opacity-20 pointer-events-none">
-                                <div className="absolute top-0 left-1/4 w-64 h-64 bg-indigo-500 rounded-full blur-[100px]" />
-                                <div className="absolute bottom-0 right-1/4 w-64 h-64 bg-emerald-500 rounded-full blur-[100px]" />
+                                <div className="absolute top-0 left-1/4 w-64 h-64 bg-[#CCFF00] rounded-full blur-[100px]" />
                             </div>
 
                             <div className="relative z-10">
-                                <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/10 text-yellow-400 mb-6 backdrop-blur-sm border border-white/10">
-                                    <Trophy className="w-8 h-8" />
+                                <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-[#CCFF00] text-[#111] mb-8 shadow-lg shadow-[#CCFF00]/20 group-hover:scale-110 transition-transform">
+                                    <Trophy className="w-10 h-10" />
                                 </div>
 
-                                <h3 className="text-4xl sm:text-5xl font-black text-white mb-4 tracking-tight">
+                                <h3 className="text-4xl sm:text-5xl md:text-6xl font-bold text-white mb-4 tracking-tight leading-[1.05]">
                                     {score}% Score
                                 </h3>
-                                <p className="text-slate-400 text-lg mb-8 max-w-md mx-auto">
+                                <p className="text-white/60 text-[15px] font-medium mb-10 max-w-md mx-auto">
                                     {score === 100 ? "Perfect! You've mastered this module." :
                                         score >= 80 ? "Great job! You have a solid understanding." :
                                             "Good effort. Review the explanations to improve."}
                                 </p>
 
-                                <div className="flex flex-wrap justify-center gap-4 mb-10">
-                                    <div className="flex items-center gap-2 px-5 py-2.5 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-emerald-400 font-medium">
+                                <div className="flex flex-wrap justify-center gap-4 mb-12">
+                                    <div className="flex items-center gap-2 px-6 py-3.5 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-emerald-400 font-bold text-[13px] tracking-wide">
                                         <Target className="w-4 h-4" />
                                         <span>{correctCount} Correct</span>
                                     </div>
-                                    <div className="flex items-center gap-2 px-5 py-2.5 bg-rose-500/10 border border-rose-500/20 rounded-full text-rose-400 font-medium">
+                                    <div className="flex items-center gap-2 px-6 py-3.5 bg-rose-500/10 border border-rose-500/20 rounded-full text-rose-400 font-bold text-[13px] tracking-wide">
                                         <RefreshCw className="w-4 h-4" />
                                         <span>{questions.length - correctCount} Incorrect</span>
                                     </div>

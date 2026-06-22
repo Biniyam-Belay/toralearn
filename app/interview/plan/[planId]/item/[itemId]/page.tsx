@@ -77,11 +77,11 @@ export default async function PlanItemPage({ params }: PageProps) {
     }
 
     return (
-        <div className="min-h-screen bg-[#050505] text-white p-8 flex items-center justify-center">
+        <div className="min-h-screen bg-[var(--background)] text-[#111] p-8 flex items-center justify-center font-sans">
             <div className="text-center">
-                <h1 className="text-2xl font-bold mb-4">Behavioral/System Design Session</h1>
-                <p className="text-gray-400 mb-8">{item.title}</p>
-                <p className="bg-[#111] p-6 rounded-lg border border-white/10 text-left max-w-2xl mx-auto">
+                <h1 className="text-3xl font-bold mb-4 tracking-tight">Behavioral/System Design Session</h1>
+                <p className="text-[#111]/60 mb-8 font-medium">{item.title}</p>
+                <p className="bg-white p-8 rounded-[1.5rem] border border-black/[0.04] text-left max-w-2xl mx-auto shadow-xl shadow-black/[0.02] text-[#111]/80 leading-relaxed">
                     {item.description}
                 </p>
                 {/* Placeholder for Behavioral UI */}

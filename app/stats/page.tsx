@@ -2,8 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Trophy, Flame, Zap, Target, ArrowLeft, Activity, Calendar } from 'lucide-react';
-import Link from 'next/link';
+import { Flame, Zap, Target, Activity } from 'lucide-react';
 import { getUserStats } from '../actions';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -29,8 +28,8 @@ export default function AnalyticsPage() {
 
     if (!stats) {
         return (
-            <div className="min-h-screen bg-[#FAFAFA] flex items-center justify-center">
-                <div className="animate-pulse text-slate-400 font-medium">Loading Analytics...</div>
+            <div className="min-h-screen bg-[var(--background)] flex items-center justify-center">
+                <div className="animate-pulse text-[#111]/40 font-bold tracking-widest uppercase text-sm">Loading Analytics...</div>
             </div>
         );
     }
@@ -49,91 +48,93 @@ export default function AnalyticsPage() {
     }
 
     return (
-        <div className="min-h-screen bg-[#FAFAFA] text-slate-900 font-sans selection:bg-black selection:text-white flex flex-col">
+        <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] font-sans flex flex-col">
             <Navbar user={user} />
 
-            <main className="flex-1 w-full max-w-5xl mx-auto px-6 py-16">
+            <main className="flex-1 w-full max-w-[1440px] mx-auto px-6 sm:px-8 pt-10 pb-24">
 
                 {/* Header */}
-                <header className="mb-20 animate-in fade-in slide-in-from-bottom-4 duration-700">
-                    <h1 className="text-5xl md:text-6xl font-medium tracking-tighter text-black mb-4">
-                        Analytics.
+                <header className="mb-14 text-center max-w-2xl mx-auto">
+                    <p className="text-[10px] font-bold text-[#111]/50 uppercase tracking-[0.2em] mb-4">
+                        Performance
+                    </p>
+                    <h1 className="text-[clamp(2.5rem,5vw,4.5rem)] font-bold tracking-[-0.03em] text-[#111] leading-[1.06] mb-6">
+                        Learning <span className="text-[#111]/30">Analytics</span>
                     </h1>
-                    <p className="text-xl text-slate-500 font-light max-w-2xl leading-relaxed">
+                    <p className="text-[15px] text-[#111]/70 leading-relaxed pb-2">
                         Track your learning velocity, consistency, and retention metrics over time.
                     </p>
                 </header>
 
                 {/* Key Metrics - Minimal Grid */}
-                <section className="grid grid-cols-2 md:grid-cols-4 gap-12 mb-24 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-100 border-b border-slate-100 pb-12">
-                    <div className="group">
-                        <div className="flex items-center gap-2 text-slate-400 mb-2 text-sm font-medium uppercase tracking-wider">
-                            <Flame size={14} />
-                            <span>Streak</span>
+                <section className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-16">
+                    <div className="card-hover bg-white rounded-[2rem] p-8 border border-black/[0.04] text-center group">
+                        <div className="w-12 h-12 rounded-full bg-orange-50 text-orange-600 flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform">
+                            <Flame size={20} />
                         </div>
-                        <div className="text-4xl md:text-5xl font-medium text-black group-hover:text-orange-600 transition-colors">
+                        <div className="text-4xl md:text-5xl font-bold text-[#111] tracking-tight mb-2">
                             {stats.currentStreak}
                         </div>
-                        <div className="text-sm text-slate-400 mt-1">Days active</div>
+                        <div className="text-[11px] font-bold text-[#111]/50 uppercase tracking-widest">Day Streak</div>
                     </div>
 
-                    <div className="group">
-                        <div className="flex items-center gap-2 text-slate-400 mb-2 text-sm font-medium uppercase tracking-wider">
-                            <Zap size={14} />
-                            <span>Total XP</span>
+                    <div className="card-hover bg-white rounded-[2rem] p-8 border border-black/[0.04] text-center group">
+                        <div className="w-12 h-12 rounded-full bg-violet-50 text-violet-600 flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform">
+                            <Zap size={20} />
                         </div>
-                        <div className="text-4xl md:text-5xl font-medium text-black group-hover:text-indigo-600 transition-colors">
+                        <div className="text-4xl md:text-5xl font-bold text-[#111] tracking-tight mb-2">
                             {(stats.totalXp / 1000).toFixed(1)}k
                         </div>
-                        <div className="text-sm text-slate-400 mt-1">Experience points</div>
+                        <div className="text-[11px] font-bold text-[#111]/50 uppercase tracking-widest">Total XP</div>
                     </div>
 
-                    <div className="group">
-                        <div className="flex items-center gap-2 text-slate-400 mb-2 text-sm font-medium uppercase tracking-wider">
-                            <Target size={14} />
-                            <span>Lessons</span>
+                    <div className="card-hover bg-white rounded-[2rem] p-8 border border-black/[0.04] text-center group">
+                        <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform">
+                            <Target size={20} />
                         </div>
-                        <div className="text-4xl md:text-5xl font-medium text-black group-hover:text-emerald-600 transition-colors">
+                        <div className="text-4xl md:text-5xl font-bold text-[#111] tracking-tight mb-2">
                             {stats.lessonsCompleted}
                         </div>
-                        <div className="text-sm text-slate-400 mt-1">Completed modules</div>
+                        <div className="text-[11px] font-bold text-[#111]/50 uppercase tracking-widest">Lessons Done</div>
                     </div>
 
-                    <div className="group">
-                        <div className="flex items-center gap-2 text-slate-400 mb-2 text-sm font-medium uppercase tracking-wider">
-                            <Activity size={14} />
-                            <span>Reviews</span>
+                    <div className="card-hover bg-white rounded-[2rem] p-8 border border-black/[0.04] text-center group">
+                        <div className="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform">
+                            <Activity size={20} />
                         </div>
-                        <div className="text-4xl md:text-5xl font-medium text-black group-hover:text-blue-600 transition-colors">
+                        <div className="text-4xl md:text-5xl font-bold text-[#111] tracking-tight mb-2">
                             {stats.cardsReviewed}
                         </div>
-                        <div className="text-sm text-slate-400 mt-1">Cards reviewed</div>
+                        <div className="text-[11px] font-bold text-[#111]/50 uppercase tracking-widest">Cards Reviewed</div>
                     </div>
                 </section>
 
                 {/* Heatmap Section */}
-                <section className="animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-200">
-                    <div className="flex items-center justify-between mb-8">
-                        <h2 className="text-xl font-medium tracking-tight">Activity Log</h2>
-                        <div className="flex items-center gap-2 text-xs text-slate-400">
+                <section className="bg-white rounded-[2rem] p-8 sm:p-12 border border-black/[0.04] max-w-5xl mx-auto shadow-xl shadow-black/[0.02]">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 mb-10">
+                        <div>
+                            <h2 className="text-2xl font-bold text-[#111] tracking-tight mb-1">Activity Log</h2>
+                            <p className="text-[13px] text-[#111]/60 font-medium">Your daily learning contributions</p>
+                        </div>
+                        <div className="flex items-center gap-2 text-[11px] font-bold text-[#111]/50 uppercase tracking-widest">
                             <span>Less</span>
-                            <div className="w-2 h-2 bg-slate-100 rounded-sm" />
-                            <div className="w-2 h-2 bg-black/20 rounded-sm" />
-                            <div className="w-2 h-2 bg-black/40 rounded-sm" />
-                            <div className="w-2 h-2 bg-black/60 rounded-sm" />
-                            <div className="w-2 h-2 bg-black rounded-sm" />
+                            <div className="w-3 h-3 bg-black/[0.04] rounded-[3px]" />
+                            <div className="w-3 h-3 bg-[#CCFF00]/40 rounded-[3px]" />
+                            <div className="w-3 h-3 bg-[#CCFF00]/70 rounded-[3px]" />
+                            <div className="w-3 h-3 bg-[#CCFF00] rounded-[3px]" />
+                            <div className="w-3 h-3 bg-lime-500 rounded-[3px]" />
                             <span>More</span>
                         </div>
                     </div>
 
-                    <div className="w-full overflow-x-auto pb-4">
+                    <div className="w-full overflow-x-auto pb-6 custom-scrollbar">
                         <div className="min-w-[800px]">
-                            <div className="flex flex-wrap gap-1">
+                            <div className="flex flex-wrap gap-1.5 flex-col h-[110px]" style={{ alignContent: 'flex-start' }}>
                                 {days.map((day) => (
                                     <div
                                         key={day.date}
                                         title={`${day.date}: ${day.count} activities`}
-                                        className={`w-3 h-3 rounded-[2px] transition-colors ${getColor(day.count)}`}
+                                        className={`w-[11px] h-[11px] rounded-[3px] transition-colors cursor-pointer hover:ring-2 hover:ring-offset-1 hover:ring-[#111]/20 ${getColor(day.count)}`}
                                     />
                                 ))}
                             </div>
@@ -149,9 +150,9 @@ export default function AnalyticsPage() {
 }
 
 function getColor(count: number) {
-    if (count === 0) return 'bg-slate-100';
-    if (count <= 2) return 'bg-black/20';
-    if (count <= 5) return 'bg-black/40';
-    if (count <= 10) return 'bg-black/60';
-    return 'bg-black';
+    if (count === 0) return 'bg-black/[0.04]';
+    if (count <= 2) return 'bg-[#CCFF00]/40';
+    if (count <= 5) return 'bg-[#CCFF00]/70';
+    if (count <= 10) return 'bg-[#CCFF00]';
+    return 'bg-lime-500';
 }

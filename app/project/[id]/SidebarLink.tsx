@@ -51,17 +51,17 @@ export function SidebarLink({ href, title, isCompleted, index, isLocked = false,
             )}
         >
             <div className={clsx(
-                "relative flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 border",
+                "relative flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 border",
                 isActive
-                    ? "bg-[#111] border-[#FF4D29]/30 shadow-sm"
-                    : "bg-transparent border-transparent hover:bg-white/5 hover:border-white/5",
+                    ? "bg-[#111] border-[#111] shadow-md shadow-black/5"
+                    : "bg-transparent border-transparent hover:bg-black/[0.04]",
                 isCompleted && !isActive && "opacity-75"
             )}>
                 {/* Active Indicator Line */}
                 {isActive && (
                     <motion.div
                         layoutId="activeSidebarLinkIndicator"
-                        className="absolute left-0 top-1.5 bottom-1.5 w-0.5 bg-[#FF4D29] rounded-full"
+                        className="absolute left-0 top-1.5 bottom-1.5 w-1 bg-[#CCFF00] rounded-r-full"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
@@ -70,27 +70,27 @@ export function SidebarLink({ href, title, isCompleted, index, isLocked = false,
 
                 {/* Icon Box */}
                 <div className={clsx(
-                    "w-6 h-6 rounded-md flex items-center justify-center shrink-0 border transition-colors",
+                    "w-6 h-6 rounded flex items-center justify-center shrink-0 transition-colors border",
                     isActive
-                        ? "bg-[#FF4D29]/10 border-[#FF4D29]/20 text-[#FF4D29]"
+                        ? "bg-[#CCFF00] border-transparent text-[#111]"
                         : isCompleted
-                            ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-500"
-                            : "bg-white/5 border-white/10 text-gray-500 group-hover:text-gray-300 group-hover:border-white/20"
+                            ? "bg-emerald-50 border-emerald-200 text-emerald-600"
+                            : "bg-white border-black/[0.08] text-[#111]/50 group-hover:text-[#111]/80"
                 )}>
                     {isCompleted ? <Check size={12} strokeWidth={3} /> : <Icon size={12} />}
                 </div>
 
                 <div className="flex-1 min-w-0">
                     <div className={clsx(
-                        "text-xs font-medium truncate transition-colors leading-tight",
-                        isActive ? "text-white" : "text-gray-400 group-hover:text-gray-200",
-                        isCompleted && !isActive && "text-gray-500 line-through decoration-gray-700"
+                        "text-[13px] font-bold truncate transition-colors leading-tight tracking-tight",
+                        isActive ? "text-white" : "text-[#111]/70 group-hover:text-[#111]",
+                        isCompleted && !isActive && "text-[#111]/50 line-through decoration-black/20"
                     )}>
                         {title}
                     </div>
                 </div>
 
-                {isLocked && <Lock size={12} className="text-gray-700 shrink-0" />}
+                {isLocked && <Lock size={12} className="text-[#111]/40 shrink-0" />}
             </div>
         </Component>
     );

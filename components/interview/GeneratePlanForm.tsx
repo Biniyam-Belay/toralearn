@@ -28,38 +28,38 @@ export default function GeneratePlanForm() {
     };
 
     return (
-        <div className="bg-[#111] p-8 rounded-2xl border border-white/10 max-w-2xl mx-auto">
-            <h2 className="text-2xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-500">
+        <div className="bg-white p-10 rounded-[1.5rem] border border-black/[0.04] shadow-xl shadow-black/[0.02] max-w-2xl mx-auto">
+            <h2 className="text-3xl font-bold mb-8 text-[#111] tracking-tight">
                 Generate Your Custom Interview Path
             </h2>
             
-            <div className="space-y-6">
+            <div className="space-y-8">
                 <div>
-                    <label className="block text-sm font-medium text-gray-400 mb-2">Target Role</label>
+                    <label className="block text-[11px] font-bold text-[#111]/50 uppercase tracking-widest mb-3">Target Role</label>
                     <div className="relative">
-                        <Briefcase className="absolute left-3 top-3 text-gray-500" size={18} />
+                        <Briefcase className="absolute left-4 top-3.5 text-[#111]/40" size={18} />
                         <input 
                             type="text" 
                             value={role}
                             onChange={(e) => setRole(e.target.value)}
                             placeholder="e.g. Senior React Engineer, Python Backend Dev..."
-                            className="w-full bg-[#050505] border border-white/10 rounded-lg py-2.5 pl-10 px-4 text-white focus:outline-none focus:border-[#FF4D29]"
+                            className="w-full bg-[var(--background)] border border-black/[0.06] rounded-xl py-3 pl-12 px-4 text-[#111] font-medium placeholder:text-[#111]/30 focus:outline-none focus:border-[#111]/20 transition-colors shadow-inner shadow-black/[0.01]"
                         />
                     </div>
                 </div>
 
                 <div>
-                    <label className="block text-sm font-medium text-gray-400 mb-2">Experience Level</label>
+                    <label className="block text-[11px] font-bold text-[#111]/50 uppercase tracking-widest mb-3">Experience Level</label>
                     <div className="grid grid-cols-3 gap-3">
                         {['junior', 'mid', 'senior'].map((lvl) => (
                             <button
                                 key={lvl}
                                 onClick={() => setLevel(lvl)}
                                 className={`
-                                    py-3 rounded-lg border text-sm font-medium capitalize transition-all
+                                    py-3 rounded-xl border text-[13px] font-bold uppercase tracking-widest transition-all
                                     ${level === lvl 
-                                        ? 'bg-[#FF4D29]/10 border-[#FF4D29] text-[#FF4D29]' 
-                                        : 'bg-[#050505] border-white/10 text-gray-500 hover:bg-white/5'
+                                        ? 'bg-[#111] border-[#111] text-[#CCFF00] shadow-md shadow-black/10' 
+                                        : 'bg-[var(--background)] border-black/[0.06] text-[#111]/50 hover:border-black/[0.15] hover:text-[#111]'
                                     }
                                 `}
                             >
@@ -72,10 +72,10 @@ export default function GeneratePlanForm() {
                 <Button 
                     onClick={handleGenerate} 
                     disabled={isGenerating || !role}
-                    className="w-full bg-[#FF4D29] hover:bg-[#FF3D19] h-12 text-base font-bold"
+                    className="w-full bg-[#CCFF00] hover:bg-[#111] hover:text-[#CCFF00] text-[#111] h-14 rounded-full text-[14px] font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-[#CCFF00]/20"
                 >
                     {isGenerating ? (
-                        <><Loader2 className="animate-spin mr-2" /> Building Curriculum...</>
+                        <><Loader2 className="animate-spin mr-2" size={18} /> Building Curriculum...</>
                     ) : (
                         <><Zap className="mr-2" size={18} /> Generate Plan</>
                     )}

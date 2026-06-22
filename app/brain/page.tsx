@@ -67,7 +67,6 @@ export default function BrainPage() {
     };
 
     const loadCards = async (deckId: number | null) => {
-        // Don't set global loading here to avoid flickering when switching decks
         try {
             const due = await getDueFlashcards(deckId || undefined);
             setCards(due);
@@ -114,15 +113,12 @@ export default function BrainPage() {
         setIsGenerating(true);
         try {
             const result = await generateCustomFlashcards(customTopic);
-
-            // Refresh decks and select the new one
             await loadDecks();
             if (result.deckId) {
                 handleSelectDeck(result.deckId);
             } else {
                 await loadCards(selectedDeckId);
             }
-
             setIsGeneratingCustom(false);
             setCustomTopic('');
         } catch (e) {
@@ -134,17 +130,17 @@ export default function BrainPage() {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-[#050505] flex items-center justify-center">
-                <Loader2 className="animate-spin text-[#FF4D29]" size={32} />
+            <div className="min-h-screen bg-[var(--background)] flex items-center justify-center">
+                <Loader2 className="animate-spin text-[#111]" size={32} />
             </div>
         );
     }
 
     return (
-        <div className="h-screen bg-[#050505] flex flex-col font-sans text-white selection:bg-[#FF4D29] selection:text-white overflow-hidden">
+        <div className="h-screen bg-[var(--background)] flex flex-col font-sans text-[var(--foreground)] overflow-hidden">
             <Navbar />
 
-            <main className="flex-1 container max-w-[1600px] mx-auto pt-24 pb-6 px-4 md:px-6 h-full min-h-0">
+            <main className="flex-1 w-full max-w-[1440px] mx-auto px-6 sm:px-8 pt-6 pb-8 h-full min-h-0">
                 <div className="grid grid-cols-1 lg:grid-cols-[3.5fr_5.5fr] gap-6 h-full">
 
                     {/* --- LEFT COLUMN: STATS & DECKS --- */}
@@ -164,45 +160,44 @@ export default function BrainPage() {
                     <div className="h-full min-h-0 flex flex-col">
                         {cards.length === 0 ? (
                             // Empty State
-                            <div className="flex-1 flex flex-col items-center justify-center bg-[#111] border border-white/5 rounded-3xl p-8 text-center relative overflow-hidden">
-                                <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-5 pointer-events-none" />
-                                <div className="w-24 h-24 bg-[#FF4D29]/10 rounded-full flex items-center justify-center mb-6">
-                                    <Brain size={48} className="text-[#FF4D29]" />
+                            <div className="flex-1 flex flex-col items-center justify-center bg-white border border-black/[0.04] rounded-[2rem] p-8 text-center relative overflow-hidden shadow-xl shadow-black/[0.02]">
+                                <div className="w-24 h-24 bg-[#CCFF00]/20 rounded-full flex items-center justify-center mb-6">
+                                    <Brain size={40} className="text-[#111]" />
                                 </div>
-                                <h2 className="text-3xl font-bold mb-2">
+                                <h2 className="text-3xl font-bold mb-2 tracking-tight">
                                     {selectedDeckId ? 'Deck Complete!' : 'All Caught Up!'}
                                 </h2>
-                                <p className="text-white/40 max-w-md mb-8">
+                                <p className="text-[#111]/70 max-w-md mb-8 leading-relaxed text-[15px]">
                                     {selectedDeckId
                                         ? "You've reviewed all cards in this deck for now."
                                         : "Your neural network is optimized. Check back later or generate a custom deck."}
                                 </p>
                                 <button
                                     onClick={() => setIsGeneratingCustom(true)}
-                                    className="px-8 py-4 bg-[#FF4D29] text-white rounded-full font-bold hover:bg-[#FF4D29]/90 transition-all hover:scale-105 shadow-lg shadow-[#FF4D29]/20 flex items-center gap-2"
+                                    className="px-8 py-4 bg-[#111] text-white rounded-full font-bold hover:bg-[#333] transition-all hover:scale-105 active:scale-95 flex items-center gap-2"
                                 >
-                                    <Plus size={20} />
+                                    <Plus size={18} />
                                     Generate Custom Deck
                                 </button>
                             </div>
                         ) : sessionComplete ? (
                             // Complete State
-                            <div className="flex-1 flex flex-col items-center justify-center bg-[#111] border border-white/5 rounded-3xl p-8 text-center relative overflow-hidden">
-                                <div className="w-24 h-24 bg-emerald-500/10 rounded-full flex items-center justify-center mb-6">
-                                    <Check size={48} className="text-emerald-500" />
+                            <div className="flex-1 flex flex-col items-center justify-center bg-white border border-black/[0.04] rounded-[2rem] p-8 text-center relative overflow-hidden shadow-xl shadow-black/[0.02]">
+                                <div className="w-24 h-24 bg-[#CCFF00] rounded-full flex items-center justify-center mb-6">
+                                    <Check size={40} className="text-[#111]" />
                                 </div>
-                                <h2 className="text-3xl font-bold mb-2">Session Complete</h2>
-                                <p className="text-white/40 max-w-md mb-8">You've successfully reviewed {cards.length} cards. Neural pathways strengthened.</p>
+                                <h2 className="text-3xl font-bold mb-2 tracking-tight">Session Complete</h2>
+                                <p className="text-[#111]/70 max-w-md mb-8 leading-relaxed text-[15px]">You've successfully reviewed {cards.length} cards. Neural pathways strengthened.</p>
                                 <div className="flex gap-4">
                                     <button
                                         onClick={() => loadCards(selectedDeckId)}
-                                        className="px-6 py-3 bg-white/5 hover:bg-white/10 rounded-full font-medium transition-colors"
+                                        className="px-8 py-4 bg-black/[0.04] hover:bg-black/[0.08] text-[#111] rounded-full font-bold transition-all hover:scale-105 active:scale-95"
                                     >
                                         Review More
                                     </button>
                                     <Link
                                         href="/dashboard"
-                                        className="px-6 py-3 bg-[#FF4D29] text-white rounded-full font-medium hover:bg-[#FF4D29]/90 transition-colors shadow-lg shadow-[#FF4D29]/20"
+                                        className="px-8 py-4 bg-[#111] text-white rounded-full font-bold hover:bg-[#333] transition-all hover:scale-105 active:scale-95"
                                     >
                                         Return to Base
                                     </Link>
@@ -223,29 +218,30 @@ export default function BrainPage() {
             {/* Custom Generator Modal */}
             <AnimatePresence>
                 {isGeneratingCustom && (
-                    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-6">
+                    <div className="fixed inset-0 bg-black/30 backdrop-blur-sm z-50 flex items-center justify-center p-6">
                         <motion.div
-                            initial={{ scale: 0.9, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.9, opacity: 0 }}
-                            className="bg-[#111] border border-white/10 w-full max-w-lg rounded-3xl p-8 relative overflow-hidden"
+                            initial={{ scale: 0.95, opacity: 0, y: 10 }}
+                            animate={{ scale: 1, opacity: 1, y: 0 }}
+                            exit={{ scale: 0.95, opacity: 0, y: 10 }}
+                            transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
+                            className="bg-white border border-black/[0.04] w-full max-w-lg rounded-[2rem] p-8 relative overflow-hidden shadow-2xl shadow-black/[0.05]"
                         >
-                            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#FF4D29] to-transparent" />
+                            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#CCFF00] to-transparent" />
                             <button
                                 onClick={() => setIsGeneratingCustom(false)}
-                                className="absolute top-4 right-4 p-2 hover:bg-white/5 rounded-full transition-colors"
+                                className="absolute top-6 right-6 w-8 h-8 rounded-full flex items-center justify-center text-[#111]/50 hover:bg-black/[0.04] hover:text-[#111] transition-colors"
                             >
-                                <X size={20} className="text-white/40" />
+                                <X size={18} />
                             </button>
 
                             <div className="flex items-center gap-3 mb-6">
-                                <div className="w-10 h-10 bg-[#FF4D29]/10 rounded-xl flex items-center justify-center text-[#FF4D29]">
-                                    <Sparkles size={20} />
+                                <div className="w-10 h-10 bg-[#CCFF00] rounded-full flex items-center justify-center text-[#111]">
+                                    <Sparkles size={18} />
                                 </div>
-                                <h2 className="text-xl font-bold">Generate Custom Deck</h2>
+                                <h2 className="text-xl font-bold tracking-tight">Generate Custom Deck</h2>
                             </div>
 
-                            <p className="text-white/60 mb-6 text-sm">
+                            <p className="text-[#111]/70 mb-6 text-[14px] leading-relaxed">
                                 Enter a topic, code snippet, or concept. Our AI will generate 5 high-quality flashcards for you instantly.
                             </p>
 
@@ -253,15 +249,15 @@ export default function BrainPage() {
                                 value={customTopic}
                                 onChange={(e) => setCustomTopic(e.target.value)}
                                 placeholder="e.g. Advanced React Hooks patterns..."
-                                className="w-full h-32 bg-[#0A0A0A] border border-white/10 rounded-xl p-4 text-white placeholder:text-white/20 focus:outline-none focus:border-[#FF4D29]/50 transition-colors resize-none mb-6"
+                                className="w-full h-32 bg-[var(--background)] border border-black/[0.06] rounded-xl p-4 text-[#111] placeholder:text-[#111]/40 focus:outline-none focus:border-[#111]/20 focus:ring-1 focus:ring-[#111]/10 transition-all resize-none mb-6 text-[14px]"
                             />
 
                             <button
                                 onClick={handleGenerateCustom}
                                 disabled={isGenerating || !customTopic.trim()}
-                                className="w-full py-4 bg-[#FF4D29] text-white rounded-xl font-bold hover:bg-[#FF4D29]/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                                className="w-full py-3.5 bg-[#111] text-white rounded-full font-bold hover:bg-[#333] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 active:scale-[0.98]"
                             >
-                                {isGenerating ? <Loader2 className="animate-spin" size={20} /> : <Sparkles size={20} />}
+                                {isGenerating ? <Loader2 className="animate-spin" size={18} /> : <Sparkles size={18} />}
                                 {isGenerating ? 'Generating Neural Links...' : 'Generate Deck'}
                             </button>
                         </motion.div>
@@ -271,4 +267,3 @@ export default function BrainPage() {
         </div>
     );
 }
-

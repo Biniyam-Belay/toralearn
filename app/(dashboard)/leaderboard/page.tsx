@@ -3,7 +3,6 @@ import { Leaderboard } from '@/components/gamification/leaderboard';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { createClient } from '@/lib/supabase/server';
-import { Trophy, Users, Zap } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,33 +12,28 @@ export default async function LeaderboardPage() {
     const { data: { user } } = await supabase.auth.getUser();
     const currentUserId = user?.id;
 
-    const totalXP = users.reduce((acc, user) => acc + user.xp, 0);
-    const totalLearners = users.length;
-
-    // Find user rank (1-based index)
-    const userRank = currentUserId
-        ? users.findIndex(u => u.clerkId === currentUserId) + 1
-        : null;
-
     return (
-        <div className="min-h-screen bg-[#050505] flex flex-col">
-            <Navbar />
+        <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] flex flex-col font-sans">
+            <Navbar user={user} />
 
-            <main className="flex-1 pt-32 pb-12 px-4">
-                {/* Hero Section */}
-                <div className="max-w-4xl mx-auto mb-12 text-center relative">
-                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[200px] bg-[#FF4D29]/20 blur-[100px] rounded-full pointer-events-none"></div>
-                    <h1 className="text-5xl md:text-7xl font-bold text-white mb-6 tracking-tight relative z-10">
-                        Wall of <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF4D29] to-[#FF8066]">Fame</span>
-                    </h1>
-                    <p className="text-gray-400 text-xl max-w-2xl mx-auto relative z-10">
-                        Compete with fellow learners, earn XP, and climb the ranks to become a master.
+            <main className="flex-1 w-full max-w-[1440px] mx-auto px-6 sm:px-8 pt-10 pb-24">
+                
+                {/* ─── Header ─── */}
+                <header className="mb-14 text-center max-w-2xl mx-auto">
+                    <p className="text-[10px] font-bold text-[#111]/50 uppercase tracking-[0.2em] mb-4">
+                        Leaderboard
                     </p>
-                </div>
+                    <h1 className="text-[clamp(2.5rem,5vw,4.5rem)] font-bold tracking-[-0.03em] text-[#111] leading-[1.06] mb-6">
+                        Wall of <span className="text-[#111]/30">Fame</span>
+                    </h1>
+                    <p className="text-[15px] text-[#111]/70 leading-relaxed pb-2">
+                        Compete with fellow learners, earn XP by shipping code, and climb the ranks to become a master engineer.
+                    </p>
+                </header>
 
                 <Leaderboard users={users} currentUserId={currentUserId} />
             </main>
-
+            
             <Footer />
         </div>
     );

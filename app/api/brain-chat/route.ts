@@ -1,5 +1,5 @@
 import { streamText } from 'ai';
-import { google } from '@ai-sdk/google';
+import { aiModel as google } from '@/lib/ai-provider';
 
 import { createClient } from '@/lib/supabase/server';
 

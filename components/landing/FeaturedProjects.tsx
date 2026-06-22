@@ -1,121 +1,111 @@
 import { getFeaturedProjects } from '@/app/actions/public-projects';
-import { Users, Clock, Sparkles, ArrowRight, Zap, Star } from 'lucide-react';
+import { Clock, Zap, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 import { Curriculum } from '@/lib/project-utils';
 
+const DIFFICULTY_CONFIG: Record<string, { label: string; color: string }> = {
+    Beginner:     { label: 'Beginner',     color: 'bg-emerald-50 text-emerald-600 border-emerald-100' },
+    Intermediate: { label: 'Intermediate', color: 'bg-blue-50 text-blue-600 border-blue-100' },
+    Advanced:     { label: 'Advanced',     color: 'bg-rose-50 text-rose-600 border-rose-100' },
+};
+
 export async function FeaturedProjects() {
     const projects = await getFeaturedProjects();
-
     if (projects.length === 0) return null;
 
     return (
-        <section className="py-32 relative overflow-hidden">
-            {/* Background Elements */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1000px] h-[1000px] bg-[#FF4D29]/5 rounded-full blur-[120px] pointer-events-none" />
+        <section className="py-28 bg-[var(--background)] border-t border-black/[0.04]">
+            <div className="max-w-7xl mx-auto px-6 md:px-8">
 
-            <div className="max-w-7xl mx-auto px-6 relative z-10">
-                <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+                {/* Header row */}
+                <div className="flex items-end justify-between mb-16">
                     <div>
-                        <div className="inline-flex items-center gap-2 px-4 py-2 bg-[#FF4D29]/10 border border-[#FF4D29]/20 rounded-full text-xs uppercase tracking-wider text-[#FF4D29] mb-6">
-                            <Sparkles size={14} />
-                            Featured Courses
-                        </div>
-                        <h2 className="text-4xl md:text-5xl font-bold text-white tracking-tight">
-                            Start Your <span className="text-[#FF4D29]">Journey</span>
+                        <p className="text-[11px] font-bold text-[#111]/40 uppercase tracking-widest mb-4">Featured courses</p>
+                        <h2 className="text-4xl sm:text-6xl font-bold tracking-tight text-[#111] leading-[1.05]">
+                            Start your path
                         </h2>
                     </div>
-                    <Link href="/explore" className="group flex items-center gap-2 text-white/60 hover:text-white transition-colors">
-                        View all courses
-                        <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+                    <Link
+                        href="/explore"
+                        className="hidden sm:inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white border border-black/[0.04] text-[13px] font-bold text-[#111]/70 hover:text-[#111] hover:border-black/[0.1] hover:shadow-sm transition-all group active:scale-95"
+                    >
+                        View all
+                        <ArrowUpRight size={16} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform text-[#111]/40 group-hover:text-[#111]" />
                     </Link>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                {/* Course grid */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {projects.map((project, index) => {
-                        // Compute stats
                         const curriculum = project.curriculum as unknown as Curriculum;
                         const lessonCount = curriculum?.modules?.reduce((acc, mod) => acc + mod.lessons.length, 0) || 0;
-                        const durationWeeks = Math.max(1, Math.ceil(lessonCount / 5)); // Assume 5 lessons/week
-
-                        // Deterministic gradient based on index
-                        const gradients = [
-                            "from-orange-500 to-red-600",
-                            "from-blue-500 to-purple-600",
-                            "from-emerald-500 to-teal-600"
-                        ];
-                        const gradient = gradients[index % gradients.length];
+                        const moduleCount = curriculum?.modules?.length || 0;
+                        const durationWeeks = Math.max(1, Math.ceil(lessonCount / 5));
+                        const diffConfig = DIFFICULTY_CONFIG[project.rigour ?? ''] ?? { label: project.rigour ?? '', color: 'bg-black/[0.02] text-[#111]/60 border-black/[0.04]' };
 
                         return (
                             <Link
                                 key={project.id}
                                 href={`/project/${project.id}`}
-                                className="group relative bg-[#0A0A0A] rounded-3xl border border-white/5 overflow-hidden hover:border-[#FF4D29]/50 transition-all duration-500 hover:shadow-2xl hover:shadow-[#FF4D29]/10 flex flex-col"
+                                className="group flex flex-col rounded-[1.5rem] border border-black/[0.04] bg-white overflow-hidden hover:border-[#111]/10 hover:shadow-2xl hover:shadow-black/5 hover:-translate-y-1 transition-all duration-300"
                             >
-                                {/* Thumbnail Area */}
-                                <div className={`h-56 bg-gradient-to-br ${gradient} p-6 relative overflow-hidden`}>
-                                    {/* Abstract Shapes */}
-                                    <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -mr-10 -mt-10" />
-                                    <div className="absolute bottom-0 left-0 w-24 h-24 bg-black/10 rounded-full blur-xl -ml-5 -mb-5" />
-
-                                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-500" />
-
-                                    <div className="relative z-10 h-full flex flex-col justify-between">
-                                        <div className="flex justify-between items-start">
-                                            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-black/30 backdrop-blur-md rounded-full text-[10px] font-bold uppercase tracking-wider text-white/90 border border-white/10">
-                                                <Star size={10} className="text-yellow-400 fill-yellow-400" />
-                                                Featured
-                                            </div>
-                                            <div className="w-8 h-8 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center text-white group-hover:bg-white group-hover:text-black transition-all duration-300">
-                                                <ArrowRight size={14} className="-rotate-45 group-hover:rotate-0 transition-transform duration-300" />
-                                            </div>
+                                {/* Card header */}
+                                <div className={`bg-[#111] relative h-48 p-8 flex flex-col justify-between overflow-hidden`}>
+                                    {/* Subtle dot texture */}
+                                    <div
+                                        className="absolute inset-0 opacity-[0.04]"
+                                        style={{
+                                            backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)',
+                                            backgroundSize: '20px 20px',
+                                        }}
+                                    />
+                                    <div className="relative z-10 flex justify-between items-start">
+                                        <span className="text-[10px] font-bold text-white/50 uppercase tracking-widest px-3 py-1 rounded-full border border-white/10 bg-white/5 backdrop-blur-sm">
+                                            {moduleCount} modules
+                                        </span>
+                                        <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-[#CCFF00] transition-colors border border-white/5">
+                                            <ArrowUpRight size={18} className="text-white group-hover:text-[#111] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                                         </div>
-
-                                        <h3 className="text-2xl font-bold text-white leading-tight line-clamp-2 drop-shadow-md group-hover:translate-y-[-2px] transition-transform duration-300">
-                                            {project.name}
-                                        </h3>
                                     </div>
+                                    <h3 className="relative z-10 text-2xl font-bold text-white leading-tight tracking-tight group-hover:text-[#CCFF00] transition-colors">
+                                        {project.name}
+                                    </h3>
                                 </div>
 
-                                {/* Content */}
-                                <div className="p-6 flex-1 flex flex-col bg-[#0A0A0A] group-hover:bg-[#0F0F0F] transition-colors duration-500">
-                                    <p className="text-white/60 text-sm line-clamp-2 mb-6 flex-1 leading-relaxed">
+                                {/* Card body */}
+                                <div className="flex-1 flex flex-col p-8">
+                                    <p className="text-[15px] font-medium text-[#111]/60 leading-relaxed line-clamp-2 mb-6 flex-1">
                                         {project.northStar}
                                     </p>
 
-                                    <div className="flex items-center justify-between pt-6 border-t border-white/5">
+                                    <div className="flex items-center justify-between pt-6 border-t border-black/[0.04]">
                                         <div className="flex items-center gap-4">
-                                            <div className="flex items-center gap-1.5 text-xs text-white/40 font-medium">
-                                                <Users size={14} className="text-[#FF4D29]" />
-                                                <span>{project.enrollments}</span>
-                                            </div>
-                                            <div className="flex items-center gap-1.5 text-xs text-white/40 font-medium">
-                                                <Clock size={14} className="text-[#FF4D29]" />
-                                                <span>{durationWeeks}w</span>
-                                            </div>
-                                            <div className="flex items-center gap-1.5 text-xs text-white/40 font-medium">
-                                                <Zap size={14} className="text-[#FF4D29]" />
-                                                <span>{lessonCount}</span>
-                                            </div>
+                                            <span className="flex items-center gap-1.5 text-[12px] font-bold text-[#111]/40 uppercase tracking-widest">
+                                                <Clock size={14} /> {durationWeeks}w
+                                            </span>
+                                            <span className="flex items-center gap-1.5 text-[12px] font-bold text-[#111]/40 uppercase tracking-widest">
+                                                <Zap size={14} className="text-[#CCFF00]" /> {lessonCount} lessons
+                                            </span>
                                         </div>
-                                        <div className="flex gap-2">
+                                        <div className="flex items-center gap-2">
                                             {project.rigour && (
-                                                <span className={`text-xs font-bold px-2 py-1 rounded-md border transition-colors ${project.rigour === 'Beginner' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' :
-                                                        project.rigour === 'Intermediate' ? 'bg-blue-500/10 text-blue-500 border-blue-500/20' :
-                                                            project.rigour === 'Advanced' ? 'bg-purple-500/10 text-purple-500 border-purple-500/20' :
-                                                                'bg-white/5 text-white border-white/5'
-                                                    }`}>
-                                                    {project.rigour}
+                                                <span className={`text-[10px] font-bold px-2.5 py-1 rounded-sm border uppercase tracking-widest ${diffConfig.color}`}>
+                                                    {diffConfig.label}
                                                 </span>
                                             )}
-                                            <span className="text-xs font-bold text-white bg-white/5 px-2 py-1 rounded-md border border-white/5 group-hover:border-[#FF4D29]/30 group-hover:text-[#FF4D29] transition-colors">
-                                                Free
-                                            </span>
                                         </div>
                                     </div>
                                 </div>
                             </Link>
                         );
                     })}
+                </div>
+
+                {/* Mobile view all */}
+                <div className="mt-10 sm:hidden text-center">
+                    <Link href="/explore" className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#111] text-white text-[14px] font-bold tracking-wide hover:bg-[#333] transition-all shadow-xl shadow-black/10 active:scale-95 group">
+                        View all courses <ArrowUpRight size={16} className="text-[#CCFF00] group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+                    </Link>
                 </div>
             </div>
         </section>

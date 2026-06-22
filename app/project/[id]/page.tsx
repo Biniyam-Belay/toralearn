@@ -46,9 +46,9 @@ export default async function ProjectPage({ params, searchParams }: ProjectPageP
   if (!curriculum || !curriculum.modules || !Array.isArray(curriculum.modules)) {
     console.error(`Project ${projectId} has invalid curriculum:`, curriculum);
     return (
-      <div className="flex-1 flex flex-col items-center justify-center text-white p-8 text-center h-full bg-[#050505]">
-        <h1 className="text-2xl font-bold mb-4">Curriculum Error</h1>
-        <p className="text-gray-400">The curriculum for this project seems to be missing or invalid.</p>
+      <div className="flex-1 flex flex-col items-center justify-center text-[#111] p-8 text-center h-full bg-[var(--background)]">
+        <h1 className="text-2xl font-bold mb-4 tracking-tight">Curriculum Error</h1>
+        <p className="text-[#111]/60 font-medium">The curriculum for this project seems to be missing or invalid.</p>
       </div>
     );
   }
@@ -79,11 +79,11 @@ export default async function ProjectPage({ params, searchParams }: ProjectPageP
 
   if ((!moduleIndexStr && !lessonIndexStr) || currentView === 'map') {
     return (
-      <div className="flex-1 h-full bg-[#050505] overflow-hidden flex flex-col relative">
-        <div className="absolute top-0 left-0 right-0 z-10 p-6 flex justify-between items-start bg-gradient-to-b from-black/80 to-transparent pointer-events-none">
+      <div className="flex-1 h-full bg-[var(--background)] overflow-hidden flex flex-col relative">
+        <div className="absolute top-0 left-0 right-0 z-10 p-6 flex justify-between items-start bg-gradient-to-b from-[var(--background)] to-transparent pointer-events-none pb-20">
           <div className="pointer-events-auto">
-            <h1 className="text-2xl font-bold text-white">{project.name}</h1>
-            <p className="text-gray-400">{project.northStar}</p>
+            <h1 className="text-[2rem] font-bold text-[#111] tracking-tight">{project.name}</h1>
+            <p className="text-[#111]/60 font-medium text-[15px]">{project.northStar}</p>
           </div>
           <div className="pointer-events-auto flex items-center gap-2">
             <SyncButton projectId={project.id} clonedFromId={project.clonedFromId} />
@@ -179,7 +179,7 @@ func main() {
   const initialFiles = (lesson.files && Object.keys(lesson.files).length > 0) ? lesson.files : defaultFiles;
 
   return (
-    <div className="flex-1 flex flex-col min-h-full text-white bg-[#050505]">
+    <div className="flex-1 flex flex-col min-h-full text-[var(--foreground)] bg-[var(--background)]">
 
       {/* Main Content Container */}
       <div className="flex-1 flex flex-col relative">
@@ -190,14 +190,14 @@ func main() {
             <article className="max-w-5xl mx-auto px-8 py-16 sm:py-24 animate-in fade-in slide-in-from-bottom-4 duration-700">
               {/* Header */}
               <header className="mb-16 relative">
-                <div className="absolute -left-12 top-0 bottom-0 w-1 bg-gradient-to-b from-[#FF4D29] to-transparent opacity-20 hidden xl:block" />
-                <div className="flex items-center gap-3 mb-8 text-xs font-bold tracking-widest text-white/40 uppercase">
-                  <span className="text-[#FF4D29]">Module {moduleIndex + 1}</span>
+                <div className="absolute -left-12 top-0 bottom-0 w-1 bg-gradient-to-b from-[#CCFF00] to-transparent hidden xl:block" />
+                <div className="flex items-center gap-3 mb-8 text-[11px] font-bold tracking-widest text-[#111]/50 uppercase">
+                  <span className="text-[#111] bg-[#CCFF00] px-2 py-0.5 rounded-sm">Module {moduleIndex + 1}</span>
                   <span>/</span>
                   <span>Lesson {lessonIndex + 1}</span>
                 </div>
                 <div className="flex items-center justify-between mb-8">
-                  <h1 className="text-4xl sm:text-5xl font-bold text-white tracking-tight leading-[1.1]">
+                  <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-[#111] tracking-tight leading-[1.05]">
                     {lesson.title}
                   </h1>
                   {project.userId === currentUserId && (
@@ -210,35 +210,35 @@ func main() {
                     />
                   )}
                 </div>
-                <div className="h-px w-full bg-gradient-to-r from-[#FF4D29]/50 to-transparent" />
+                <div className="h-px w-full bg-black/[0.04]" />
               </header>
 
               {/* Video Player */}
               {lesson.videoUrl && (
-                <div className="mb-12 rounded-2xl overflow-hidden border border-white/10 shadow-2xl relative group">
-                  <div className="absolute inset-0 bg-[#FF4D29]/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10" />
+                <div className="mb-12 rounded-2xl overflow-hidden border border-black/[0.04] shadow-2xl relative group">
+                  <div className="absolute inset-0 bg-[#CCFF00]/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10" />
                   <VideoPlayer url={lesson.videoUrl} key={lesson.videoUrl} />
                 </div>
               )}
 
               {/* Content */}
-              <div className="prose prose-lg prose-invert max-w-none 
-                  prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-white 
-                  prose-p:text-gray-300 prose-p:leading-relaxed prose-p:font-normal
-                  prose-strong:text-white prose-strong:font-bold
-                  prose-code:text-[#FF4D29] prose-code:bg-[#FF4D29]/10 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded-md prose-code:font-mono prose-code:text-sm prose-code:before:content-none prose-code:after:content-none
-                  prose-pre:bg-[#0A0A0A] prose-pre:shadow-2xl prose-pre:border prose-pre:border-white/10 prose-pre:rounded-2xl
-                  prose-img:rounded-2xl prose-img:shadow-xl prose-img:border prose-img:border-white/10
-                  prose-a:text-[#FF4D29] prose-a:no-underline hover:prose-a:text-[#FF4D29]/80 hover:prose-a:underline transition-colors
-                  prose-li:marker:text-[#FF4D29]
-                  prose-blockquote:border-l-2 prose-blockquote:border-[#FF4D29] prose-blockquote:bg-[#FF4D29]/5 prose-blockquote:py-4 prose-blockquote:px-6 prose-blockquote:rounded-r-xl prose-blockquote:not-italic prose-blockquote:text-white/80
+              <div className="prose prose-lg max-w-none 
+                  prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-[#111] 
+                  prose-p:text-[#111]/80 prose-p:leading-relaxed prose-p:font-medium
+                  prose-strong:text-[#111] prose-strong:font-bold
+                  prose-code:text-[#111] prose-code:bg-black/[0.04] prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded-md prose-code:font-mono prose-code:text-[0.9em] prose-code:before:content-none prose-code:after:content-none
+                  prose-pre:bg-[#111] prose-pre:shadow-2xl prose-pre:border prose-pre:border-black/[0.04] prose-pre:rounded-[1.5rem]
+                  prose-img:rounded-[1.5rem] prose-img:shadow-xl prose-img:border prose-img:border-black/[0.04]
+                  prose-a:text-[#111] prose-a:underline hover:prose-a:text-[#111]/70 transition-colors
+                  prose-li:marker:text-[#111]/40
+                  prose-blockquote:border-l-4 prose-blockquote:border-[#CCFF00] prose-blockquote:bg-black/[0.02] prose-blockquote:py-4 prose-blockquote:px-6 prose-blockquote:rounded-r-2xl prose-blockquote:not-italic prose-blockquote:text-[#111]/70
                 ">
                 <Markdown content={lesson.content || lesson.description} variant="lesson" title={lesson.title} />
               </div>
 
               {/* Footer Actions */}
-              <div className="mt-24 pt-12 border-t border-white/10 flex flex-col items-center gap-6">
-                <div className="text-white/20 text-xs font-bold tracking-widest uppercase">End of Lesson</div>
+              <div className="mt-24 pt-12 border-t border-black/[0.04] flex flex-col items-center gap-6">
+                <div className="text-[#111]/30 text-[10px] font-bold tracking-[0.2em] uppercase">End of Lesson</div>
                 <CompleteButton
                   projectId={projectId}
                   moduleIndex={moduleIndex}
@@ -254,7 +254,7 @@ func main() {
 
         {/* --- CODE VIEW --- */}
         {(currentView === 'code' || (lesson.type === 'coding' || lesson.type === 'capstone')) && (
-          <div className="absolute inset-0 flex flex-col bg-[#050505] animate-in fade-in duration-500">
+          <div className="absolute inset-0 flex flex-col bg-[var(--background)] animate-in fade-in duration-500">
             <LessonCodingEditor
               projectId={projectId}
               moduleIndex={moduleIndex}
@@ -266,7 +266,7 @@ func main() {
 
         {/* --- QUIZ VIEW --- */}
         {currentView === 'quiz' && (
-          <div className="flex-1 overflow-y-auto bg-[#050505]">
+          <div className="flex-1 overflow-y-auto bg-[var(--background)]">
             <div className="w-full max-w-4xl mx-auto px-6 py-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
               {lesson.questions && Array.isArray(lesson.questions) ? (
                 <QuizLessonView

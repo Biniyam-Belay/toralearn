@@ -35,7 +35,6 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ lessonTitle, lessonType, 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const isSubmittingRef = useRef(false);
 
-  // Update system message when lesson context changes
   useEffect(() => {
     setMessages(prev => {
       const newSystem = { ...systemMessage };
@@ -76,13 +75,16 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ lessonTitle, lessonType, 
   }, [projectId]);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, isHistoryLoading]);
+    // Only scroll when the number of messages changes (new message added)
+    // This prevents the UI from forcefully auto-scrolling during streaming.
+    if (!isHistoryLoading) {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [messages.length, isHistoryLoading]);
 
   const submitHandler = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmittingRef.current || !input.trim()) return;
-    // ... rest of function remains the same ...
 
     const userText = input.trim();
     setInput('');
@@ -133,7 +135,8 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ lessonTitle, lessonType, 
             for await (const content of readStreamableValue(response.text)) {
               setMessages((cur) => cur.map(m =>
                 m.id === assistantId
-                  ? { ...m, textContent: content }
+                  // FIX: fallback to empty string to handle potentially undefined stream chunks
+                  ? { ...m, textContent: content || '' }
                   : m
               ));
             }
@@ -149,7 +152,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ lessonTitle, lessonType, 
       setMessages((cur) => [...cur, {
         id: String(Date.now()),
         role: 'assistant',
-        content: <div className="text-destructive bg-destructive/10 p-2 rounded">Error: {err.message || 'Something went wrong.'}</div>
+        content: <div className="text-rose-600 bg-rose-50 p-2 rounded">Error: {err.message || 'Something went wrong.'}</div>
       }]);
     } finally {
       setIsLoading(false);
@@ -158,57 +161,51 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ lessonTitle, lessonType, 
   };
 
   return (
-    <div className="flex flex-col h-full relative bg-[#0A0A0A] overflow-hidden">
-      {/* Noise Texture Overlay */}
-      <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-5 pointer-events-none mix-blend-overlay" />
+    <div className="flex flex-col h-full relative bg-transparent overflow-hidden">
+      <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.03] pointer-events-none mix-blend-overlay" />
 
-      {/* Messages Area */}
       <div className="flex-1 overflow-y-auto overflow-x-hidden p-6 space-y-8 no-scrollbar pb-40 relative z-10">
         {isHistoryLoading ? (
           <div className="flex h-full items-center justify-center">
-            <Loader2 className="w-8 h-8 animate-spin text-[#FF4D29]" />
+            <Loader2 className="w-8 h-8 animate-spin text-[#111]/40" />
           </div>
         ) : (
           messages.filter((m) => m.role !== 'system').map((m) => (
-            <div key={m.id} className={`flex gap-4 ${m.role === 'user' ? 'flex-row-reverse' : 'flex-row'} animate-in fade-in slide-in-from-bottom-2 duration-500`}>
-              {/* Avatar */}
+            <div key={m.id} className={`flex gap-3 sm:gap-4 ${m.role === 'user' ? 'flex-row-reverse' : 'flex-row'} animate-in fade-in slide-in-from-bottom-2 duration-500`}>
               <div className={`
-              w-8 h-8 rounded-xl flex items-center justify-center shrink-0
+              w-8 h-8 rounded-full flex items-center justify-center shrink-0 border
               ${m.role === 'assistant'
-                  ? 'bg-[#FF4D29]/10 text-[#FF4D29] border border-[#FF4D29]/20 shadow-[0_0_15px_rgba(255,77,41,0.1)]'
-                  : 'bg-white/5 text-white/40 border border-white/5'
+                  ? 'bg-[#111] text-[#CCFF00] border-[#111] shadow-lg shadow-black/5'
+                  : 'bg-white text-[#111]/40 border-black/[0.1] shadow-sm'
                 }
             `}>
                 {m.role === 'assistant' ? <Sparkles size={14} /> : <User size={14} />}
               </div>
 
-              {/* Message Bubble */}
               <div className={`flex flex-col max-w-[85%] min-w-0 ${m.role === 'user' ? 'items-end' : 'items-start'}`}>
                 <div className={`
-                text-sm leading-relaxed break-words backdrop-blur-md shadow-lg overflow-hidden
+                text-[13px] leading-relaxed break-words shadow-sm min-w-0 max-w-full
                 ${m.role === 'user'
-                    ? 'bg-[#FF4D29]/10 text-white px-5 py-3 rounded-2xl rounded-tr-sm font-medium border border-[#FF4D29]/20 shadow-[0_0_15px_rgba(255,77,41,0.05)]'
-                    : 'bg-[#111]/50 text-gray-300 px-5 py-3 rounded-2xl rounded-tl-sm border border-white/5'
+                    ? 'bg-[#111] text-white px-5 py-3.5 rounded-[1.5rem] rounded-tr-sm font-medium shadow-md shadow-black/10'
+                    : 'bg-white text-[#111] px-5 py-3.5 rounded-[1.5rem] rounded-tl-sm border border-black/[0.04]'
                   }
               `}>
-                  {/* Render Text Content (Streaming or History) */}
                   {m.textContent ? (
-                    <div className={`${m.content ? "mb-3" : ""} overflow-hidden`}>
+                    <div className={`${m.content ? "mb-3" : ""} min-w-0 max-w-full`}>
                       <Markdown content={m.textContent} variant="chat" />
                     </div>
                   ) : (
                     m.role === 'assistant' && (
-                      <div className="flex items-center gap-1 h-6 px-2">
-                        <div className="w-1.5 h-1.5 bg-white/40 rounded-full animate-bounce [animation-delay:-0.3s]" />
-                        <div className="w-1.5 h-1.5 bg-white/40 rounded-full animate-bounce [animation-delay:-0.15s]" />
-                        <div className="w-1.5 h-1.5 bg-white/40 rounded-full animate-bounce" />
+                      <div className="flex items-center gap-1.5 h-6 px-2">
+                        <div className="w-1.5 h-1.5 bg-[#CCFF00] rounded-full animate-bounce [animation-delay:-0.3s]" />
+                        <div className="w-1.5 h-1.5 bg-[#CCFF00] rounded-full animate-bounce [animation-delay:-0.15s]" />
+                        <div className="w-1.5 h-1.5 bg-[#CCFF00] rounded-full animate-bounce" />
                       </div>
                     )
                   )}
 
-                  {/* Render UI Content (Tools/Components) */}
                   {m.content && (
-                    <div className="mt-2 overflow-hidden">
+                    <div className="mt-2">
                       {m.content}
                     </div>
                   )}
@@ -219,13 +216,13 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ lessonTitle, lessonType, 
 
         {isLoading && (
           <div className="flex gap-4 animate-pulse">
-            <div className="w-8 h-8 rounded-xl bg-[#FF4D29]/10 flex items-center justify-center shrink-0 text-[#FF4D29] border border-[#FF4D29]/20 shadow-[0_0_15px_rgba(255,77,41,0.1)]">
+            <div className="w-8 h-8 rounded-full bg-[#111] flex items-center justify-center shrink-0 text-[#CCFF00] border border-[#111] shadow-lg shadow-black/5">
               <Sparkles size={14} />
             </div>
-            <div className="flex items-center gap-1 h-8 px-2">
-              <div className="w-1.5 h-1.5 bg-[#FF4D29] rounded-full animate-bounce [animation-delay:-0.3s]" />
-              <div className="w-1.5 h-1.5 bg-[#FF4D29] rounded-full animate-bounce [animation-delay:-0.15s]" />
-              <div className="w-1.5 h-1.5 bg-[#FF4D29] rounded-full animate-bounce" />
+            <div className="flex items-center gap-1.5 h-8 px-2">
+              <div className="w-1.5 h-1.5 bg-[#111]/20 rounded-full animate-bounce [animation-delay:-0.3s]" />
+              <div className="w-1.5 h-1.5 bg-[#111]/20 rounded-full animate-bounce [animation-delay:-0.15s]" />
+              <div className="w-1.5 h-1.5 bg-[#111]/20 rounded-full animate-bounce" />
             </div>
           </div>
         )}
@@ -233,30 +230,24 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ lessonTitle, lessonType, 
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Input Area */}
-      <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A] to-transparent z-20">
-        <form onSubmit={submitHandler} className="relative shadow-2xl rounded-2xl bg-[#111]/80 backdrop-blur-xl border border-white/10 focus-within:border-[#FF4D29]/50 focus-within:ring-1 focus-within:ring-[#FF4D29]/50 transition-all duration-300 group">
+      <div className="absolute bottom-0 left-0 right-0 p-6 bg-white border-t border-black/[0.04] z-20">
+        <form onSubmit={submitHandler} className="relative shadow-2xl shadow-black/[0.05] rounded-full bg-white/90 backdrop-blur-xl border border-black/[0.04] focus-within:border-black/[0.1] focus-within:shadow-xl transition-all duration-300 group">
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ask your AI tutor..."
-            className="w-full bg-transparent border-none py-4 pl-5 pr-14 text-sm text-white placeholder:text-white/20 focus:ring-0 focus:outline-none font-medium"
+            className="w-full bg-transparent border-none py-4 pl-6 pr-14 text-[14px] text-[#111] placeholder:text-[#111]/40 focus:ring-0 focus:outline-none font-medium"
             disabled={isLoading || isHistoryLoading}
           />
           <button
             type="submit"
             disabled={isLoading || isHistoryLoading || !input.trim()}
-            className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-[#FF4D29] hover:bg-[#FF3D19] text-white rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 shadow-lg shadow-[#FF4D29]/20 group-focus-within:shadow-[#FF4D29]/40"
+            className="absolute right-2 top-1/2 -translate-y-1/2 p-2.5 bg-[#111] hover:bg-[#333] text-white rounded-full transition-all disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 shadow-sm"
           >
             <ArrowUp size={16} />
           </button>
         </form>
-        <div className="text-center mt-3 flex items-center justify-center gap-2 opacity-30">
-          <Sparkles size={10} className="text-[#FF4D29]" />
-          <p className="text-[10px] text-white font-medium tracking-[0.2em] uppercase">Neural Link Active</p>
-          <Sparkles size={10} className="text-[#FF4D29]" />
-        </div>
       </div>
     </div>
   );

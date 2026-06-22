@@ -33,8 +33,8 @@ export function EditProjectModal({ projectId, initialName, initialNorthStar }: E
     if (!isOpen) {
         return (
             <button
-                onClick={() => setIsOpen(true)}
-                className="p-2.5 rounded-xl text-gray-400 hover:text-white hover:bg-white/5 border border-transparent hover:border-white/10 transition-all duration-300"
+                onClick={(e) => { e.preventDefault(); e.stopPropagation(); setIsOpen(true); }}
+                className="p-2 rounded-full text-[#111]/70 hover:text-[#111] hover:bg-black/[0.04] transition-all duration-300"
                 title="Edit Project"
             >
                 <Edit2 className="w-4 h-4" />
@@ -43,50 +43,56 @@ export function EditProjectModal({ projectId, initialName, initialNorthStar }: E
     }
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-300">
-            <div className="bg-[#0A0A0A] rounded-2xl border border-white/10 shadow-2xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-300 relative">
-                {/* Noise Texture */}
-                <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-5 pointer-events-none mix-blend-overlay" />
-
-                <div className="flex items-center justify-between p-6 border-b border-white/5 relative z-10">
-                    <h3 className="font-bold text-white text-lg tracking-tight">Edit Project</h3>
-                    <button onClick={() => setIsOpen(false)} className="text-gray-400 hover:text-white transition-colors">
-                        <X className="w-5 h-5" />
+        <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm p-4"
+            onClick={(e) => { if (e.target === e.currentTarget) setIsOpen(false); }}
+        >
+            <div
+                className="bg-white rounded-[1.5rem] shadow-2xl shadow-black/10 w-full max-w-md overflow-hidden border border-black/[0.04]"
+                style={{ animation: 'fadeInUp 0.3s cubic-bezier(0.23, 1, 0.32, 1)' }}
+            >
+                <div className="flex items-center justify-between p-6 border-b border-black/[0.04]">
+                    <h3 className="font-bold text-[#111] text-lg tracking-tight">Edit Project</h3>
+                    <button
+                        onClick={() => setIsOpen(false)}
+                        className="w-8 h-8 rounded-full flex items-center justify-center text-[#111]/70 hover:bg-black/[0.04] hover:text-[#111] transition-colors"
+                    >
+                        <X className="w-4 h-4" />
                     </button>
                 </div>
 
-                <form onSubmit={handleSubmit} className="p-6 space-y-6 relative z-10">
+                <form onSubmit={handleSubmit} className="p-6 space-y-5">
                     <div className="space-y-2">
-                        <label className="text-xs font-bold text-gray-400 uppercase tracking-wider">Project Name</label>
+                        <label className="text-[10px] font-bold text-[#111]/70 uppercase tracking-wider">Project Name</label>
                         <input
                             type="text"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
-                            className="w-full px-4 py-3 rounded-xl border border-white/10 bg-white/5 text-white text-sm focus:outline-none focus:border-[#FF4D29]/50 focus:ring-1 focus:ring-[#FF4D29]/50 transition-all placeholder:text-gray-600"
+                            className="w-full px-4 py-3 rounded-xl border border-black/[0.06] bg-[var(--background)] text-[#111] text-sm focus:outline-none focus:border-[#111]/20 focus:ring-1 focus:ring-[#111]/10 transition-all placeholder:text-[#111]/20"
                             required
                         />
                     </div>
                     <div className="space-y-2">
-                        <label className="text-xs font-bold text-gray-400 uppercase tracking-wider">North Star (Goal)</label>
+                        <label className="text-[10px] font-bold text-[#111]/70 uppercase tracking-wider">North Star (Goal)</label>
                         <textarea
                             value={northStar}
                             onChange={(e) => setNorthStar(e.target.value)}
-                            className="w-full px-4 py-3 rounded-xl border border-white/10 bg-white/5 text-white text-sm focus:outline-none focus:border-[#FF4D29]/50 focus:ring-1 focus:ring-[#FF4D29]/50 transition-all placeholder:text-gray-600 min-h-[120px] resize-none"
+                            className="w-full px-4 py-3 rounded-xl border border-black/[0.06] bg-[var(--background)] text-[#111] text-sm focus:outline-none focus:border-[#111]/20 focus:ring-1 focus:ring-[#111]/10 transition-all placeholder:text-[#111]/20 min-h-[120px] resize-none"
                             required
                         />
                     </div>
-                    <div className="flex justify-end gap-3 pt-4">
+                    <div className="flex justify-end gap-3 pt-2">
                         <button
                             type="button"
                             onClick={() => setIsOpen(false)}
-                            className="px-4 py-2.5 text-sm font-medium text-gray-400 hover:text-white transition-colors"
+                            className="px-4 py-2.5 text-sm font-semibold text-[#111]/70 hover:text-[#111] transition-colors rounded-full"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={isLoading}
-                            className="px-6 py-2.5 text-sm font-bold bg-[#FF4D29] text-white rounded-xl hover:bg-[#FF3D19] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-lg shadow-[#FF4D29]/20 hover:shadow-[#FF4D29]/40 transition-all active:scale-95"
+                            className="px-6 py-2.5 text-sm font-bold bg-[#111] text-white rounded-full hover:bg-[#333] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 transition-all active:scale-95"
                         >
                             {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
                             Save Changes

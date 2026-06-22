@@ -546,8 +546,8 @@ func main() {
       files={mergedFiles}
       theme={currentTheme}
     >
-      <div className={isFullScreen ? "fixed inset-0 z-[100] bg-background flex flex-col" : "h-full flex flex-col relative"}>
-        <SandpackLayout className="!flex !flex-col !w-full !h-full !rounded-none !border-0 bg-background">
+      <div className={isFullScreen ? "fixed inset-0 z-[100] bg-white flex flex-col" : "h-[calc(100vh-12rem)] min-h-[600px] flex flex-col relative rounded-[2rem] overflow-hidden border border-black/[0.04] shadow-2xl shadow-black/10"}>
+        <SandpackLayout className="!flex !flex-col !w-full !h-full !rounded-none !border-0 bg-white">
           {/* Toolbar */}
           <div className="h-10 border-b border-border bg-background flex items-center justify-between px-4 shrink-0">
             <div className="flex items-center gap-4">

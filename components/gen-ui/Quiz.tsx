@@ -1,10 +1,9 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { Check, X, HelpCircle, ArrowRight, BookOpen, AlertCircle } from 'lucide-react';
+import { Check, X, HelpCircle, ArrowRight, BookOpen } from 'lucide-react';
 import clsx from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
-
 import { Markdown } from '@/components/Markdown';
 
 interface QuizProps {
@@ -44,7 +43,6 @@ const Quiz: React.FC<QuizProps> = ({ question, options, answer, explanation, onA
             }
 
             const key = e.key.toLowerCase();
-            // Map numbers 1-9 and letters a-z to indices
             const idx = /^[1-9]$/.test(key)
                 ? parseInt(key) - 1
                 : key.charCodeAt(0) - 97;
@@ -63,7 +61,7 @@ const Quiz: React.FC<QuizProps> = ({ question, options, answer, explanation, onA
     }, [selectedOption, isSubmitted, options, onNext]);
 
     return (
-        <div className="w-full min-h-full py-8">
+        <div className="w-full min-h-full py-8 font-sans text-[var(--foreground)]">
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-20 items-start">
 
                 {/* Left Column: Question & Inputs */}
@@ -74,14 +72,14 @@ const Quiz: React.FC<QuizProps> = ({ question, options, answer, explanation, onA
                         className="space-y-8"
                     >
                         {/* Question Header */}
-                        <div className="flex items-center gap-3 text-gray-400 font-mono text-xs tracking-widest uppercase">
+                        <div className="flex items-center gap-3 font-bold text-[10px] tracking-widest uppercase text-[#111]/40">
                             <span>Question</span>
-                            <span className="w-12 h-px bg-gray-700" />
+                            <span className="w-12 h-px bg-black/[0.1]" />
                             <span>{String(index + 1).padStart(2, '0')}</span>
                         </div>
 
                         {/* Question Body */}
-                        <div className="prose prose-xl prose-invert max-w-none prose-headings:font-bold prose-headings:text-white prose-headings:tracking-tight prose-headings:leading-tight prose-p:text-gray-200 prose-p:font-medium prose-p:leading-relaxed prose-code:text-[#FF4D29] prose-code:bg-[#FF4D29]/10 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded-md prose-code:before:content-none prose-code:after:content-none bg-transparent">
+                        <div className="prose prose-xl max-w-none prose-headings:font-bold prose-headings:text-[#111] prose-headings:tracking-tight prose-headings:leading-[1.1] prose-p:text-[#111]/80 prose-p:font-medium prose-p:leading-relaxed prose-code:text-[#111] prose-code:bg-black/[0.04] prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded-md prose-code:before:content-none prose-code:after:content-none bg-transparent">
                             <Markdown content={question} variant="minimal" />
                         </div>
 
@@ -103,23 +101,23 @@ const Quiz: React.FC<QuizProps> = ({ question, options, answer, explanation, onA
                                         onClick={() => !isSubmitted && setSelectedOption(option)}
                                         disabled={isSubmitted}
                                         className={clsx(
-                                            "group w-full text-left p-5 sm:p-6 rounded-xl transition-all duration-200 flex items-center justify-between relative overflow-hidden border",
+                                            "group w-full text-left p-5 sm:p-6 rounded-[1.5rem] transition-all duration-200 flex items-center justify-between relative overflow-hidden border active:scale-[0.99]",
                                             // Default state
-                                            !isSubmitted && !isSelected && "border-gray-800 bg-gray-900/50 hover:border-gray-600 hover:bg-gray-800",
+                                            !isSubmitted && !isSelected && "border-black/[0.04] bg-white hover:border-black/[0.1] hover:bg-black/[0.02]",
                                             // Selected state
-                                            !isSubmitted && isSelected && "border-[#FF4D29] bg-[#FF4D29]/10 shadow-[0_0_30px_rgba(255,77,41,0.1)]",
+                                            !isSubmitted && isSelected && "border-[#111] bg-[#111] text-[#CCFF00] shadow-xl shadow-black/5",
                                             // Success state
-                                            showSuccess && "border-emerald-500 bg-emerald-500/10",
+                                            showSuccess && "border-emerald-500 bg-emerald-50",
                                             // Error state
-                                            showError && "border-rose-500 bg-rose-500/10",
+                                            showError && "border-rose-500 bg-rose-50",
                                             // Dimmed state
-                                            isDimmed && "border-transparent opacity-30 grayscale"
+                                            isDimmed && "border-transparent opacity-40 grayscale bg-black/[0.02]"
                                         )}
                                     >
                                         <div className="flex items-center gap-6 relative z-10 w-full">
                                             <div className={clsx(
-                                                "w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold transition-colors duration-300 border font-mono",
-                                                !isSubmitted && isSelected ? "bg-[#FF4D29] border-[#FF4D29] text-white" : "bg-gray-800 border-gray-700 text-gray-500 group-hover:border-gray-500 group-hover:text-gray-300",
+                                                "w-8 h-8 rounded-full flex items-center justify-center text-[13px] font-bold transition-colors duration-300 border",
+                                                !isSubmitted && isSelected ? "bg-[#CCFF00] border-transparent text-[#111]" : "bg-white border-black/[0.1] text-[#111]/50 group-hover:border-black/[0.2] group-hover:text-[#111]",
                                                 showSuccess && "bg-emerald-500 border-emerald-500 text-white",
                                                 showError && "bg-rose-500 border-rose-500 text-white"
                                             )}>
@@ -127,8 +125,10 @@ const Quiz: React.FC<QuizProps> = ({ question, options, answer, explanation, onA
                                             </div>
 
                                             <span className={clsx(
-                                                "text-lg font-medium tracking-tight flex-1",
-                                                !isSubmitted && isSelected ? "text-white" : "text-gray-300 group-hover:text-white"
+                                                "text-[15px] font-bold tracking-tight flex-1",
+                                                !isSubmitted && isSelected ? "text-white" : "text-[#111]/70 group-hover:text-[#111]",
+                                                showSuccess && "text-emerald-700",
+                                                showError && "text-rose-700"
                                             )}>
                                                 {option}
                                             </span>
@@ -144,7 +144,7 @@ const Quiz: React.FC<QuizProps> = ({ question, options, answer, explanation, onA
                             })}
                         </div>
 
-                        {/* Submit Button (Left Side) */}
+                        {/* Submit Button */}
                         {!isSubmitted && (
                             <motion.div
                                 initial={{ opacity: 0 }}
@@ -155,14 +155,13 @@ const Quiz: React.FC<QuizProps> = ({ question, options, answer, explanation, onA
                                     onClick={handleSubmit}
                                     disabled={!selectedOption}
                                     className={clsx(
-                                        "w-full py-4 bg-[#FF4D29] text-white font-bold text-lg tracking-wide rounded-xl transition-all duration-300 hover:bg-[#FF3D19] hover:shadow-[0_0_30px_rgba(255,77,41,0.3)] disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none flex items-center justify-center gap-2",
-                                        selectedOption ? "translate-y-0" : "translate-y-0"
+                                        "w-full py-4.5 bg-[#111] text-white font-bold text-[15px] tracking-wide rounded-full transition-all duration-300 hover:bg-[#333] hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 flex items-center justify-center gap-2 shadow-xl shadow-black/10"
                                     )}
                                 >
-                                    Submit Answer <ArrowRight size={20} />
+                                    Submit Answer <ArrowRight size={18} />
                                 </button>
-                                <p className="text-center text-gray-500 text-sm mt-4">
-                                    or press <span className="text-gray-300 font-mono">Enter</span>
+                                <p className="text-center text-[#111]/40 text-[11px] font-bold uppercase tracking-widest mt-4">
+                                    or press <span className="bg-black/[0.04] px-1.5 py-0.5 rounded text-[#111]">Enter</span>
                                 </p>
                             </motion.div>
                         )}
@@ -181,20 +180,20 @@ const Quiz: React.FC<QuizProps> = ({ question, options, answer, explanation, onA
                             >
                                 {/* Result Header */}
                                 <div className={clsx(
-                                    "p-6 rounded-2xl border flex items-center gap-4",
+                                    "p-6 rounded-[1.5rem] border flex items-center gap-4 shadow-sm",
                                     isCorrect
-                                        ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400"
-                                        : "bg-rose-500/10 border-rose-500/20 text-rose-400"
+                                        ? "bg-emerald-50 border-emerald-100 text-emerald-700"
+                                        : "bg-rose-50 border-rose-100 text-rose-700"
                                 )}>
                                     <div className={clsx(
                                         "w-12 h-12 rounded-full flex items-center justify-center border",
-                                        isCorrect ? "bg-emerald-500/20 border-emerald-500" : "bg-rose-500/20 border-rose-500"
+                                        isCorrect ? "bg-emerald-500 border-emerald-600 text-white" : "bg-rose-500 border-rose-600 text-white"
                                     )}>
                                         {isCorrect ? <Check size={24} /> : <X size={24} />}
                                     </div>
                                     <div>
-                                        <h3 className="text-xl font-bold">{isCorrect ? "Correct!" : "Incorrect"}</h3>
-                                        <p className="text-sm opacity-80">
+                                        <h3 className="text-[17px] font-bold tracking-tight">{isCorrect ? "Correct!" : "Incorrect"}</h3>
+                                        <p className="text-[13px] font-medium opacity-80 mt-0.5">
                                             {isCorrect ? "Great job, you nailed it." : "Don't worry, learn from this."}
                                         </p>
                                     </div>
@@ -202,12 +201,12 @@ const Quiz: React.FC<QuizProps> = ({ question, options, answer, explanation, onA
 
                                 {/* Explanation Card */}
                                 {explanation && (
-                                    <div className="bg-[#111] border border-gray-800 rounded-2xl overflow-hidden">
-                                        <div className="bg-gray-900/50 px-6 py-4 border-b border-gray-800 flex items-center gap-3">
-                                            <BookOpen size={18} className="text-[#FF4D29]" />
-                                            <span className="text-sm font-bold uppercase tracking-widest text-gray-400">Explanation</span>
+                                    <div className="bg-white border border-black/[0.04] rounded-[1.5rem] overflow-hidden shadow-xl shadow-black/[0.02]">
+                                        <div className="bg-black/[0.02] px-6 py-4 border-b border-black/[0.04] flex items-center gap-3">
+                                            <BookOpen size={16} className="text-[#111]/40" />
+                                            <span className="text-[10px] font-bold uppercase tracking-widest text-[#111]/50">Explanation</span>
                                         </div>
-                                        <div className="p-6 prose prose-invert max-w-none prose-p:text-gray-300 prose-p:leading-relaxed prose-a:text-[#FF4D29]">
+                                        <div className="p-6 prose max-w-none prose-p:text-[#111]/80 prose-p:leading-relaxed prose-p:font-medium prose-a:text-[#111] prose-a:underline hover:prose-a:text-[#111]/70">
                                             <Markdown content={explanation} variant="minimal" />
                                         </div>
                                     </div>
@@ -217,25 +216,25 @@ const Quiz: React.FC<QuizProps> = ({ question, options, answer, explanation, onA
                                 {onNext && (
                                     <button
                                         onClick={onNext}
-                                        className="w-full py-4 bg-white text-black font-bold text-lg tracking-wide rounded-xl transition-all duration-300 hover:bg-gray-200 flex items-center justify-center gap-2 shadow-[0_0_30px_rgba(255,255,255,0.1)]"
+                                        className="w-full py-4.5 bg-[#111] text-white font-bold text-[15px] tracking-wide rounded-full transition-all duration-300 hover:bg-[#333] hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2 shadow-xl shadow-black/10"
                                     >
-                                        {isLastQuestion ? 'Finish Quiz' : 'Next Question'} <ArrowRight size={20} />
+                                        {isLastQuestion ? 'Finish Quiz' : 'Next Question'} <ArrowRight size={18} />
                                     </button>
                                 )}
-                                <p className="text-center text-gray-500 text-sm">
-                                    Press <span className="text-gray-300 font-mono">Enter</span> to continue
+                                <p className="text-center text-[#111]/40 text-[11px] font-bold uppercase tracking-widest">
+                                    Press <span className="bg-black/[0.04] px-1.5 py-0.5 rounded text-[#111]">Enter</span> to continue
                                 </p>
 
                             </motion.div>
                         ) : (
-                            /* Placeholder State for Right Column */
-                            <div className="hidden lg:flex h-full items-center justify-center p-12 border-2 border-dashed border-gray-800 rounded-3xl opacity-50">
+                            /* Placeholder State */
+                            <div className="hidden lg:flex h-full items-center justify-center p-12 border border-dashed border-black/[0.1] bg-black/[0.01] rounded-[2rem]">
                                 <div className="text-center space-y-4 max-w-xs">
-                                    <div className="w-16 h-16 bg-gray-800 rounded-full flex items-center justify-center mx-auto text-gray-600">
-                                        <HelpCircle size={32} />
+                                    <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto text-[#111]/20 shadow-sm border border-black/[0.04]">
+                                        <HelpCircle size={28} />
                                     </div>
-                                    <h3 className="text-xl font-bold text-gray-500">Awaiting Answer</h3>
-                                    <p className="text-gray-600">Select an option on the left to reveal the detailed explanation.</p>
+                                    <h3 className="text-[15px] font-bold text-[#111]/40 tracking-tight">Awaiting Answer</h3>
+                                    <p className="text-[#111]/40 text-[13px] font-medium leading-relaxed">Select an option on the left to reveal the detailed explanation.</p>
                                 </div>
                             </div>
                         )}

@@ -1,7 +1,7 @@
 'use server';
 
 import { streamUI, createStreamableUI, createStreamableValue } from '@ai-sdk/rsc';
-import { google } from '@ai-sdk/google';
+import { aiModel as google, aiProModel } from '@/lib/ai-provider';
 import { generateObject } from 'ai';
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
@@ -499,21 +499,21 @@ export async function generateLessonContent(projectId: string, moduleIndex: numb
   try {
     if (lesson.type === 'reading') {
       const { object } = await generateObject({
-        model: google('gemini-2.0-flash'),
+        model: aiProModel(),
         schema: readingContentSchema,
         prompt,
       });
       updates = object;
     } else if (lesson.type === 'quiz') {
       const { object } = await generateObject({
-        model: google('gemini-2.0-flash'),
+        model: aiProModel(),
         schema: quizContentSchema,
         prompt,
       });
       updates = object;
     } else if (lesson.type === 'coding') {
       const { object } = await generateObject({
-        model: google('gemini-2.0-flash'),
+        model: aiProModel(),
         schema: codingContentSchema,
         prompt: prompt + " Provide code files appropriate for the lesson topic. For Python lessons, use .py files. For Web/React lessons, use .js/.jsx files.",
       });
@@ -526,7 +526,7 @@ export async function generateLessonContent(projectId: string, moduleIndex: numb
       };
     } else if (lesson.type === 'capstone') {
       const { object } = await generateObject({
-        model: google('gemini-2.0-flash'),
+        model: aiProModel(),
         schema: capstoneContentSchema,
         prompt: prompt + " Create a challenging Capstone Project. Provide minimal starter code. The user must build the solution from scratch based on requirements.",
       });
@@ -817,7 +817,7 @@ export async function createProject(
       `;
 
   const { object: curriculum } = await generateObject({
-    model: google('gemini-1.5-flash'),
+    model: aiProModel(),
     schema: curriculumSchema,
     prompt: prompt,
     temperature: 0.2,
@@ -941,7 +941,6 @@ export async function generate(
         },
       },
       text: async ({ content, done }: { content: string, done: boolean }) => {
-        // ui.update(<Markdown content={content} variant="chat" />); // Removed to prevent duplication. Text is handled via text stream.
         text.update(content);
         if (done) {
           await saveChatMessage(projectId, 'assistant', content);

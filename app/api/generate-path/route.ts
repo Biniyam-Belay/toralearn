@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { google } from '@ai-sdk/google';
+import { aiModel as google, aiProModel } from '@/lib/ai-provider';
 import { generateObject } from 'ai';
 import { z } from 'zod';
 import { db } from '@/lib/db';
@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
     }`;
 
     const { object: curriculum } = await generateObject({
-      model: google('models/gemini-pro'),
+      model: aiProModel(),
       schema: z.object({
         title: z.string(),
         description: z.string(),

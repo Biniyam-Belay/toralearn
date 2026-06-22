@@ -66,40 +66,40 @@ export function BrainChat({ currentCard }: BrainChatProps) {
     };
 
     return (
-        <div className="h-full flex flex-col bg-[#111] border border-white/5 rounded-2xl overflow-hidden">
+        <div className="h-full flex flex-col bg-white border border-black/[0.04] rounded-[1.5rem] overflow-hidden shadow-xl shadow-black/[0.02]">
             {/* Header */}
-            <div className="p-4 border-b border-white/5 flex items-center gap-3 bg-[#151515]">
-                <div className="w-8 h-8 rounded-lg bg-[#FF4D29]/10 flex items-center justify-center text-[#FF4D29]">
+            <div className="p-4 border-b border-black/[0.04] flex items-center gap-3 bg-black/[0.01]">
+                <div className="w-8 h-8 rounded-[8px] bg-[#CCFF00] flex items-center justify-center text-[#111]">
                     <Sparkles size={16} />
                 </div>
                 <div>
-                    <h3 className="text-sm font-bold text-white">AI Tutor</h3>
-                    <div className="flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                        <span className="text-[10px] text-white/40 uppercase tracking-wider">Online</span>
+                    <h3 className="text-sm font-bold text-[#111]">AI Tutor</h3>
+                    <div className="flex items-center gap-1.5 mt-0.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#111] animate-pulse" />
+                        <span className="text-[10px] font-bold text-[#111]/40 uppercase tracking-widest">Online</span>
                     </div>
                 </div>
             </div>
 
             {/* Messages */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 no-scrollbar">
+            <div className="flex-1 overflow-y-auto p-4 space-y-4 no-scrollbar bg-white">
                 {messages.map((msg, i) => (
                     <div key={i} className={`flex gap-3 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
-                        <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-1 ${msg.role === 'user' ? 'bg-[#FF4D29] text-white' : 'bg-white/10 text-white/60'}`}>
-                            {msg.role === 'user' ? <User size={12} /> : <Sparkles size={12} />}
+                        <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-1 ${msg.role === 'user' ? 'bg-[#111] text-[#CCFF00]' : 'bg-black/[0.04] text-[#111]'}`}>
+                            {msg.role === 'user' ? <User size={14} /> : <Sparkles size={14} />}
                         </div>
-                        <div className={`max-w-[85%] text-sm p-3 rounded-2xl ${msg.role === 'user' ? 'bg-[#FF4D29]/10 text-white border border-[#FF4D29]/20 rounded-tr-sm' : 'bg-white/5 text-gray-300 rounded-tl-sm'}`}>
+                        <div className={`max-w-[85%] text-[13px] font-medium leading-relaxed p-4 rounded-2xl ${msg.role === 'user' ? 'bg-black/[0.03] text-[#111] rounded-tr-sm border border-black/[0.04]' : 'bg-white border border-black/[0.06] shadow-sm text-[#111] rounded-tl-sm'}`}>
                             <ReactMarkdown>{msg.content}</ReactMarkdown>
                         </div>
                     </div>
                 ))}
                 {isLoading && (
                     <div className="flex gap-3">
-                        <div className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center shrink-0 mt-1">
-                            <Sparkles size={12} />
+                        <div className="w-8 h-8 rounded-full bg-black/[0.04] flex items-center justify-center shrink-0 mt-1">
+                            <Sparkles size={14} className="text-[#111]" />
                         </div>
-                        <div className="bg-white/5 px-3 py-2 rounded-2xl rounded-tl-sm">
-                            <Loader2 size={14} className="animate-spin text-white/40" />
+                        <div className="bg-white border border-black/[0.06] shadow-sm px-4 py-3 rounded-2xl rounded-tl-sm">
+                            <Loader2 size={16} className="animate-spin text-[#111]/40" />
                         </div>
                     </div>
                 )}
@@ -107,19 +107,19 @@ export function BrainChat({ currentCard }: BrainChatProps) {
             </div>
 
             {/* Input */}
-            <form onSubmit={handleSubmit} className="p-3 border-t border-white/5 bg-[#151515]">
+            <form onSubmit={handleSubmit} className="p-4 border-t border-black/[0.04] bg-black/[0.01]">
                 <div className="relative">
                     <input
                         type="text"
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
                         placeholder="Ask about this card..."
-                        className="w-full bg-[#0A0A0A] border border-white/10 rounded-xl py-3 pl-4 pr-12 text-sm text-white focus:outline-none focus:border-[#FF4D29]/50 transition-colors placeholder:text-white/20"
+                        className="w-full bg-white border border-black/[0.06] shadow-sm rounded-xl py-3.5 pl-4 pr-12 text-[13px] font-medium text-[#111] focus:outline-none focus:border-[#111]/20 transition-colors placeholder:text-[#111]/30"
                     />
                     <button
                         type="submit"
                         disabled={!input.trim() || isLoading}
-                        className="absolute right-1.5 top-1.5 p-1.5 bg-[#FF4D29] text-white rounded-lg hover:bg-[#FF4D29]/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        className="absolute right-2 top-2 p-2 bg-[#111] text-[#CCFF00] rounded-lg hover:scale-105 active:scale-95 disabled:opacity-50 disabled:hover:scale-100 disabled:cursor-not-allowed transition-all"
                     >
                         <Send size={14} />
                     </button>

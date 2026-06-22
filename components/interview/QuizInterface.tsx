@@ -53,24 +53,24 @@ export default function QuizInterface({ challenge, trackId }: { challenge: Chall
     if (!currentQuestion) return <div>No questions found.</div>;
 
     return (
-        <div className="min-h-screen bg-[#050505] text-white flex flex-col font-sans">
+        <div className="min-h-screen bg-[var(--background)] text-[#111] flex flex-col font-sans selection:bg-[#CCFF00]/40 selection:text-[#111]">
             {/* Top Bar */}
-            <header className="h-16 border-b border-white/10 bg-[#0A0A0A] flex items-center px-6 shrink-0 z-50 justify-between">
-                <Link href={`/interview/${trackId}`} className="flex items-center gap-2 text-sm font-medium text-gray-400 hover:text-white transition-colors group">
-                    <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center group-hover:bg-white/10 transition-colors">
-                        <ChevronLeft size={18} />
+            <header className="h-16 border-b border-black/[0.04] bg-white flex items-center px-6 shrink-0 z-50 justify-between shadow-sm">
+                <Link href={`/interview/${trackId}`} className="flex items-center gap-2 text-[12px] font-bold text-[#111]/40 hover:text-[#111] transition-colors group uppercase tracking-widest">
+                    <div className="w-8 h-8 rounded-lg bg-black/[0.02] border border-black/[0.04] flex items-center justify-center group-hover:bg-black/[0.04] transition-colors">
+                        <ChevronLeft size={16} />
                     </div>
                     <span>Exit Quiz</span>
                 </Link>
 
                 <div className="flex flex-col items-center">
-                    <span className="text-xs font-medium text-gray-500 uppercase tracking-widest">Progress</span>
-                    <div className="flex items-center gap-1 mt-1">
+                    <span className="text-[10px] font-bold text-[#111]/40 uppercase tracking-widest">Progress</span>
+                    <div className="flex items-center gap-1.5 mt-2">
                         {questions.map((_, idx) => (
                             <div
                                 key={idx}
-                                className={`h-1.5 w-6 rounded-full transition-colors ${idx < currentQuestionIndex ? 'bg-emerald-500' :
-                                        idx === currentQuestionIndex ? 'bg-white' : 'bg-white/10'
+                                className={`h-1.5 w-6 rounded-full transition-colors ${idx < currentQuestionIndex ? 'bg-[#111]' :
+                                        idx === currentQuestionIndex ? 'bg-[#CCFF00]' : 'bg-black/[0.04]'
                                     }`}
                             />
                         ))}
@@ -79,7 +79,7 @@ export default function QuizInterface({ challenge, trackId }: { challenge: Chall
 
                 <div className="w-24 text-right">
                     {status === 'completed' && (
-                        <span className="px-2 py-1 rounded bg-emerald-500/10 text-emerald-500 text-xs font-bold border border-emerald-500/20 inline-flex items-center gap-1">
+                        <span className="px-3 py-1 rounded-[4px] bg-[#CCFF00]/20 text-[#111] text-[10px] font-bold uppercase tracking-widest border border-[#CCFF00]/40 inline-flex items-center gap-1">
                             Completed
                         </span>
                     )}
@@ -88,9 +88,6 @@ export default function QuizInterface({ challenge, trackId }: { challenge: Chall
 
             {/* Quiz Area */}
             <main className="flex-1 flex flex-col items-center justify-center p-6 relative overflow-hidden">
-                {/* Background Glow */}
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#FF4D29] rounded-full blur-[120px] opacity-[0.05] pointer-events-none" />
-
                 <div className="w-full max-w-6xl z-10">
                     <Quiz
                         key={currentQuestion.id} // Force re-mount on question change
@@ -108,41 +105,41 @@ export default function QuizInterface({ challenge, trackId }: { challenge: Chall
 
             {/* Result Dialog */}
             <Dialog open={showResult} onOpenChange={setShowResult}>
-                <DialogContent className="bg-[#0A0A0A] border-white/10 text-white sm:max-w-md text-center">
+                <DialogContent className="bg-white border-black/[0.04] text-[#111] sm:max-w-md text-center rounded-[2rem] p-8 shadow-2xl">
                     <DialogHeader>
-                        <DialogTitle className="text-2xl font-bold text-white flex flex-col items-center gap-4 mb-2">
+                        <DialogTitle className="text-3xl font-bold tracking-tight text-[#111] flex flex-col items-center gap-4 mb-2">
                             {passed ? (
                                 <>
-                                    <div className="w-16 h-16 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-500 mb-2 border border-emerald-500/20">
+                                    <div className="w-16 h-16 rounded-[1rem] bg-[#CCFF00]/20 flex items-center justify-center text-[#111] mb-2 border border-[#CCFF00]/40">
                                         <Trophy size={32} />
                                     </div>
                                     Quiz Passed!
                                 </>
                             ) : (
                                 <>
-                                    <div className="w-16 h-16 rounded-full bg-red-500/10 flex items-center justify-center text-red-500 mb-2 border border-red-500/20">
+                                    <div className="w-16 h-16 rounded-[1rem] bg-rose-50 flex items-center justify-center text-rose-500 mb-2 border border-rose-100">
                                         <AlertTriangle size={32} />
                                     </div>
                                     Keep Practicing
                                 </>
                             )}
                         </DialogTitle>
-                        <DialogDescription className="text-gray-400 text-base">
-                            You scored <span className="text-white font-bold">{score}</span> out of <span className="text-white font-bold">{questions.length}</span>.
+                        <DialogDescription className="text-[#111]/60 text-[15px] font-medium leading-relaxed">
+                            You scored <span className="text-[#111] font-bold">{score}</span> out of <span className="text-[#111] font-bold">{questions.length}</span>.
                             {passed ? " You've earned 30 XP!" : " You need 70% to pass."}
                         </DialogDescription>
                     </DialogHeader>
 
                     {passed && <div className="absolute inset-0 pointer-events-none"><Confetti /></div>}
 
-                    <DialogFooter className="mt-6 flex-col sm:flex-col gap-2">
+                    <DialogFooter className="mt-8 flex-col sm:flex-col gap-3">
                         <Link href={`/interview/${trackId}`} className="w-full">
-                            <Button className="w-full bg-white text-black hover:bg-gray-200">
+                            <Button className="w-full bg-[#111] text-white hover:bg-[#333] h-12 rounded-full font-bold text-[14px]">
                                 Back to Challenges
                             </Button>
                         </Link>
                         {!passed && (
-                            <Button variant="ghost" onClick={() => window.location.reload()} className="w-full">
+                            <Button variant="ghost" onClick={() => window.location.reload()} className="w-full text-[#111]/70 hover:text-[#111] hover:bg-black/[0.04] h-12 rounded-full font-bold text-[14px]">
                                 Try Again
                             </Button>
                         )}

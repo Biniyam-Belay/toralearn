@@ -5,7 +5,7 @@ import { userChallenges, users, interviewChallenges } from '@/db/schema';
 import { eq, and, sql } from 'drizzle-orm';
 import { executeCode } from '@/lib/code-execution';
 import { createClient } from '@/lib/supabase/server';
-import { google } from '@ai-sdk/google';
+import { aiModel as google } from '@/lib/ai-provider';
 import { generateObject } from 'ai';
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';

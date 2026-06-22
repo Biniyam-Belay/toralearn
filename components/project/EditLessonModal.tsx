@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { updateLesson } from '@/app/actions/project-actions';
 import { X, Loader2, Video, Edit2 } from 'lucide-react';
 import { getYoutubeId } from '@/lib/video-utils';
+import { createPortal } from 'react-dom';
 
 interface EditLessonModalProps {
     projectId: string;
@@ -12,8 +13,6 @@ interface EditLessonModalProps {
     initialVideoUrl?: string;
     lessonType: string;
 }
-
-import { createPortal } from 'react-dom';
 
 export function EditLessonModal({ projectId, moduleIndex, lessonIndex, initialVideoUrl, lessonType }: EditLessonModalProps) {
     const [isOpen, setIsOpen] = useState(false);
@@ -53,7 +52,7 @@ export function EditLessonModal({ projectId, moduleIndex, lessonIndex, initialVi
         return (
             <button
                 onClick={() => setIsOpen(true)}
-                className="p-2.5 rounded-xl text-gray-400 hover:text-white hover:bg-white/5 border border-transparent hover:border-white/10 transition-all duration-300"
+                className="w-10 h-10 flex items-center justify-center rounded-full text-[#111]/40 hover:text-[#111] hover:bg-black/[0.04] transition-all duration-300 active:scale-95"
                 title="Edit Lesson Content"
             >
                 <Edit2 className="w-4 h-4" />
@@ -64,27 +63,25 @@ export function EditLessonModal({ projectId, moduleIndex, lessonIndex, initialVi
     if (!mounted) return null;
 
     return createPortal(
-        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-300" onClick={(e) => e.stopPropagation()}>
-            <div className="bg-[#0A0A0A] rounded-2xl border border-white/10 shadow-2xl w-full max-w-2xl overflow-hidden animate-in zoom-in-95 duration-300 relative flex flex-col max-h-[90vh]">
-                {/* Noise Texture */}
-                <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-5 pointer-events-none mix-blend-overlay" />
+        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/20 backdrop-blur-sm p-4 animate-in fade-in duration-300" onClick={(e) => e.stopPropagation()}>
+            <div className="bg-white rounded-[2rem] border border-black/[0.04] shadow-2xl shadow-black/[0.05] w-full max-w-2xl overflow-hidden animate-in zoom-in-95 duration-300 relative flex flex-col max-h-[90vh]">
 
-                <div className="flex items-center justify-between p-6 border-b border-white/5 relative z-10 bg-[#0A0A0A]">
+                <div className="flex items-center justify-between p-6 sm:p-8 border-b border-black/[0.04] relative z-10 bg-white">
                     <div>
-                        <h3 className="font-bold text-white text-lg tracking-tight">Add Video Content</h3>
-                        <p className="text-xs text-gray-500 font-mono mt-1 uppercase tracking-widest">Enhance this lesson</p>
+                        <h3 className="font-bold text-[#111] text-xl tracking-tight">Add Video Content</h3>
+                        <p className="text-[11px] text-[#111]/50 font-bold mt-1 uppercase tracking-widest">Enhance this lesson</p>
                     </div>
-                    <button onClick={() => setIsOpen(false)} className="text-gray-400 hover:text-white transition-colors">
+                    <button onClick={() => setIsOpen(false)} className="w-10 h-10 rounded-full bg-black/[0.02] flex items-center justify-center text-[#111]/50 hover:text-[#111] hover:bg-black/[0.04] transition-colors">
                         <X className="w-5 h-5" />
                     </button>
                 </div>
 
-                <form onSubmit={handleSubmit} className="p-6 space-y-6 overflow-y-auto relative z-10">
+                <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-8 overflow-y-auto relative z-10 custom-scrollbar">
                     {lessonType === 'reading' ? (
                         <div className="space-y-6">
-                            <div className="space-y-2">
-                                <label className="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-2">
-                                    <Video className="w-3 h-3 text-[#FF4D29]" />
+                            <div className="space-y-3">
+                                <label className="text-[11px] font-bold text-[#111]/50 uppercase tracking-widest flex items-center gap-2">
+                                    <Video className="w-4 h-4 text-[#CCFF00]" />
                                     Video URL
                                 </label>
                                 <div className="flex gap-3">
@@ -96,25 +93,25 @@ export function EditLessonModal({ projectId, moduleIndex, lessonIndex, initialVi
                                             setPreviewError(false);
                                         }}
                                         placeholder="https://www.youtube.com/watch?v=..."
-                                        className="flex-1 px-4 py-3 rounded-xl border border-white/10 bg-white/5 text-white text-sm focus:outline-none focus:border-[#FF4D29]/50 focus:ring-1 focus:ring-[#FF4D29]/50 transition-all placeholder:text-gray-600"
+                                        className="flex-1 px-5 py-4 rounded-xl border border-black/[0.04] bg-black/[0.02] text-[#111] text-[15px] font-medium focus:outline-none focus:border-[#111] focus:ring-1 focus:ring-[#111]/20 transition-all placeholder:text-[#111]/30"
                                         autoFocus
                                     />
                                     <button
                                         type="button"
                                         onClick={handlePaste}
-                                        className="px-4 py-3 text-xs font-bold bg-white/5 text-white rounded-xl hover:bg-white/10 border border-white/10 transition-colors whitespace-nowrap uppercase tracking-wider"
+                                        className="px-6 py-4 text-[13px] font-bold bg-[#111] text-white rounded-xl hover:bg-[#333] transition-colors whitespace-nowrap active:scale-95"
                                     >
                                         Paste
                                     </button>
                                 </div>
-                                <p className="text-[10px] text-gray-500 font-mono">
+                                <p className="text-[11px] font-medium text-[#111]/50">
                                     Supports YouTube, Vimeo, and direct video links.
                                 </p>
                             </div>
 
                             {/* Video Preview */}
                             {videoUrl && !previewError && (
-                                <div className="rounded-xl overflow-hidden border border-white/10 bg-black relative group shadow-2xl">
+                                <div className="rounded-[1.5rem] overflow-hidden border border-black/[0.04] bg-black/[0.02] relative group shadow-sm">
                                     <div className="aspect-video relative">
                                         {getYoutubeId(videoUrl) ? (
                                             <iframe
@@ -124,9 +121,9 @@ export function EditLessonModal({ projectId, moduleIndex, lessonIndex, initialVi
                                                 allowFullScreen
                                             />
                                         ) : (
-                                            <div className="w-full h-full flex items-center justify-center bg-white/5 text-gray-500 flex-col gap-3">
-                                                <Video className="w-10 h-10 opacity-20" />
-                                                <span className="text-xs font-mono uppercase tracking-widest">Video Preview</span>
+                                            <div className="w-full h-full flex items-center justify-center text-[#111]/40 flex-col gap-3">
+                                                <Video className="w-10 h-10 opacity-50" />
+                                                <span className="text-[11px] font-bold uppercase tracking-widest">Video Preview</span>
                                             </div>
                                         )}
                                     </div>
@@ -134,24 +131,24 @@ export function EditLessonModal({ projectId, moduleIndex, lessonIndex, initialVi
                             )}
                         </div>
                     ) : (
-                        <div className="p-4 rounded-xl bg-yellow-500/10 border border-yellow-500/20 text-yellow-500 text-sm flex items-start gap-3">
+                        <div className="p-5 rounded-xl bg-amber-50 border border-amber-100 text-amber-600 text-[13px] font-bold flex items-start gap-3">
                             <Video className="w-5 h-5 shrink-0" />
-                            <p>Video content is currently only available for "Reading" (Learning) lessons.</p>
+                            <p className="mt-0.5">Video content is currently only available for "Reading" (Learning) lessons.</p>
                         </div>
                     )}
 
-                    <div className="flex justify-end gap-3 pt-4 border-t border-white/5">
+                    <div className="flex justify-end gap-3 pt-6 border-t border-black/[0.04]">
                         <button
                             type="button"
                             onClick={() => setIsOpen(false)}
-                            className="px-4 py-2.5 text-sm font-medium text-gray-400 hover:text-white transition-colors"
+                            className="px-6 py-3.5 text-[14px] font-bold text-[#111]/70 hover:text-[#111] hover:bg-black/[0.02] rounded-full transition-all active:scale-95"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={isLoading || (lessonType !== 'reading')}
-                            className="px-6 py-2.5 text-sm font-bold bg-[#FF4D29] text-white rounded-xl hover:bg-[#FF3D19] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-lg shadow-[#FF4D29]/20 hover:shadow-[#FF4D29]/40 transition-all active:scale-95"
+                            className="px-8 py-3.5 text-[14px] font-bold bg-[#111] text-white rounded-full hover:bg-[#333] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-lg shadow-black/5 transition-all active:scale-95"
                         >
                             {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
                             Save Video

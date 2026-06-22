@@ -38,8 +38,8 @@ export function SyncButton({ projectId, clonedFromId }: SyncButtonProps) {
             onClick={handleSync}
             disabled={isSyncing}
             className={`
-                bg-black/50 border-white/10 hover:bg-white/10 text-xs font-medium gap-2 transition-all duration-300
-                ${isSyncing ? "scale-95 opacity-80" : "hover:scale-105 active:scale-95"}
+                bg-white border-black/[0.04] text-[#111]/70 hover:text-[#111] hover:bg-black/[0.02] text-[11px] font-bold uppercase tracking-widest gap-2 transition-all duration-300 rounded-full h-auto py-2 px-4 shadow-sm
+                ${isSyncing ? "opacity-80" : "active:scale-95"}
             `}
         >
             <RefreshCw size={14} className={`transition-transform duration-700 ${isSyncing ? "animate-spin" : ""}`} />

@@ -1,10 +1,6 @@
 import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 import { createClient } from "@/lib/supabase/server";
 import { HeroSection } from "@/components/landing/HeroSection";
-import { TrustedBy } from "@/components/landing/TrustedBy";
-import { FeatureShowcase } from "@/components/landing/FeatureShowcase";
-import { FeaturedProjects } from "@/components/landing/FeaturedProjects";
 
 export const dynamic = "force-dynamic";
 
@@ -13,18 +9,12 @@ export default async function LandingPage() {
   const { data: { user } } = await supabase.auth.getUser();
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white font-sans selection:bg-[#FF4D29] selection:text-white flex flex-col">
+    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] flex flex-col font-sans">
       <Navbar user={user} />
 
       <main className="flex-1 w-full">
         <HeroSection />
-        <FeaturedProjects />
-        <FeatureShowcase />
-        {/* <TrustedBy /> */}
       </main>
-
-
-      <Footer />
-    </div >
+    </div>
   );
 }

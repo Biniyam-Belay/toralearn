@@ -1,7 +1,7 @@
 'use server';
 
 import { streamUI, createStreamableUI, createStreamableValue } from '@ai-sdk/rsc';
-import { google } from '@ai-sdk/google';
+import { aiModel as google } from '@/lib/ai-provider';
 import { generateObject } from 'ai';
 import { z } from 'zod';
 import { db } from '@/lib/db';
